@@ -101,7 +101,8 @@ test('aggregate rejects a field the type does not have', async () => {
   await assert.rejects(p.aggregate('nutrition', { ...day, fn: 'sum', field: 'kilojoules' }), code('INVALID_ARGUMENT'));
 });
 
-test('changes: snapshot honours the history window, deltas carry deletes, expired tokens reject', async () => {
+test('changes: snapshot honours the history window, deltas carry deletes, expired tokens reject', async (t) => {
+  t.mock.method(Date, 'now', () => T0 + 12 * 3_600_000);
   const fake = new FakeHealthConnect();
   fake.add('weight', { start: at(7), end: at(7), value: { kilograms: 70 } });
   const p = new HealthConnectProvider(fake);
