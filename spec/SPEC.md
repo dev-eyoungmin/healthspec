@@ -158,6 +158,10 @@ Where the native store has no session object (HealthKit sleep analysis), the pro
 
 A derived session behaves as one record: `readById` with the id of any of its samples returns the whole session, and `delete({ ids })` with a session id deletes every sample in it. Because sessions are re-derived, a change feed reports new or changed sessions as upserts but deletions by *sample* id; a consumer drops the session containing a deleted sample id and keeps the upserts.
 
+When a provider cannot reconstruct the surviving sessions from deleted sample ids, it MUST invalidate the cursor
+with `CURSOR_EXPIRED` rather than return an incomplete delta. The consumer then replaces its mirrored sessions
+with a fresh snapshot (§8.1).
+
 The same applies wherever a platform spreads one spec record over several native objects — a HealthKit food correlation and its nutrient samples form one `nutrition` record whose id is the correlation's.
 
 ### 5.5 Clinical records

@@ -24,6 +24,7 @@ import {
   aggregateRecords,
   assertAggregateSupported,
   assertRange,
+  cursorExpired,
   decodeCursor,
   defaultZone,
   encodeCursor,
@@ -565,12 +566,26 @@ export class AppleHealthProvider implements Provider {
     const deletes = results.flatMap((r) => r.deleted);
     let upserts: HealthRecord[];
     if (type === 'sleep_session') {
+      // HealthKit tombstones contain only ids, so they cannot locate the surviving stages of a deleted
+      // sample's session after a restart. Ask for a fresh snapshot rather than silently dropping those stages.
+      if (options.cursor !== undefined && deletes.length) throw cursorExpired('sleep stages were deleted — perform a full resync to rebuild derived sessions');
       // Sessions are derived, so re-derive every session touching the changed samples' window.
-      if (samples.length === 0) upserts = [];
+      if (options.cursor === undefined) upserts = deriveSleepSessions(samples);
+      else if (samples.length === 0) upserts = [];
       else {
         const lo = Math.min(...samples.map((s) => Date.parse(s.start))) - 2 * HOUR;
         const hi = Math.max(...samples.map((s) => Date.parse(s.end))) + 2 * HOUR;
-        upserts = await this.readSleepSessions(lo, hi, {});
+        const current = await this.querySleepSessions(lo, hi, {});
+        upserts = current.sessions;
+        // A new stage can bridge sessions or become their first stage, superseding old session IDs.
+        const addedIds = new Set(samples.map((sample) => sample.uuid));
+        const currentIds = new Set(upserts.map((session) => session.id));
+        const previous = deriveSleepSessions(current.samples.filter((sample) => !addedIds.has(sample.uuid)));
+        for (const session of previous) {
+          if (Date.parse(session.end) > lo && Date.parse(session.start) < hi && !currentIds.has(session.id)) {
+            deletes.push(session.id);
+          }
+        }
       }
     } else {
       upserts = this.convert(type, m, samples).sort(byStart);
@@ -1042,12 +1057,35 @@ export class AppleHealthProvider implements Provider {
   }
 
   private async readSleepSessions(startMs: number, endMs: number, query: Pick<ReadQuery, 'order' | 'limit' | 'sources'>): Promise<HealthRecord[]> {
-    const opts: HKQueryOptions = { identifier: SLEEP_IDENTIFIER, kind: 'category', start: toIso(startMs - 24 * HOUR), end: toIso(endMs), ascending: true };
+    const { sessions } = await this.querySleepSessions(startMs, endMs, query);
+    return sortLimit(sessions, query);
+  }
+
+  private async querySleepSessions(startMs: number, endMs: number, query: Pick<ReadQuery, 'sources'>) {
+    // A session can continue through more stages on either side of the query. Keep expanding until every
+    // overlapping session has a full session gap around it; a fixed look-around can still truncate long chains.
+    // The extra millisecond includes a stage exactly 60 minutes away in HealthKit's half-open predicates.
+    const gap = SESSION_GAP_MS + 1;
+    let from = startMs - 24 * HOUR;
+    let to = endMs + gap;
+    const opts: HKQueryOptions = { identifier: SLEEP_IDENTIFIER, kind: 'category', start: toIso(from), end: toIso(to), ascending: true };
     if (query.sources?.excludeManual) opts.excludeUserEntered = true;
     if (query.sources?.apps) opts.sourceBundleIds = query.sources.apps;
-    const samples = await native(() => this.nativeModule.querySamples(opts));
-    const sessions = deriveSleepSessions(samples).filter((r) => Date.parse(r.end) > startMs && Date.parse(r.start) < endMs);
-    return sortLimit(sessions, query);
+    for (;;) {
+      const samples = await native(() => this.nativeModule.querySamples(opts));
+      const sessions = deriveSleepSessions(samples).filter((r) => Date.parse(r.end) > startMs && Date.parse(r.start) < endMs);
+      let nextFrom = from;
+      let nextTo = to;
+      for (const session of sessions) {
+        nextFrom = Math.min(nextFrom, Date.parse(session.start) - gap);
+        nextTo = Math.max(nextTo, Date.parse(session.end) + gap);
+      }
+      if (nextFrom === from && nextTo === to) return { sessions, samples };
+      from = nextFrom;
+      to = nextTo;
+      opts.start = toIso(from);
+      opts.end = toIso(to);
+    }
   }
 
   private async readActivitySummaries(type: HealthType, startMs: number, endMs: number, query: Pick<ReadQuery, 'order' | 'limit'>): Promise<HealthRecord[]> {

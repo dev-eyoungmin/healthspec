@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decodeCursor, encodeCursor, isHealthError } from '@healthspec/core';
+import { HealthStore, decodeCursor, encodeCursor, isHealthError } from '@healthspec/core';
 import { AppleHealthProvider, deriveSleepSessions } from '../src/AppleHealthProvider.js';
 import type { HKSaveSample } from '../src/native.js';
 import { FakeApple } from './fakes.js';
@@ -83,6 +83,73 @@ test('read sleep_session widens the native window and keeps only overlapping ses
   assert.equal(sessions.length, 1);
   const q = fake.calls.find((c) => c.fn === 'querySamples')!.args[0] as { start: string };
   assert.equal(q.start, at(3 - 24));
+});
+
+test('sleep reads return the whole session across both query boundaries and source filters', async () => {
+  const fake = new FakeApple();
+  // A long chain also exercises expansion beyond a single fixed look-around window.
+  for (let h = -30; h < 30; h += 2) {
+    fake.add(SLEEP, { start: at(h), end: at(h + 2), category: 3 });
+  }
+  fake.add(SLEEP, { start: at(0), end: at(3), category: 1, sourceBundleId: 'com.other' });
+  const p = new AppleHealthProvider(fake);
+  const sessions = await p.read('sleep_session', { start: at(0), end: at(1), sources: { apps: ['com.example.watch'] }, limit: 1 });
+  assert.equal(sessions.length, 1);
+  assert.equal(sessions[0]!.start, at(-30));
+  assert.equal(sessions[0]!.end, at(30));
+  assert.equal(sessions[0]!.value.stages.length, 30);
+  const full = await p.read('sleep_session', { start: at(-40), end: at(40), sources: { apps: ['com.example.watch'] } });
+  assert.deepEqual(sessions, full);
+});
+
+test('sleep boundary expansion includes a stage at exactly the 60-minute session gap', async () => {
+  const fake = new FakeApple();
+  fake.add(SLEEP, { start: at(0), end: at(1), category: 3 });
+  fake.add(SLEEP, { start: at(2), end: at(3), category: 4 });
+  fake.add(SLEEP, { start: at(5), end: at(6), category: 3 });
+  const p = new AppleHealthProvider(fake);
+  const sessions = await p.read('sleep_session', { start: at(0), end: at(1) });
+  assert.equal(sessions.length, 1);
+  assert.equal(sessions[0]!.end, at(3));
+  assert.equal(sessions[0]!.value.stages.length, 2);
+});
+
+test('a new sleep stage merging sessions removes the superseded session ID', async () => {
+  const fake = new FakeApple();
+  const first = fake.add(SLEEP, { start: at(0), end: at(1), category: 3 });
+  const second = fake.add(SLEEP, { start: at(4), end: at(5), category: 3 });
+  const initial = await new AppleHealthProvider(fake).changes('sleep_session');
+  fake.add(SLEEP, { start: at(2), end: at(3), category: 4 });
+
+  const provider = new AppleHealthProvider(fake);
+  const delta = await provider.changes('sleep_session', { cursor: initial.cursor });
+  assert.equal(delta.snapshot, false);
+  assert.deepEqual(delta.deletes, [second.uuid]);
+  assert.deepEqual(delta.upserts.map((session) => session.id), [first.uuid]);
+  assert.deepEqual(delta.upserts, await provider.read('sleep_session', day));
+});
+
+test('sleep deletion invalidates the derived cursor and sync rebuilds surviving sessions after restart', async () => {
+  const fake = new FakeApple();
+  const first = fake.add(SLEEP, { start: at(0), end: at(2), category: 3 });
+  const middle = fake.add(SLEEP, { start: at(2), end: at(4), category: 4 });
+  const last = fake.add(SLEEP, { start: at(4), end: at(8), category: 3 });
+  const initial = await new AppleHealthProvider(fake).changes('sleep_session');
+  await fake.deleteObjects(SLEEP, 'category', [middle.uuid]);
+  const restarted = new AppleHealthProvider(fake);
+  await assert.rejects(restarted.changes('sleep_session', { cursor: initial.cursor }), code('CURSOR_EXPIRED'));
+  const { changes, resynced } = await new HealthStore(restarted).sync('sleep_session', initial.cursor);
+  assert.equal(resynced, true);
+  assert.equal(changes.snapshot, true);
+  assert.deepEqual(changes.upserts.map((r) => r.id), [first.uuid, last.uuid]);
+  assert.deepEqual(changes.upserts, await restarted.read('sleep_session', day));
+  const next = await restarted.changes('sleep_session', { cursor: changes.cursor });
+  assert.deepEqual(next.upserts, []);
+  assert.deepEqual(next.deletes, []);
+  await fake.deleteObjects(SLEEP, 'category', [first.uuid, last.uuid]);
+  const empty = await new HealthStore(restarted).sync('sleep_session', changes.cursor);
+  assert.equal(empty.resynced, true);
+  assert.deepEqual(empty.changes.upserts, []);
 });
 
 test('blood pressure correlations, workouts and nutrition convert to spec values', async () => {

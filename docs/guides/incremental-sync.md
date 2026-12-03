@@ -107,11 +107,17 @@ Two shapes need care in a mirror, both specified (SPEC §5.3, §5.4):
 - **Series** (Health Connect heart rate, cadence, power, speed, skin temperature) arrive as one record per
   sample with ids like `<recordId>#3`. A deletion is reported as the record's id without a suffix: delete every
   row whose id starts with `<recordId>#`, plus the row with that exact id.
-- **Derived sleep sessions** (HealthKit) are re-derived from their stage samples. Their deletions arrive as
-  *sample* ids; drop the session that holds a deleted sample id and take the upserts in the same batch.
+- **Derived sleep sessions** (HealthKit) are re-derived from their stage samples. A deleted stage has only a
+  sample id, with no timestamp to locate the surviving stages after a restart. The Expo provider therefore
+  invalidates the sleep cursor with `CURSOR_EXPIRED` when stages are deleted. `store.sync`, `syncTypes` and
+  `useHealthChanges` automatically read a fresh snapshot; replace the type's previous records when
+  `resynced` is true. Direct `changes` callers must handle `CURSOR_EXPIRED` by reading without a cursor.
+  Providers that can resume without a full snapshot report deletions by *sample* id; drop the session that
+  holds the deleted sample id and apply the upserts.
 
 ```ts
-onBatch: async ({ type, upserts, deletes }) => {
+onBatch: async ({ type, upserts, deletes, resynced }) => {
+  if (resynced) await db.deleteAllOf(type);
   await db.upsert(type, upserts);
   for (const id of deletes) await db.deleteWhereIdOrSeriesOf(type, id); // id = '<id>' or '<id>#<n>'
 }
