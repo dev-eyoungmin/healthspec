@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HealthStore, MockProvider, isHealthError, type NewRecord } from '../src/index.js';
+import { HealthStore, MockProvider, aggregateRecords, isHealthError, type NewRecord } from '../src/index.js';
 
 const NOW = Date.parse('2026-08-21T10:00:00Z');
 const DAY = 86_400_000;
@@ -220,4 +220,25 @@ test('supportedTypes narrows a declaration to what the provider offers', async (
   assert.deepEqual(Object.keys(result.read), ['steps']);
   assert.deepEqual(Object.keys(result.write), []);
   await assert.rejects(store.requestPermissions({ read: ['steps', 'sleep_session'] }), code('NOT_SUPPORTED'));
+});
+
+test('aggregation assigns unsorted records to DST-aware buckets with an empty day', () => {
+  const [sample] = mock({ days: 1 }).all('steps');
+  const point = (start: string, count: number) => ({
+    ...sample!, type: 'steps' as const, start, end: start, value: { count },
+  });
+  const result = aggregateRecords('steps', [
+    point('2026-03-10T04:00:00Z', 100),
+    point('2026-03-09T03:59:59Z', 7),
+    point('2026-03-09T04:00:00Z', 11),
+    point('2026-03-08T05:00:00Z', 3),
+  ], {
+    start: '2026-03-07T17:00:00Z',
+    end: '2026-03-10T04:00:00Z',
+    bucket: 'day',
+    zone: 'America/New_York',
+    fn: 'sum',
+  });
+  assert.deepEqual(result.map(({ value, count }) => [value, count]), [[null, 0], [10, 2], [11, 1]]);
+  assert.equal(Date.parse(result[1]!.end) - Date.parse(result[1]!.start), 23 * 3_600_000);
 });
