@@ -159,9 +159,45 @@ th { font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spac
 
 /* ---------------------------------------------------------------- landing */
 
-.hero { padding: 3rem 0 1rem; }
-.hero h1 { font-size: 2.6rem; max-width: 18ch; }
-.hero .lede { max-width: 60ch; }
+.home {
+  --accent: #17634f;
+  --accent-soft: #e6f4ed;
+}
+@media (prefers-color-scheme: dark) {
+  .home { --accent: #8de0bb; --accent-soft: #19352b; }
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(2rem, 7vw, 5rem) 0 2rem;
+}
+.hero h1 { font-size: clamp(2.35rem, 5vw, 4.5rem); line-height: 1.02; letter-spacing: -.055em; }
+.hero h1 span { color: var(--accent); }
+.hero .lede { max-width: 45ch; }
+.hero-label { color: var(--accent); font: 600 .9rem/1.5 ui-monospace, monospace; }
+.hero-flow {
+  display: grid;
+  justify-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 16px 16px, var(--card);
+  text-align: center;
+}
+.flow-sources { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.flow-sources span, .flow-app, .hero-flow strong {
+  padding: .5rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--bg);
+}
+.hero-flow strong { color: var(--accent); background: var(--accent-soft); }
+.flow-line { width: 1px; height: 1.5rem; background: var(--accent); }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+}
 .cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; }
 .button {
   display: inline-block;
@@ -175,7 +211,7 @@ th { font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spac
 .button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
 .quick { margin: 2rem 0; }
 
-.tiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.tiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
 .tile {
   background: var(--card);
   border: 1px solid var(--line);

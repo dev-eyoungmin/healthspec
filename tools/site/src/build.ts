@@ -46,31 +46,45 @@ function landing(entries: TypeEntry[]): string {
   const android = entries.filter((e) => e.android && !e.ios).length;
 
   const body = `
-<section class="hero">
-  <h1>One health API, two platforms, no guessing</h1>
-  <p class="lede">HealthSpec is a specification for health data and an SDK that implements it: Apple HealthKit and
-  Android Health Connect behind the same calls, the same units, the same errors — and a written rule for every
-  place the two platforms genuinely differ.</p>
+<section class="hero" aria-labelledby="home-title">
+<div class="hero-copy">
+  <p class="hero-label">@healthspec/expo · Pre-release</p>
+  <h1 id="home-title">iOS and Android health data <span>in one API.</span></h1>
+  <p class="lede">Read steps, sleep, and heart rate in Expo with a typed API for Apple HealthKit and Android Health Connect.</p>
   <p class="cta">
-    <a class="button" href="types/index.html">Browse ${entries.length} health types</a>
-    <a class="button ghost" href="guides/index.html">Read the guides</a>
+    <a class="button" href="#quick-start">Quick start</a>
+    <a class="button ghost" href="types/index.html">Type reference</a>
   </p>
+</div>
+<div class="hero-flow" aria-label="HealthSpec data flow">
+  <div class="flow-sources"><span>Apple HealthKit</span><span>Health Connect</span></div>
+  <div class="flow-line" aria-hidden="true"></div>
+  <strong>HealthStore</strong>
+  <div class="flow-line" aria-hidden="true"></div>
+  <div class="flow-app">Your Expo app</div>
+</div>
 </section>
 
-<section class="quick">
-<pre><code>npx expo install @healthspec/expo</code></pre>
+<section class="quick" id="quick-start">
+<h2>Read your first health record</h2>
+<p>Run the <a href="https://github.com/dev-eyoungmin/healthspec/tree/main/example">example app</a> from the repository. Use Expo Go for mock data or a development build for native health data.</p>
 <pre><code>import { HealthStore } from '@healthspec/expo';
 
-// Apple Health on iOS, Health Connect on Android, Mock in Expo Go and tests
 const store = HealthStore.default();
+const end = new Date();
+const start = new Date(end.getTime() - 7 * 86_400_000);
 
-await store.requestSupportedPermissions({
-  read: ['steps', 'heart_rate', 'sleep_session'],
-  write: ['weight'],
-});
+await store.requestSupportedPermissions({ read: ['steps'] });
+const steps = await store.read('steps', { start, end });</code></pre>
+</section>
 
-const steps = await store.read('steps', { start, end });
-const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'day' });</code></pre>
+<section aria-labelledby="tasks-title">
+<h2 id="tasks-title">What are you building?</h2>
+<div class="tiles">
+  <a class="tile link" href="guides/incremental-sync.html"><h3>Sync changes</h3><p>Keep a local copy current with cursors and incremental updates.</p></a>
+  <a class="tile link" href="guides/testing.html"><h3>Test a health screen</h3><p>Exercise permissions, empty results, and expired cursors with mock data.</p></a>
+  <a class="tile link" href="types/index.html"><h3>Check platform support</h3><p>Look up fields, units, and platform mappings for each health type.</p></a>
+</div>
 </section>
 
 <section>
@@ -119,14 +133,14 @@ const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'd
   </tbody>
 </table>
 <p>Every type page lists its fields, units, aggregation functions and the exact HealthKit identifier or Health
-Connect record it maps to. <a href="types/index.html">Browse them →</a></p>
+Connect record it maps to. <a href="types/index.html">Browse the type reference</a></p>
 </section>
 
 <section>
 <h2 id="packages">Packages</h2>
 <table class="summary">
   <tbody>
-    <tr><td><code>@healthspec/expo</code></td><td>Expo / React Native module — the one an app installs. 184 kB minified, ESM and CommonJS.</td></tr>
+    <tr><td><code>@healthspec/expo</code></td><td>Expo / React Native module — the one an app installs. ESM and CommonJS.</td></tr>
     <tr><td><code>@healthspec/core</code></td><td>Provider contract, <code>HealthStore</code>, <code>MockProvider</code>, cursors, buckets, <code>syncTypes</code>. No React Native.</td></tr>
     <tr><td><code>@healthspec/schema</code></td><td>Generated types, mapping tables, unit helpers.</td></tr>
     <tr><td><code>@healthspec/conformance</code></td><td>The suite a provider has to pass to claim compatibility.</td></tr>

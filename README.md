@@ -2,13 +2,55 @@
 
 # HealthSpec
 
-**Standardized specification for on-device health data across every platform**
+**One typed API for Apple HealthKit and Android Health Connect in Expo**
 
-[Documentation site](https://dev-eyoungmin.github.io/healthspec/) · [Browse the 182 health types](https://dev-eyoungmin.github.io/healthspec/types/)
+[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Quick start](#quick-start) · [Type reference](https://dev-eyoungmin.github.io/healthspec/types/) · [Example app](example)
 
 [English](README.md) · [한국어](README.ko.md)
 
 </div>
+
+> **Pre-release.** Nothing is published yet. The native modules compile (Android in a real app build, iOS
+> type-checked against the iOS 15 and 26 SDKs) and their HealthKit tables are checked against the HealthKit
+> runtime, but behaviour on physical devices is still being verified — see
+> [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
+
+## Features
+
+- Read and aggregate health data through the same API on iOS and Android.
+- Sync changed records with [incremental cursors](docs/guides/incremental-sync.md).
+- Generate native permission configuration from the types declared in the Expo config plugin.
+- Test screens and permission failures with [MockProvider](docs/guides/testing.md).
+
+## Quick start
+
+Run the [example app](example) from this repository. Use Expo Go for mock data or a development build for native health data.
+
+```ts
+import { HealthStore } from '@healthspec/expo';
+
+const store = HealthStore.default();          // Apple Health · Health Connect · Mock in Expo Go and tests
+
+await store.requestSupportedPermissions({ read: ['steps', 'heart_rate', 'sleep_session'], write: ['weight'] });
+
+const now = new Date();
+const end = now;
+const start = new Date(end.getTime() - 7 * 86_400_000);
+
+const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'day' });
+const [latest] = await store.read('heart_rate', { start, end, order: 'desc', limit: 1 });
+await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 72.4 } }]);
+```
+
+Declare the types in `app.json` and the config plugin derives every native permission, entitlement and usage
+string from the specification:
+
+```json
+["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
+```
+
+After `npx expo prebuild`, `npx healthspec doctor` checks the native projects for what App Review and Play Console
+would reject.
 
 ## Overview
 
@@ -22,11 +64,6 @@ specification and prove it with the conformance suite.
 
 Type semantics follow [IEEE 1752 / Open mHealth](https://www.openmhealth.org/) where those standards define a
 concept.
-
-> **Pre-release.** Nothing is published yet. The native modules compile (Android in a real app build, iOS
-> type-checked against the iOS 15 and 26 SDKs) and their HealthKit tables are checked against the HealthKit
-> runtime, but behaviour on physical devices is still being verified — see
-> [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
 
 ## Packages
 
@@ -52,30 +89,6 @@ specification directly.
 | Flutter | iOS, Android | — | planned |
 | Kotlin Multiplatform | iOS, Android | — | planned |
 | .NET MAUI | iOS, Android | — | planned |
-
-## Usage
-
-```ts
-import { HealthStore } from '@healthspec/expo';
-
-const store = HealthStore.default();          // Apple Health · Health Connect · Mock in Expo Go and tests
-
-await store.requestSupportedPermissions({ read: ['steps', 'heart_rate', 'sleep_session'], write: ['weight'] });
-
-const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'day' });
-const [latest] = await store.read('heart_rate', { start, end, order: 'desc', limit: 1 });
-await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 72.4 } }]);
-```
-
-Declare the types in `app.json` and the config plugin derives every native permission, entitlement and usage
-string from the specification:
-
-```json
-["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
-```
-
-After `npx expo prebuild`, `npx healthspec doctor` checks the native projects for what App Review and Play Console
-would reject.
 
 ## Health types
 
