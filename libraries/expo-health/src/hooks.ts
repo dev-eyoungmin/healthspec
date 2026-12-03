@@ -73,8 +73,11 @@ export function useHealthQuery<T extends HealthType>(type: T, query: ReadQuery |
   const begin = useLatestRequest();
   const refetch = useCallback(async () => {
     const q = latest.current;
-    if (!q) return;
     const current = begin();
+    if (!q) {
+      setState({ data: undefined, error: undefined, loading: false });
+      return;
+    }
     setState((s) => ({ ...s, loading: true }));
     try {
       const data = await store.read(type, q);
@@ -86,7 +89,8 @@ export function useHealthQuery<T extends HealthType>(type: T, query: ReadQuery |
   }, [store, type, key]);
   useEffect(() => {
     void refetch();
-  }, [refetch]);
+    return () => { begin(); };
+  }, [refetch, begin]);
   useEffect(() => {
     if (!options.live || !latest.current) return undefined;
     try {
@@ -107,8 +111,11 @@ export function useHealthAggregate(type: HealthType, query: AggregateQuery | nul
   const begin = useLatestRequest();
   const refetch = useCallback(async () => {
     const q = latest.current;
-    if (!q) return;
     const current = begin();
+    if (!q) {
+      setState({ data: undefined, error: undefined, loading: false });
+      return;
+    }
     setState((s) => ({ ...s, loading: true }));
     try {
       const data = await store.aggregate(type, q);
@@ -120,7 +127,8 @@ export function useHealthAggregate(type: HealthType, query: AggregateQuery | nul
   }, [store, type, key]);
   useEffect(() => {
     void refetch();
-  }, [refetch]);
+    return () => { begin(); };
+  }, [refetch, begin]);
   useEffect(() => {
     if (!options.live || !latest.current) return undefined;
     try {
@@ -135,11 +143,14 @@ export function useHealthAggregate(type: HealthType, query: AggregateQuery | nul
 /** Incremental sync helper: keeps the cursor, exposes `sync()`, and resyncs transparently when the cursor expires. */
 export function useHealthChanges<T extends HealthType>(type: T, options: { store?: HealthStore; cursor?: Cursor; live?: boolean } = {}) {
   const store = useHealthStore(options.store);
-  const [cursor, setCursor] = useState<Cursor | undefined>(options.cursor);
-  const cursorRef = useRef(cursor);
-  cursorRef.current = cursor;
-  const [state, setState] = useState<AsyncState<ChangeSet<T>> & { resynced: boolean }>({ data: undefined, error: undefined, loading: false, resynced: false });
-  const inFlight = useRef<Promise<ChangeSet<T>> | undefined>(undefined);
+  // A cursor and its queue belong to one store/type/initial cursor. Old requests may finish for their callers,
+  // but must never advance a new context's cursor or replace its state.
+  const session = useMemo(() => ({ cursor: options.cursor, inFlight: undefined as Promise<ChangeSet<T>> | undefined }), [store, type, options.cursor]);
+  const active = useRef(session);
+  active.current = session;
+  type SyncState = AsyncState<ChangeSet<T>> & { resynced: boolean; cursor: Cursor | undefined };
+  const initial: SyncState = { data: undefined, error: undefined, loading: false, resynced: false, cursor: options.cursor };
+  const [result, setResult] = useState({ session, state: initial });
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -149,26 +160,24 @@ export function useHealthChanges<T extends HealthType>(type: T, options: { store
   }, []);
   /** Syncs run one at a time: two overlapping calls with one cursor would deliver the same changes twice. */
   const sync = useCallback((): Promise<ChangeSet<T>> => {
+    const current = () => mounted.current && active.current === session;
     const run = async (): Promise<ChangeSet<T>> => {
-      if (mounted.current) setState((s) => ({ ...s, loading: true }));
+      if (current()) setResult((previous) => ({ session, state: { ...(previous.session === session ? previous.state : initial), loading: true } }));
       try {
-        const { changes, resynced } = await store.sync(type, cursorRef.current);
-        cursorRef.current = changes.cursor;
-        if (mounted.current) {
-          setCursor(changes.cursor);
-          setState({ data: changes, error: undefined, loading: false, resynced });
-        }
+        const { changes, resynced } = await store.sync(type, session.cursor);
+        session.cursor = changes.cursor;
+        if (current()) setResult({ session, state: { data: changes, error: undefined, loading: false, resynced, cursor: changes.cursor } });
         return changes;
       } catch (e) {
         const error = toHealthError(e);
-        if (mounted.current) setState((s) => ({ ...s, error, loading: false }));
+        if (current()) setResult((previous) => ({ session, state: { ...(previous.session === session ? previous.state : initial), error, loading: false } }));
         throw error;
       }
     };
-    const next = (inFlight.current ?? Promise.resolve()).catch(() => undefined).then(run);
-    inFlight.current = next;
+    const next = (session.inFlight ?? Promise.resolve()).catch(() => undefined).then(run);
+    session.inFlight = next;
     return next;
-  }, [store, type]);
+  }, [store, type, session]);
   useEffect(() => {
     if (!options.live) return undefined;
     try {
@@ -177,5 +186,5 @@ export function useHealthChanges<T extends HealthType>(type: T, options: { store
       return undefined;
     }
   }, [store, type, options.live, sync]);
-  return { ...state, cursor, sync };
+  return { ...(result.session === session ? result.state : initial), sync };
 }

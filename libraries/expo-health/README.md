@@ -97,6 +97,8 @@ const { sync, cursor } = useHealthChanges('weight', { cursor: savedCursor, live:
 ```
 
 A hook applies only the response to its latest request, and `useHealthChanges` runs syncs one at a time.
+Passing `null` to a query or aggregate hook clears its state and ignores pending results. Changing a changes
+hook's type, store or supplied cursor starts a new sync context; without a supplied cursor it starts with a snapshot.
 
 ## What differs by platform
 
