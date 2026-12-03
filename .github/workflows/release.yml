@@ -8,10 +8,16 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   npm:
+    needs: verify
+    permissions:
+      contents: read
+      id-token: write # npm provenance
     runs-on: ubuntu-latest
     environment: npm
     steps:
@@ -29,10 +35,7 @@ jobs:
           version=$(node -p "require('./libraries/expo-health/package.json').version")
           test "npm-v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
 
-      - run: pnpm codegen:check
       - run: pnpm build
-      - run: pnpm typecheck
-      - run: pnpm test
       - run: pnpm release:check
 
       # pnpm replaces workspace:* with the packages' versions when publishing.
