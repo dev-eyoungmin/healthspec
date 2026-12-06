@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HealthStore, MockProvider, isHealthError, type NewRecord } from '../src/index.js';
+import { HealthStore, MockProvider, aggregateRecords, isHealthError, type NewRecord } from '../src/index.js';
 
 const NOW = Date.parse('2026-08-21T10:00:00Z');
 const DAY = 86_400_000;
@@ -149,7 +149,32 @@ test('optional operations: profile, route, readById, revoke, preferred units', a
   await store.revokePermissions();
   await assert.rejects(store.read('weight', { start: new Date(0), end: new Date(NOW) }), code('PERMISSION_DENIED'));
   const android = new HealthStore(mock({ platform: 'android', seed: false }));
-  assert.deepEqual(await android.getProfile(), {}, 'Health Connect has no profile');
+  await assert.rejects(android.getProfile(), code('NOT_SUPPORTED'), 'Health Connect has no profile');
+});
+
+test('a mock given a platform mirrors its types, writable types and optional operations', async () => {
+  const ios = mock({ platform: 'ios', seed: false });
+  const android = mock({ platform: 'android', seed: false });
+  assert.ok(ios.capabilities().types.includes('hrv_sdnn') && !ios.capabilities().types.includes('hrv_rmssd'));
+  assert.ok(android.capabilities().types.includes('hrv_rmssd') && !android.capabilities().types.includes('hrv_sdnn'));
+  assert.ok(!ios.capabilities().write.includes('apple_stand_hour'), 'HealthKit reserves stand hours for Apple');
+  assert.deepEqual([ios.capabilities().profile, ios.capabilities().revokePermissions], [true, false]);
+  assert.deepEqual([android.capabilities().profile, android.capabilities().revokePermissions], [false, true]);
+  await assert.rejects(ios.requestPermissions({ write: ['apple_stand_hour'] }), code('NOT_SUPPORTED'));
+  await assert.rejects(new HealthStore(ios).revokePermissions(), code('NOT_SUPPORTED'));
+});
+
+test('aggregate buckets are aligned but only count data inside the range', async () => {
+  const m = mock({ seed: false });
+  await m.requestPermissions({ read: ['steps'] });
+  m.simulateExternalWrite([
+    { type: 'steps', start: '2026-08-21T01:00:00Z', end: '2026-08-21T02:00:00Z', value: { count: 100 } },
+    { type: 'steps', start: '2026-08-21T07:00:00Z', end: '2026-08-21T08:00:00Z', value: { count: 5 } },
+  ]);
+  const [bucket] = await m.aggregate('steps', { start: '2026-08-21T06:00:00Z', end: '2026-08-21T09:00:00Z', fn: 'sum', bucket: 'day', zone: 'UTC' });
+  assert.equal(bucket!.start, '2026-08-21T00:00:00.000Z', 'the bucket reports its aligned boundary');
+  assert.equal(bucket!.value, 5, 'steps before the range start are not counted');
+  await assert.rejects(new HealthStore(m).aggregate('steps', { start: '2026-08-21T06:00:00Z', end: '2026-08-21T09:00:00Z', fn: 'sum', field: 'meters' }), code('INVALID_ARGUMENT'));
 });
 
 test('support() and describe() report platform differences and point at counterparts', async () => {
@@ -195,4 +220,25 @@ test('supportedTypes narrows a declaration to what the provider offers', async (
   assert.deepEqual(Object.keys(result.read), ['steps']);
   assert.deepEqual(Object.keys(result.write), []);
   await assert.rejects(store.requestPermissions({ read: ['steps', 'sleep_session'] }), code('NOT_SUPPORTED'));
+});
+
+test('aggregation assigns unsorted records to DST-aware buckets with an empty day', () => {
+  const [sample] = mock({ days: 1 }).all('steps');
+  const point = (start: string, count: number) => ({
+    ...sample!, type: 'steps' as const, start, end: start, value: { count },
+  });
+  const result = aggregateRecords('steps', [
+    point('2026-03-10T04:00:00Z', 100),
+    point('2026-03-09T03:59:59Z', 7),
+    point('2026-03-09T04:00:00Z', 11),
+    point('2026-03-08T05:00:00Z', 3),
+  ], {
+    start: '2026-03-07T17:00:00Z',
+    end: '2026-03-10T04:00:00Z',
+    bucket: 'day',
+    zone: 'America/New_York',
+    fn: 'sum',
+  });
+  assert.deepEqual(result.map(({ value, count }) => [value, count]), [[null, 0], [10, 2], [11, 1]]);
+  assert.equal(Date.parse(result[1]!.end) - Date.parse(result[1]!.start), 23 * 3_600_000);
 });

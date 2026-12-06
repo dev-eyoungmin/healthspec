@@ -16,9 +16,9 @@ const NUMERIC_FNS: ReadonlySet<AggregateFn> = new Set(['sum', 'avg', 'min', 'max
 
 /**
  * Reference aggregation over already-fetched records (SPEC §6). Used by MockProvider and the conformance suite.
- * A record belongs to the bucket containing its `start`; buckets are aligned, so a record starting before the
- * first bucket is not counted. No cross-source de-duplication is performed — callers pass one source's records
- * or accept the over-count documented in SPEC §6.3.
+ * Buckets are aligned (§6.2), but a bucket's value covers only its part inside [start, end): a record counts in
+ * the bucket containing its `start`, and only when that start is inside the range. No cross-source
+ * de-duplication is performed — callers pass one source's records or accept the over-count documented in §6.3.
  */
 export function aggregateRecords(type: HealthType, records: readonly HealthRecord[], query: AggregateQuery): AggregateResult[] {
   assertAggregateSupported(type, query.fn);
@@ -30,37 +30,49 @@ export function aggregateRecords(type: HealthType, records: readonly HealthRecor
     if (!(field in TYPE_MAPPINGS[type].fieldUnits)) throw invalidArgument(`"${field}" is not a numeric field of "${type}"`);
   }
 
-  const overlaps = (r: HealthRecord) => {
-    const s = Date.parse(r.start);
-    const e = Date.parse(r.end);
-    return s === e ? s >= startMs && s < endMs : e > startMs && s < endMs;
-  };
-  const inRange = records.filter((r) => r.type === type && overlaps(r));
   const ranges = query.bucket ? bucketRanges(startMs, endMs, query.bucket, zone) : [{ start: startMs, end: endMs }];
+  const totals = ranges.map(() => ({ count: 0, numericCount: 0, sum: 0, min: Infinity, max: -Infinity }));
+  for (const record of records) {
+    if (record.type !== type) continue;
+    const start = Date.parse(record.start);
+    if (!(start >= startMs && start < endMs)) continue;
+    const end = Date.parse(record.end);
+    if (end !== start && !(end > startMs)) continue;
 
-  return ranges.map((range) => {
-    const rs = inRange.filter((r) => {
-      const s = Date.parse(r.start);
-      return s >= range.start && s < range.end;
-    });
+    // Aligned ranges are contiguous, so the first bucket ending after start owns the record.
+    let low = 0;
+    let high = ranges.length - 1;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (start < ranges[middle]!.end) high = middle;
+      else low = middle + 1;
+    }
+    const total = totals[low]!;
+    total.count += 1;
+    if (query.fn === 'duration') total.sum += end - start;
+    if (NUMERIC_FNS.has(query.fn)) {
+      const value = (record.value as Record<string, unknown>)[field as string];
+      if (typeof value !== 'number') continue;
+      total.numericCount += 1;
+      total.sum += value;
+      total.min = Math.min(total.min, value);
+      total.max = Math.max(total.max, value);
+    }
+  }
+
+  return ranges.map((range, index) => {
+    const { count, numericCount, sum, min, max } = totals[index]!;
     let value: number | null = null;
-    if (rs.length > 0) {
+    if (count > 0) {
       switch (query.fn) {
-        case 'count':
-          value = rs.length;
-          break;
-        case 'duration':
-          value = rs.reduce((acc, r) => acc + (Date.parse(r.end) - Date.parse(r.start)), 0) / 1000;
-          break;
-        default: {
-          const nums = rs.map((r) => (r.value as Record<string, unknown>)[field as string]).filter((n): n is number => typeof n === 'number');
-          if (nums.length > 0) {
-            const sum = nums.reduce((a, b) => a + b, 0);
-            value = query.fn === 'sum' ? sum : query.fn === 'avg' ? sum / nums.length : query.fn === 'min' ? Math.min(...nums) : Math.max(...nums);
-          }
-        }
+        case 'count': value = count; break;
+        case 'duration': value = sum / 1000; break;
+        case 'sum': if (numericCount) value = sum; break;
+        case 'avg': if (numericCount) value = sum / numericCount; break;
+        case 'min': if (numericCount) value = min; break;
+        case 'max': if (numericCount) value = max; break;
       }
     }
-    return { start: toIso(range.start), end: toIso(range.end), value, count: rs.length };
+    return { start: toIso(range.start), end: toIso(range.end), value, count };
   });
 }
