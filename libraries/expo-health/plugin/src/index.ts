@@ -1,7 +1,7 @@
 import { AndroidConfig, createRunOncePlugin, withAndroidManifest, withEntitlementsPlist, withGradleProperties, withInfoPlist, type ConfigPlugin } from 'expo/config-plugins';
-import { applyAndroidManifest, applyEntitlements, applyGradleProperties, applyInfoPlist, resolveProps, type GradleProperty, type HealthSpecPluginProps, type ManifestActivity, type ManifestApplication, type ManifestLike } from './apply';
+import { applyAndroidManifest, applyEntitlements, applyGradleProperties, applyInfoPlist, resolveProps, type GradleProperty, type HealthSpecPluginProps, type ManifestActivity, type ManifestApplication, type ManifestLike } from './apply.js';
 
-export type { HealthSpecPluginProps } from './apply';
+export type { HealthSpecPluginProps } from './apply.js';
 
 const withHealthSpec: ConfigPlugin<HealthSpecPluginProps | void> = (config, props) => {
   const resolved = resolveProps(props ?? undefined);
