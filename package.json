@@ -55,10 +55,6 @@
       "ws@6": "^6.2.7",
       "ws@7": "^7.5.14",
       "ws@8": "^8.23.0"
-    },
-    "patchedDependencies": {
-      "metro@0.83.3": "patches/metro@0.83.3.patch",
-      "@expo/cli@54.0.27": "patches/@expo__cli@54.0.27.patch"
     }
   }
 }

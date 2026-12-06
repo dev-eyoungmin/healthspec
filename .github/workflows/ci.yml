@@ -91,12 +91,12 @@ jobs:
 
   ios:
     name: iOS (Xcode ${{ matrix.xcode }})
-    runs-on: macos-15
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
-        # The oldest supported Xcode compiles without the iOS 26 medication APIs; the newest compiles them.
-        xcode: ['16.4', 'latest-stable']
+        # Expo SDK 58 needs Xcode 26.4 or later: build with the oldest it supports and with the newest.
+        xcode: ['26.4', 'latest-stable']
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
