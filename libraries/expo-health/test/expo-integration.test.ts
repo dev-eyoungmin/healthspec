@@ -90,7 +90,10 @@ test('publishing includes the native sources autolinking needs', () => {
 
 test('the config plugin entry point resolves to the built plugin', () => {
   assert.match(read('app.plugin.js'), /require\('\.\/plugin\/build'\)\.default/);
-  assert.equal(json('plugin/tsconfig.json').compilerOptions.module, 'CommonJS', 'config plugins are loaded by Node as CommonJS');
+  // Config plugins are loaded by Node as CommonJS. The plugin compiles with NodeNext (TypeScript 7 removed
+  // Node10), which emits CommonJS only while the package is not "type": "module".
+  assert.equal(json('plugin/tsconfig.json').compilerOptions.module ?? json('../../tsconfig.base.json').compilerOptions.module, 'NodeNext');
+  assert.notEqual(pkg.type, 'module', 'config plugins are loaded by Node as CommonJS');
   assert.equal(json('plugin/tsconfig.json').compilerOptions.outDir, 'build');
 });
 

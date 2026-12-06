@@ -1,7 +1,7 @@
 /**
  * Pure manifest/plist transformations — kept free of expo/config-plugins so they can be unit-tested in Node.
  */
-import { HEALTH_CONNECT_BACKGROUND_PERMISSION, HEALTH_CONNECT_HISTORY_PERMISSION, HEALTH_TYPES, PERMISSIONS, type HealthType } from './generated/permissions';
+import { HEALTH_CONNECT_BACKGROUND_PERMISSION, HEALTH_CONNECT_HISTORY_PERMISSION, HEALTH_TYPES, PERMISSIONS, type HealthType } from './generated/permissions.js';
 
 export interface HealthSpecPluginProps {
   /** Types the app reads; 'all' for every spec type. */
