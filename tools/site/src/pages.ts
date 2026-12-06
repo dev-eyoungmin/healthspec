@@ -116,8 +116,99 @@ const NAV: Array<{ href: string; label: string; section: string }> = [
   { href: 'spec.html', label: 'Specification', section: 'spec' },
 ];
 
+/** The documentation sidebar, in reading order; the pager walks the same order. */
+const SIDEBAR: Array<{ title: string; items: Array<{ href: string; label: string }> }> = [
+  {
+    title: 'Get started',
+    items: [
+      { href: 'index.html', label: 'Overview' },
+      { href: 'guides/index.html', label: 'Guides overview' },
+    ],
+  },
+  {
+    title: 'Guides',
+    items: [
+      { href: 'guides/incremental-sync.html', label: 'Keeping a copy in sync' },
+      { href: 'guides/testing.html', label: 'Testing without a device' },
+      { href: 'guides/errors.html', label: 'Errors' },
+    ],
+  },
+  {
+    title: 'Migration',
+    items: [
+      { href: 'migration/from-react-native-healthkit.html', label: 'From react-native-healthkit' },
+      { href: 'migration/from-react-native-health-connect.html', label: 'From react-native-health-connect' },
+      { href: 'migration/from-react-native-health.html', label: 'From react-native-health' },
+    ],
+  },
+  {
+    title: 'Reference',
+    items: [
+      { href: 'types/index.html', label: 'Health types' },
+      { href: 'spec.html', label: 'Specification' },
+      { href: 'verification.html', label: 'Device verification' },
+      { href: 'changelog.html', label: 'Changelog' },
+      { href: 'contributing.html', label: 'Contributing' },
+    ],
+  },
+];
+const READING_ORDER = SIDEBAR.flatMap((group) => group.items);
+
+/** The sidebar entry a page belongs to: itself, or for a type page, the type reference. */
+const sidebarHrefFor = (out: string): string | undefined =>
+  READING_ORDER.some((item) => item.href === out) ? out : out.startsWith('types/') ? 'types/index.html' : undefined;
+
+/** Applied in <head>, before paint, so a stored theme never flashes the other one. */
+const THEME_SCRIPT = `<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>`;
+
+const CHROME_SCRIPT = `<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.querySelector('.theme-toggle');
+  if (toggle) toggle.addEventListener('click', function () {
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+  var menu = document.querySelector('.menu-toggle');
+  var sidebar = document.getElementById('sidebar');
+  function setOpen(open) {
+    document.body.classList.toggle('sidebar-open', open);
+    if (menu) menu.setAttribute('aria-expanded', String(open));
+  }
+  if (menu) menu.addEventListener('click', function (event) {
+    event.stopPropagation();
+    setOpen(!document.body.classList.contains('sidebar-open'));
+  });
+  document.addEventListener('click', function (event) {
+    if (document.body.classList.contains('sidebar-open') && sidebar && !sidebar.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') setOpen(false); });
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var code = pre.querySelector('code');
+    if (!code || !navigator.clipboard) return;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(code.textContent).then(function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      });
+    });
+    pre.appendChild(button);
+  });
+})();
+</script>`;
+
+const ICON_SUN = `<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+const ICON_MOON = `<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`;
+const ICON_GITHUB = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>`;
+
 export function layout(options: LayoutOptions): string {
   const p = prefixFor(options.out);
+  const home = options.section === 'home';
   const nav = NAV.map(
     (item) => `<a href="${p}${item.href}"${options.section === item.section ? ' aria-current="page"' : ''}>${item.label}</a>`,
   ).join('');
@@ -127,9 +218,31 @@ export function layout(options: LayoutOptions): string {
           .map((h) => `<li class="toc-${h.level}"><a href="#${h.id}">${h.text}</a></li>`)
           .join('')}</ul></nav>`
       : '';
+  const current = sidebarHrefFor(options.out);
+  // The landing page has no sidebar on a wide screen, but on a narrow one it is the menu.
+  const sidebar = `<nav class="sidebar" id="sidebar" aria-label="Documentation">${SIDEBAR.map(
+        (group) =>
+          `<section><p>${group.title}</p><ul>${group.items
+            .map(
+              (item) =>
+                `<li><a href="${p}${item.href}"${item.href === current ? ' aria-current="page"' : ''}>${item.label}</a></li>`,
+            )
+            .join('')}</ul></section>`,
+      ).join('')}</nav>`;
+  // Only a page that is itself in the sidebar gets a pager; a type page is reached from the type index.
+  const index = READING_ORDER.findIndex((item) => item.href === options.out);
+  const prev = index > 0 ? READING_ORDER[index - 1] : undefined;
+  const next = index >= 0 ? READING_ORDER[index + 1] : undefined;
+  const pager =
+    home || index < 0
+      ? ''
+      : `<nav class="pager" aria-label="Previous and next page">${
+          prev ? `<a class="prev" href="${p}${prev.href}"><span>Previous</span>${prev.label}</a>` : '<span></span>'
+        }${next ? `<a class="next" href="${p}${next.href}"><span>Next</span>${next.label}</a>` : ''}</nav>`;
   const source = options.sourceFile
     ? `<p class="source">This page is generated from <a href="${BLOB}${options.sourceFile}" rel="noreferrer">${options.sourceFile}</a>.</p>`
     : '';
+  const bodyClass = [options.wide ? 'wide' : '', options.bodyClass ?? '', home ? '' : 'docs'].filter(Boolean).join(' ');
 
   return `<!doctype html>
 <html lang="en">
@@ -143,25 +256,33 @@ export function layout(options: LayoutOptions): string {
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♥</text></svg>">
 <link rel="stylesheet" href="${p}assets/site.css">
+${THEME_SCRIPT}
 </head>
-<body${[options.wide ? 'wide' : '', options.bodyClass ?? ''].filter(Boolean).join(' ') ? ` class="${[options.wide ? 'wide' : '', options.bodyClass ?? ''].filter(Boolean).join(' ')}"` : ''}>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
+  <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Menu"><span></span></button>
   <a class="brand" href="${p}index.html"><span aria-hidden="true">♥</span> HealthSpec</a>
   <nav aria-label="Main">${nav}</nav>
-  <a class="gh" href="${GITHUB}" rel="noreferrer">GitHub</a>
+  <div class="top-actions">
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Appearance">${ICON_SUN}${ICON_MOON}</button>
+    <a class="gh" href="${GITHUB}" rel="noreferrer" aria-label="GitHub" title="GitHub">${ICON_GITHUB}</a>
+  </div>
 </header>
 <div class="page">
-${toc}
+${sidebar}
 <main id="main">
 ${options.body}
+${pager}
 ${source}
 </main>
+${toc}
 </div>
 <footer>
   <p>MIT licensed · <a href="${GITHUB}" rel="noreferrer">github.com/dev-eyoungmin/healthspec</a></p>
   <p class="pre">Pre-release: behaviour on physical devices is still being verified.</p>
 </footer>
+${CHROME_SCRIPT}
 ${options.scripts ?? ''}
 </body>
 </html>
