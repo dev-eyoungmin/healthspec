@@ -12,8 +12,8 @@
 
 > **Pre-release.** The npm packages are published as 0.1.0; nothing is on Maven, CocoaPods or pub.dev yet. The
 > native modules compile (Android in a real app build, iOS type-checked against the iOS 15 and 26 SDKs) and their
-> HealthKit tables are checked against the HealthKit runtime, but behaviour on physical devices is still being verified — see
-> [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
+> HealthKit tables are checked against the HealthKit runtime, but behaviour on physical devices is still being
+> verified — see [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
 
 ## Features
 
