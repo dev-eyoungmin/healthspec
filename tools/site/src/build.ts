@@ -11,6 +11,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSpec } from '../../codegen/src/load.js';
+import { highlightAll } from './highlight.js';
 import { layout, renderMarkdown } from './pages.js';
 import { categoriesOf, entryFor, typeIndexPage, typePage, type TypeEntry } from './types-pages.js';
 import { STYLESHEET } from './style.js';
@@ -37,7 +38,7 @@ const written: string[] = [];
 async function write(out: string, contents: string): Promise<void> {
   const file = path.join(OUT, out);
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, contents);
+  await writeFile(file, out.endsWith('.html') ? highlightAll(contents) : contents);
   written.push(out);
 }
 
@@ -72,7 +73,7 @@ function landing(entries: TypeEntry[]): string {
 <p>Install with <code>npx expo install @healthspec/expo</code>, list the types you use in the config plugin, and
 make a development build — the <a href="guides/installation.html">installation guide</a> walks through each step.
 Or run the <a href="https://github.com/dev-eyoungmin/healthspec/tree/main/example">example app</a> from the repository. Use Expo Go for mock data or a development build for native health data.</p>
-<pre><code>import { HealthStore } from '@healthspec/expo';
+<pre><code class="language-ts">import { HealthStore } from '@healthspec/expo';
 
 const store = HealthStore.default();
 const end = new Date();

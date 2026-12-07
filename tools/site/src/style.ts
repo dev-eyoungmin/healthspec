@@ -271,6 +271,23 @@ pre .copy {
   transition: opacity .15s;
 }
 pre:hover .copy, pre .copy:focus { opacity: 1; }
+pre[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: .55rem;
+  right: .8rem;
+  font: 500 .7rem/1 ui-sans-serif, system-ui, sans-serif;
+  color: var(--muted);
+  transition: opacity .15s;
+}
+pre[data-lang]:hover::before { opacity: 0; }
+
+/* Shiki: each token carries both themes' colours; pick the one for the current theme. */
+.shiki span { color: var(--shiki-light); font-style: var(--shiki-light-font-style); }
+:root[data-theme="dark"] .shiki span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shiki span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); }
+}
 
 table { border-collapse: collapse; width: 100%; margin: 1.25rem 0; font-size: .9rem; }
 th, td { text-align: left; padding: .55rem .8rem; border: 1px solid var(--line); vertical-align: top; }
