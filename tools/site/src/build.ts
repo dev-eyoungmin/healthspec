@@ -21,6 +21,7 @@ const OUT = path.join(ROOT, 'site');
 /** Markdown documents rendered as they are, with their links rewritten to site pages. */
 const DOCUMENTS: Array<{ source: string; out: string; section?: string; title?: string; description: string }> = [
   { source: 'spec/SPEC.md', out: 'spec.html', section: 'spec', description: 'The specification every HealthSpec provider implements: types, permissions, reads, aggregation, writes, cursors and errors.' },
+  { source: 'docs/guides/installation.md', out: 'guides/installation.html', section: 'guides', description: 'Installing @healthspec/expo: which package to install, requirements, the config plugin, a development build and the first read.' },
   { source: 'docs/guides/incremental-sync.md', out: 'guides/incremental-sync.html', section: 'guides', description: 'Keeping a copy of health data in sync: cursors, at-least-once delivery, expired cursors and background work on both platforms.' },
   { source: 'docs/guides/testing.md', out: 'guides/testing.html', section: 'guides', description: 'Testing an app that reads health data, without a device: MockProvider, denied permissions, missing platforms and empty stores.' },
   { source: 'docs/guides/errors.md', out: 'guides/errors.html', section: 'guides', description: 'Every HealthSpec error code, what causes it, and what an app should do about it.' },
@@ -52,9 +53,10 @@ function landing(entries: TypeEntry[]): string {
   <h1 id="home-title">iOS and Android health data <span>in one API.</span></h1>
   <p class="lede">Read steps, sleep, and heart rate in Expo with a typed API for Apple HealthKit and Android Health Connect.</p>
   <p class="cta">
-    <a class="button" href="#quick-start">Quick start</a>
-    <a class="button ghost" href="types/index.html">Type reference</a>
+    <a class="button" href="guides/installation.html">Install</a>
+    <a class="button ghost" href="#quick-start">Quick start</a>
   </p>
+  <p class="install"><code>npx expo install @healthspec/expo</code></p>
 </div>
 <div class="hero-flow" aria-label="HealthSpec data flow">
   <div class="flow-sources"><span>Apple HealthKit</span><span>Health Connect</span></div>
@@ -67,7 +69,9 @@ function landing(entries: TypeEntry[]): string {
 
 <section class="quick" id="quick-start">
 <h2>Read your first health record</h2>
-<p>Run the <a href="https://github.com/dev-eyoungmin/healthspec/tree/main/example">example app</a> from the repository. Use Expo Go for mock data or a development build for native health data.</p>
+<p>Install with <code>npx expo install @healthspec/expo</code>, list the types you use in the config plugin, and
+make a development build — the <a href="guides/installation.html">installation guide</a> walks through each step.
+Or run the <a href="https://github.com/dev-eyoungmin/healthspec/tree/main/example">example app</a> from the repository. Use Expo Go for mock data or a development build for native health data.</p>
 <pre><code>import { HealthStore } from '@healthspec/expo';
 
 const store = HealthStore.default();
@@ -175,6 +179,7 @@ function guidesIndex(): string {
 <h1>Guides</h1>
 <p class="lede">The problems every app that reads health data runs into, and what this SDK decides about them.</p>
 <div class="tiles">
+${card('installation.html', 'Installation', 'Which package to install, requirements, the config plugin, a development build, and the first read.')}
 ${card('incremental-sync.html', 'Keeping a copy in sync', 'Cursors, at-least-once delivery, expired cursors, background work on iOS and Android, and the two record shapes a mirror has to handle.')}
 ${card('testing.html', 'Testing without a device', 'MockProvider: denied permissions, a platform that lacks the type, expired cursors, an empty store — and the conformance suite against your own provider.')}
 ${card('errors.html', 'Errors, and what to do about them', 'Every code that crosses the boundary, what causes it, and the two cases that look like errors but are not.')}

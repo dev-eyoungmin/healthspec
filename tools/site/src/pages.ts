@@ -5,6 +5,7 @@ export const PAGES: Record<string, string> = {
   'README.md': 'index.html',
   'spec/SPEC.md': 'spec.html',
   'CHANGELOG.md': 'changelog.html',
+  'docs/guides/installation.md': 'guides/installation.html',
   'docs/guides/incremental-sync.md': 'guides/incremental-sync.html',
   'docs/guides/testing.md': 'guides/testing.html',
   'docs/guides/errors.md': 'guides/errors.html',
@@ -122,6 +123,7 @@ const SIDEBAR: Array<{ title: string; items: Array<{ href: string; label: string
     title: 'Get started',
     items: [
       { href: 'index.html', label: 'Overview' },
+      { href: 'guides/installation.html', label: 'Installation' },
       { href: 'guides/index.html', label: 'Guides overview' },
     ],
   },

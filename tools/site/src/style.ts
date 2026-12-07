@@ -350,6 +350,8 @@ tbody tr:nth-child(2n) td { background: color-mix(in srgb, var(--bg-soft) 50%, t
   .hero { grid-template-columns: 1fr; }
 }
 .cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 2rem; }
+.install { margin: 1rem 0 0; }
+.install code { font-size: .9rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--code-bg); color: var(--fg); user-select: all; }
 .button {
   display: inline-block;
   background: var(--accent);
