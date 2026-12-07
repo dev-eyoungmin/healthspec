@@ -7,8 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
-Everything below is pre-release. Nothing is published to npm, Maven, CocoaPods or pub.dev yet, and behaviour on
-physical devices is still being verified — see [`docs/NATIVE-VERIFICATION.md`](docs/NATIVE-VERIFICATION.md).
+## npm 0.1.0 — 2026-12-07
+
+The first npm release: `@healthspec/expo`, `core`, `schema`, `conformance` and `cli`. Nothing is published to Maven,
+CocoaPods or pub.dev yet, and behaviour on physical devices is still being verified — see
+[`docs/NATIVE-VERIFICATION.md`](docs/NATIVE-VERIFICATION.md).
 
 ### The native modules build
 

@@ -1,6 +1,6 @@
 {
   "name": "@healthspec/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "healthspec doctor — finds HealthKit and Health Connect configuration mistakes before App Review or Play Console does; healthspec mapping — one type's platform mapping.",
   "keywords": [
     "health",
