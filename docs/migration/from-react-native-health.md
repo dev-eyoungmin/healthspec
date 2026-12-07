@@ -34,7 +34,7 @@ Remove what you added by hand — the plugin generates all of it:
 ]
 ```
 
-Then `npx expo prebuild --clean` and `npx healthspec doctor`.
+Then `npx expo prebuild --clean` and `npx @healthspec/cli doctor`.
 
 ## 2. Permissions
 

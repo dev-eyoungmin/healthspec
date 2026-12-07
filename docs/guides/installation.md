@@ -6,7 +6,7 @@ An Expo or React Native app installs one package, `@healthspec/expo`. It brings 
 | Package | Install it when |
 |---|---|
 | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | you are building an app — this is the one |
-| [`@healthspec/cli`](https://www.npmjs.com/package/@healthspec/cli) | never: run it with `npx healthspec doctor` |
+| [`@healthspec/cli`](https://www.npmjs.com/package/@healthspec/cli) | not needed: run it with `npx @healthspec/cli doctor`, or add it as a dev dependency for CI |
 | [`@healthspec/core`](https://www.npmjs.com/package/@healthspec/core) | you test health logic in plain Node or Jest, or write code that takes a `HealthStore` without React Native |
 | [`@healthspec/schema`](https://www.npmjs.com/package/@healthspec/schema) | you need the types, mapping tables or unit helpers outside an app |
 | [`@healthspec/conformance`](https://www.npmjs.com/package/@healthspec/conformance) | you implement a provider and want to prove it conforms |
@@ -25,9 +25,29 @@ Expo Go works too, but only with mock data: see [step 5](#5-expo-go-and-tests).
 
 ## 1. Add the package
 
-```sh
+```sh [npx expo]
 npx expo install @healthspec/expo
 ```
+
+```sh [npm]
+npm install @healthspec/expo
+```
+
+```sh [pnpm]
+pnpm add @healthspec/expo
+```
+
+```sh [yarn]
+yarn add @healthspec/expo
+```
+
+```sh [bun]
+bun add @healthspec/expo
+```
+
+`npx expo install` is the one to prefer: it uses the package manager your project already uses (it reads the
+lockfile) and checks the install against your Expo SDK. The others work too, as long as the project meets the
+[requirements](#requirements).
 
 ## 2. Declare the types your app uses
 
@@ -57,9 +77,24 @@ Type ids are the ones in the [type reference](../mapping/README.md).
 
 ## 3. Build the app
 
-```sh
+```sh [npm]
 npx expo prebuild
 npx expo run:ios        # or: npx expo run:android
+```
+
+```sh [pnpm]
+pnpm expo prebuild
+pnpm expo run:ios       # or: pnpm expo run:android
+```
+
+```sh [yarn]
+yarn expo prebuild
+yarn expo run:ios       # or: yarn expo run:android
+```
+
+```sh [bun]
+bun expo prebuild
+bun expo run:ios        # or: bun expo run:android
 ```
 
 With EAS, `eas build --profile development` does the same in the cloud. Run prebuild again whenever the plugin
@@ -67,9 +102,26 @@ options change.
 
 ## 4. Check the native configuration
 
-```sh
-npx healthspec doctor
+Run the CLI without installing it:
+
+```sh [npm]
+npx @healthspec/cli doctor
 ```
+
+```sh [pnpm]
+pnpm dlx @healthspec/cli doctor
+```
+
+```sh [yarn]
+yarn dlx @healthspec/cli doctor   # Yarn 2+; on Yarn 1 use npx
+```
+
+```sh [bun]
+bunx @healthspec/cli doctor
+```
+
+To run it in CI, add it as a dev dependency instead (`npm install -D @healthspec/cli`, `pnpm add -D
+@healthspec/cli`, …) and call `healthspec doctor` from a script.
 
 `doctor` reads the generated `ios/` and `android/` projects and reports what App Review or Play Console would
 reject, then lists what only the store consoles can check.

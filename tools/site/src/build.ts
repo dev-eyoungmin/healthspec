@@ -123,7 +123,7 @@ const steps = await store.read('steps', { start, end });</code></pre>
   <div class="tile">
     <h3>Configuration checked</h3>
     <p>The config plugin derives entitlements, usage descriptions and Android permissions from the types you list;
-    <code>npx healthspec doctor</code> finds what App Review and Play Console would reject.</p>
+    <code>npx @healthspec/cli doctor</code> finds what App Review and Play Console would reject.</p>
   </div>
 </div>
 </section>

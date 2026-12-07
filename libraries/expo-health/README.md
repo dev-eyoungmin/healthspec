@@ -16,7 +16,7 @@ const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'd
 ## Install
 
 ```sh
-npx expo install @healthspec/expo
+npx expo install @healthspec/expo     # or: npm install / pnpm add / yarn add / bun add @healthspec/expo
 ```
 
 List the types your app uses in the config plugin. Native permissions, entitlements and usage descriptions are
@@ -53,7 +53,7 @@ Android 14 permission-usage activity alias and package visibility for Health Con
 Then `npx expo prebuild` and check the result:
 
 ```sh
-npx healthspec doctor
+npx @healthspec/cli doctor
 ```
 
 `doctor` reads the generated `ios/` and `android/` projects and reports anything App Review or Play Console would

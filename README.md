@@ -33,13 +33,16 @@
 npx expo install @healthspec/expo
 ```
 
+Or with your package manager: `npm install`, `pnpm add`, `yarn add` or `bun add @healthspec/expo`.
+`npx expo install` is preferred — it uses your project's package manager and checks the version against your SDK.
+
 That is the only package an app needs; it brings `@healthspec/core` and `@healthspec/schema` with it. Requires
 Expo SDK 54+ (New Architecture), iOS 15.1+ and Android 8.0 (API 26)+. Real health data needs a
 [development build](https://docs.expo.dev/develop/development-builds/introduction/); Expo Go runs on mock data.
 
 1. Add the config plugin to `app.json` with the types you use (below).
 2. `npx expo prebuild`, then `npx expo run:ios` or `npx expo run:android`.
-3. `npx healthspec doctor` to check the native configuration.
+3. `npx @healthspec/cli doctor` (or `pnpm dlx`, `yarn dlx`, `bunx`) to check the native configuration.
 
 The [installation guide](docs/guides/installation.md) covers each step, which package to install when, and
 Android devices without Health Connect.
@@ -71,7 +74,7 @@ string from the specification:
 ["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
 ```
 
-After `npx expo prebuild`, `npx healthspec doctor` checks the native projects for what App Review and Play Console
+After `npx expo prebuild`, `npx @healthspec/cli doctor` checks the native projects for what App Review and Play Console
 would reject.
 
 ## Overview

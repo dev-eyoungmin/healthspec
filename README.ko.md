@@ -59,6 +59,9 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 npx expo install @healthspec/expo
 ```
 
+패키지 매니저로 직접 설치해도 됩니다: `npm install`, `pnpm add`, `yarn add`, `bun add @healthspec/expo`.
+`npx expo install`을 권장합니다 — 프로젝트의 패키지 매니저를 그대로 쓰고, Expo SDK에 맞는지 확인해 줍니다.
+
 앱에는 이 패키지 하나만 설치하면 됩니다. `@healthspec/core`와 `@healthspec/schema`는 함께 설치됩니다.
 Expo SDK 54 이상(New Architecture), iOS 15.1 이상, Android 8.0(API 26) 이상이 필요합니다. 실제 헬스 데이터는
 [development build](https://docs.expo.dev/develop/development-builds/introduction/)에서만 읽을 수 있고, Expo Go에서는
@@ -66,7 +69,7 @@ mock 데이터로 동작합니다.
 
 1. `app.json`의 config plugin에 사용할 타입을 선언합니다(아래 참고).
 2. `npx expo prebuild` 후 `npx expo run:ios` 또는 `npx expo run:android`로 빌드합니다.
-3. `npx healthspec doctor`로 네이티브 설정을 점검합니다.
+3. `npx @healthspec/cli doctor`(또는 `pnpm dlx`, `yarn dlx`, `bunx`)로 네이티브 설정을 점검합니다.
 
 단계별 설명, 어떤 패키지를 언제 설치하는지, Health Connect가 없는 Android 기기 처리는
 [설치 가이드](docs/guides/installation.md)(영문)를 참고하세요.
@@ -91,7 +94,7 @@ await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 7
 ["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
 ```
 
-`npx expo prebuild` 후 `npx healthspec doctor`가 App Review·Play Console에서 반려될 설정을 네이티브 프로젝트에서 찾아냅니다.
+`npx expo prebuild` 후 `npx @healthspec/cli doctor`가 App Review·Play Console에서 반려될 설정을 네이티브 프로젝트에서 찾아냅니다.
 
 ## 헬스 타입
 

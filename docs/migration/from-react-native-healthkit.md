@@ -34,7 +34,7 @@ Connect permissions they need on Android:
 }]
 ```
 
-Then `npx expo prebuild --clean` and `npx healthspec doctor` to check the result.
+Then `npx expo prebuild --clean` and `npx @healthspec/cli doctor` to check the result.
 
 ## 2. Identifiers become type ids
 
@@ -48,7 +48,7 @@ Then `npx expo prebuild --clean` and `npx healthspec doctor` to check the result
 | `'HKCategoryTypeIdentifierMindfulSession'` | `'mindfulness_session'` |
 | workouts | `'exercise_session'` |
 
-Every identifier is listed in the [mapping table](../mapping/README.md); `npx healthspec mapping <type>`
+Every identifier is listed in the [mapping table](../mapping/README.md); `npx @healthspec/cli mapping <type>`
 prints one type with its units and caveats.
 
 ## 3. Calls

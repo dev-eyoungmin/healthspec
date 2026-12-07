@@ -14,7 +14,11 @@ const unescape = (s: string): string =>
 
 /** Highlights each `<pre><code class="language-…">` block; blocks without a known language stay as they are. */
 export function highlightAll(html: string): string {
-  return html.replace(/<pre><code class="language-([\w-]+)">([\s\S]*?)<\/code><\/pre>/g, (block, lang: string, body: string) => {
+  return groupTabs(highlightBlocks(html));
+}
+
+function highlightBlocks(html: string): string {
+  return html.replace(/<pre((?: data-tab="[^"]*")?)><code class="language-([\w-]+)">([\s\S]*?)<\/code><\/pre>/g, (block, tab: string, lang: string, body: string) => {
     if (!loaded.has(lang)) return block;
     const code = unescape(body).replace(/\n$/, '');
     const out = highlighter.codeToHtml(code, {
@@ -23,6 +27,19 @@ export function highlightAll(html: string): string {
       defaultColor: false,
     });
     const inner = /<code>([\s\S]*)<\/code>/.exec(out)?.[1] ?? body;
-    return `<pre class="shiki" data-lang="${lang}"><code class="language-${lang}">${inner}</code></pre>`;
+    return `<pre class="shiki"${tab} data-lang="${lang}"><code class="language-${lang}">${inner}</code></pre>`;
+  });
+}
+
+/** Runs of two or more labelled blocks (```sh [pnpm]) become one block with a tab per label. */
+function groupTabs(html: string): string {
+  return html.replace(/(?:<pre[^>]* data-tab="[^"]*"[^>]*>[\s\S]*?<\/pre>\s*){2,}/g, (run) => {
+    const panes = run.match(/<pre[^>]* data-tab="[^"]*"[^>]*>[\s\S]*?<\/pre>/g) ?? [];
+    const labels = panes.map((p) => /data-tab="([^"]*)"/.exec(p)![1]!);
+    const tabs = labels
+      .map((label, i) => `<button type="button" role="tab" aria-selected="${i === 0}">${label}</button>`)
+      .join('');
+    const body = panes.map((p, i) => (i === 0 ? p.replace('<pre', '<pre data-active') : p)).join('\n');
+    return `<div class="code-group"><div class="tabs" role="tablist">${tabs}</div>${body}</div>\n`;
   });
 }

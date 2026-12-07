@@ -34,7 +34,7 @@ permission-usage activity alias and the `<queries>` entry for Health Connect. In
 `HealthConnectPermissionDelegate` line in `MainActivity` is no longer needed: the Expo module registers its
 activity-result contracts itself.
 
-Then `npx expo prebuild --clean` and `npx healthspec doctor`. The Play Console health apps declaration is still
+Then `npx expo prebuild --clean` and `npx @healthspec/cli doctor`. The Play Console health apps declaration is still
 required — `doctor` prints the permissions to justify.
 
 ## 2. Record types become type ids
