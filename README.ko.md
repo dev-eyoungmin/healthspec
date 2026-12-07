@@ -25,7 +25,7 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 
 타입 의미론은 [IEEE 1752 / Open mHealth](https://www.openmhealth.org/)가 정의한 범위에서 그에 정렬합니다.
 
-> **Pre-release.** npm 패키지는 0.1.0으로 배포되었고, Maven·CocoaPods·pub.dev에는 아직 없습니다. 네이티브 모듈은 컴파일되고(Android는 실제 앱 빌드, iOS는 iOS 15·26 SDK
+> **Pre-release.** npm 패키지는 0.1.x로 배포되었고, Maven·CocoaPods·pub.dev에는 아직 없습니다. 네이티브 모듈은 컴파일되고(Android는 실제 앱 빌드, iOS는 iOS 15·26 SDK
 > 대상 타입 체크) HealthKit 테이블은 HealthKit 런타임으로 검사하지만, 실기기 동작은 아직 검증 중입니다 —
 > [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md) 참조.
 
@@ -48,7 +48,7 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 
 | 프레임워크 | 플랫폼 | 패키지 | 상태 |
 |---|---|---|---|
-| [Expo · React Native](libraries/expo-health) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | 0.1.0 (pre-release) |
+| [Expo · React Native](libraries/expo-health) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | pre-release (0.1.x) |
 | Flutter | iOS, Android | — | 예정 |
 | Kotlin Multiplatform | iOS, Android | — | 예정 |
 | .NET MAUI | iOS, Android | — | 예정 |

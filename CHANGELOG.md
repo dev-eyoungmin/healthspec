@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## npm 0.1.1 — 2026-12-08
+
+Documentation only; no code changes.
+
+- Each package README on npm now has install commands for npm, pnpm, Yarn and Bun, badges, and links that work
+  outside the repository (they pointed at relative paths, which npm cannot resolve).
+- The CLI is documented as `npx @healthspec/cli doctor`. `npx healthspec doctor` only works where
+  `@healthspec/cli` is already installed; elsewhere npx looks for an unscoped `healthspec` package.
+- New [installation guide](docs/guides/installation.md).
+
 ## npm 0.1.0 — 2026-12-07
 
 The first npm release: `@healthspec/expo`, `core`, `schema`, `conformance` and `cli`. Nothing is published to Maven,

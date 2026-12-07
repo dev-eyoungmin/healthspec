@@ -1,5 +1,7 @@
 # @healthspec/schema
 
+[![npm](https://img.shields.io/npm/v/@healthspec/schema?color=17634f)](https://www.npmjs.com/package/@healthspec/schema) [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/@healthspec/schema?color=17634f)](https://github.com/dev-eyoungmin/healthspec/blob/main/LICENSE)
+
 Generated from the HealthSpec specification (`spec/schema`). Contains:
 
 - `HealthType`, per-type `…Value` / `…Record` interfaces and the `HealthRecord` union
@@ -12,3 +14,16 @@ Generated from the HealthSpec specification (`spec/schema`). Contains:
 - API semantics shared by every provider: `PermissionStatus`, `Availability`, `HealthErrorCode`
 
 No runtime dependencies.
+
+## Install
+
+```sh
+npm install @healthspec/schema
+pnpm add @healthspec/schema
+yarn add @healthspec/schema
+bun add @healthspec/schema
+```
+
+Building an Expo or React Native app? Install [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) instead — it includes this package.
+
+[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Installation guide](https://dev-eyoungmin.github.io/healthspec/guides/installation.html) · [GitHub](https://github.com/dev-eyoungmin/healthspec)

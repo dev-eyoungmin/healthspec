@@ -1,5 +1,7 @@
 # @healthspec/expo
 
+[![npm](https://img.shields.io/npm/v/@healthspec/expo?color=17634f)](https://www.npmjs.com/package/@healthspec/expo) [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](https://github.com/dev-eyoungmin/healthspec/blob/main/LICENSE)
+
 Apple HealthKit and Android Health Connect behind one spec-conformant API, for Expo and React Native (New
 Architecture).
 
@@ -16,8 +18,21 @@ const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'd
 ## Install
 
 ```sh
-npx expo install @healthspec/expo     # or: npm install / pnpm add / yarn add / bun add @healthspec/expo
+npx expo install @healthspec/expo
 ```
+
+Or with your package manager — `npx expo install` is preferred because it checks the version against your SDK:
+
+```sh
+npm install @healthspec/expo
+pnpm add @healthspec/expo
+yarn add @healthspec/expo
+bun add @healthspec/expo
+```
+
+Requires Expo SDK 54+ (New Architecture), iOS 15.1+ and Android 8.0 (API 26)+. Real health data needs a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/); in Expo Go the store runs on
+mock data. Step by step: the [installation guide](https://dev-eyoungmin.github.io/healthspec/guides/installation.html).
 
 List the types your app uses in the config plugin. Native permissions, entitlements and usage descriptions are
 derived from the spec, so nothing can be forgotten:
@@ -81,7 +96,7 @@ const report = await syncTypes({
 ```
 
 A type's cursor is stored only after its batch is handled, so a crash repeats a batch rather than losing one.
-See the [incremental sync guide](../../docs/guides/incremental-sync.md), including background work on both
+See the [incremental sync guide](https://dev-eyoungmin.github.io/healthspec/guides/incremental-sync.html), including background work on both
 platforms.
 
 For a wide range — importing history, not following it — `readChunks(store, type, query)` yields a window at a
@@ -102,7 +117,7 @@ hook's type, store or supplied cursor starts a new sync context; without a suppl
 
 ## What differs by platform
 
-The API is identical; these behaviours are specified (see [SPEC.md](../../spec/SPEC.md)) rather than hidden.
+The API is identical; these behaviours are specified (see [SPEC.md](https://dev-eyoungmin.github.io/healthspec/spec.html)) rather than hidden.
 
 - **Types.** `store.capabilities().types` lists what *this device* supports — HealthKit types newer than the OS,
   and Health Connect features the device lacks (skin temperature, mindfulness, Personal Health Record), are
@@ -146,13 +161,13 @@ The package ships ES modules for Metro (`react-native` / `module`) and CommonJS 
 Pre-release. The Android module compiles in a real Expo app and its serialization is unit-tested against the
 spec; the iOS module is type-checked against the iOS 15 and iOS 26 SDKs and its HealthKit tables are checked
 against the HealthKit runtime. Behaviour on devices is still being verified — see
-[NATIVE-VERIFICATION.md](../../docs/NATIVE-VERIFICATION.md).
+[NATIVE-VERIFICATION.md](https://dev-eyoungmin.github.io/healthspec/verification.html).
 
-Guides: [incremental sync](../../docs/guides/incremental-sync.md) ·
-[testing without a device](../../docs/guides/testing.md) · [errors](../../docs/guides/errors.md).
+Guides: [incremental sync](https://dev-eyoungmin.github.io/healthspec/guides/incremental-sync.html) ·
+[testing without a device](https://dev-eyoungmin.github.io/healthspec/guides/testing.html) · [errors](https://dev-eyoungmin.github.io/healthspec/guides/errors.html).
 
-Migrating from another library: [react-native-healthkit](../../docs/migration/from-react-native-healthkit.md) ·
-[react-native-health-connect](../../docs/migration/from-react-native-health-connect.md) ·
-[react-native-health](../../docs/migration/from-react-native-health.md).
+Migrating from another library: [react-native-healthkit](https://dev-eyoungmin.github.io/healthspec/migration/from-react-native-healthkit.html) ·
+[react-native-health-connect](https://dev-eyoungmin.github.io/healthspec/migration/from-react-native-health-connect.html) ·
+[react-native-health](https://dev-eyoungmin.github.io/healthspec/migration/from-react-native-health.html).
 
 MIT licensed.

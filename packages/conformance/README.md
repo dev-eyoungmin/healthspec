@@ -1,5 +1,7 @@
 # @healthspec/conformance
 
+[![npm](https://img.shields.io/npm/v/@healthspec/conformance?color=17634f)](https://www.npmjs.com/package/@healthspec/conformance) [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/@healthspec/conformance?color=17634f)](https://github.com/dev-eyoungmin/healthspec/blob/main/LICENSE)
+
 The conformance suite for [HealthSpec](https://github.com/dev-eyoungmin/healthspec). Run it against any `Provider` to check it
 against the specification — and to claim compatibility honestly.
 
@@ -15,8 +17,21 @@ if (!report.conformant) {
 }
 ```
 
-Every scenario cites the clause of [`SPEC.md`](../../spec/SPEC.md) it enforces, so a failure points at the
+Every scenario cites the clause of [`SPEC.md`](https://dev-eyoungmin.github.io/healthspec/spec.html) it enforces, so a failure points at the
 rule rather than at an implementation detail.
+
+## Install
+
+```sh
+npm install -D @healthspec/conformance
+pnpm add -D @healthspec/conformance
+yarn add -D @healthspec/conformance
+bun add -D @healthspec/conformance
+```
+
+For people implementing a HealthSpec provider. Apps do not need it.
+
+[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Installation guide](https://dev-eyoungmin.github.io/healthspec/guides/installation.html) · [GitHub](https://github.com/dev-eyoungmin/healthspec)
 
 ## How it runs
 
@@ -51,4 +66,4 @@ inconsistency — `capabilities().types` excluded `exercise_route` while the int
 it, so an unsupported type surfaced as `PERMISSION_DENIED` instead of `NOT_SUPPORTED`, leaving callers unable
 to tell "unsupported" from "not granted".
 
-MIT licensed. See [NOTICE.md](../../NOTICE.md).
+MIT licensed. See [NOTICE.md](https://github.com/dev-eyoungmin/healthspec/blob/main/NOTICE.md).

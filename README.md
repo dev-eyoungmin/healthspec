@@ -15,7 +15,7 @@
 
 </div>
 
-> **Pre-release.** The npm packages are published as 0.1.0; nothing is on Maven, CocoaPods or pub.dev yet. The
+> **Pre-release.** The npm packages are published (0.1.x); nothing is on Maven, CocoaPods or pub.dev yet. The
 > native modules compile (Android in a real app build, iOS type-checked against the iOS 15 and 26 SDKs) and their
 > HealthKit tables are checked against the HealthKit runtime, but behaviour on physical devices is still being
 > verified — see [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
@@ -110,7 +110,7 @@ specification directly.
 
 | Framework | Platforms | Package | Status |
 |---|---|---|---|
-| [Expo · React Native](libraries/expo-health) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | 0.1.0 (pre-release) |
+| [Expo · React Native](libraries/expo-health) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | pre-release (0.1.x) |
 | Flutter | iOS, Android | — | planned |
 | Kotlin Multiplatform | iOS, Android | — | planned |
 | .NET MAUI | iOS, Android | — | planned |

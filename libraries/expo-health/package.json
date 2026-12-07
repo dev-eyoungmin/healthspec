@@ -1,6 +1,6 @@
 {
   "name": "@healthspec/expo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "HealthSpec for Expo and React Native — Apple HealthKit and Android Health Connect behind one spec-conformant API.",
   "license": "MIT",
   "main": "build/index.js",
