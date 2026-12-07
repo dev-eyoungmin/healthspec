@@ -1,5 +1,19 @@
 # @healthspec/cli
 
+[![npm](https://img.shields.io/npm/v/@healthspec/cli?color=17634f)](https://www.npmjs.com/package/@healthspec/cli) [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/@healthspec/cli?color=17634f)](https://github.com/dev-eyoungmin/healthspec/blob/main/LICENSE)
+
+Run it without installing:
+
+```sh
+npx @healthspec/cli doctor          # pnpm dlx · yarn dlx · bunx work the same way
+```
+
+or add it as a dev dependency (`npm install -D @healthspec/cli`) and call `healthspec` from a script.
+
+[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Installation guide](https://dev-eyoungmin.github.io/healthspec/guides/installation.html) · [GitHub](https://github.com/dev-eyoungmin/healthspec)
+
+## Usage
+
 ```sh
 npx @healthspec/cli doctor [project] [--json]
 npx @healthspec/cli mapping <type>
