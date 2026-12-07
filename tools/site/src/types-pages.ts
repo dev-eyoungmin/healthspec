@@ -140,7 +140,7 @@ export function typePage(schema: LoadedSchema, bundle: SpecBundle, entry: TypeEn
 ${valueTable(schema, bundle)}
 
 <h2 id="reading">Reading it</h2>
-<pre><code>const records = await store.read('${escapeHtml(entry.id)}', { start, end });${
+<pre><code class="language-ts">const records = await store.read('${escapeHtml(entry.id)}', { start, end });${
     entry.aggregate.length
       ? `\nconst buckets = await store.aggregate('${escapeHtml(entry.id)}', { start, end, fn: '${escapeHtml(entry.aggregate[0]!)}', bucket: 'day' });`
       : ''
@@ -153,7 +153,7 @@ ${healthkitCard(platforms.healthkit)}
 ${healthConnectCard(platforms.healthconnect)}
 </div>
 ${notes.length ? `<h2 id="notes">Notes</h2><ul class="notes">${notes.map((n) => `<li>${marked.parseInline(n, { async: false })}</li>`).join('')}</ul>` : ''}
-${example ? `<h2 id="example">Example record</h2><pre><code>${escapeHtml(JSON.stringify({ id: '…', type: entry.id, start: '2026-08-21T07:30:00+09:00', end: '2026-08-21T07:30:00+09:00', source: { id: 'com.example.app', name: 'Example' }, recordingMethod: 'automatic', value: example }, null, 2))}</code></pre>` : ''}
+${example ? `<h2 id="example">Example record</h2><pre><code class="language-json">${escapeHtml(JSON.stringify({ id: '…', type: entry.id, start: '2026-08-21T07:30:00+09:00', end: '2026-08-21T07:30:00+09:00', source: { id: 'com.example.app', name: 'Example' }, recordingMethod: 'automatic', value: example }, null, 2))}</code></pre>` : ''}
 ${meta.openmhealth?.schema ? `<p class="hint">Open mHealth equivalent: ${code(meta.openmhealth.schema)}</p>` : ''}
 `;
 

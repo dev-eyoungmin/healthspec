@@ -4,6 +4,11 @@
 
 **모든 플랫폼의 온디바이스 헬스 데이터를 위한 표준 명세**
 
+[![npm](https://img.shields.io/npm/v/@healthspec/expo?label=%40healthspec%2Fexpo&color=17634f)](https://www.npmjs.com/package/@healthspec/expo)
+[![npm downloads](https://img.shields.io/npm/dm/@healthspec/expo?color=17634f)](https://www.npmjs.com/package/@healthspec/expo)
+[![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](LICENSE)
+
 [문서 사이트](https://dev-eyoungmin.github.io/healthspec/) · [182개 헬스 타입 둘러보기](https://dev-eyoungmin.github.io/healthspec/types/)
 
 [English](README.md) · [한국어](README.ko.md)
@@ -20,7 +25,7 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 
 타입 의미론은 [IEEE 1752 / Open mHealth](https://www.openmhealth.org/)가 정의한 범위에서 그에 정렬합니다.
 
-> **Pre-release.** 아직 배포되지 않았습니다. 네이티브 모듈은 컴파일되고(Android는 실제 앱 빌드, iOS는 iOS 15·26 SDK
+> **Pre-release.** npm 패키지는 0.1.0으로 배포되었고, Maven·CocoaPods·pub.dev에는 아직 없습니다. 네이티브 모듈은 컴파일되고(Android는 실제 앱 빌드, iOS는 iOS 15·26 SDK
 > 대상 타입 체크) HealthKit 테이블은 HealthKit 런타임으로 검사하지만, 실기기 동작은 아직 검증 중입니다 —
 > [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md) 참조.
 
@@ -43,10 +48,31 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 
 | 프레임워크 | 플랫폼 | 패키지 | 상태 |
 |---|---|---|---|
-| [Expo · React Native](libraries/expo-health) | iOS, Android | `@healthspec/expo` | 미배포 |
+| [Expo · React Native](libraries/expo-health) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | 0.1.0 (pre-release) |
 | Flutter | iOS, Android | — | 예정 |
 | Kotlin Multiplatform | iOS, Android | — | 예정 |
 | .NET MAUI | iOS, Android | — | 예정 |
+
+## 설치
+
+```sh
+npx expo install @healthspec/expo
+```
+
+패키지 매니저로 직접 설치해도 됩니다: `npm install`, `pnpm add`, `yarn add`, `bun add @healthspec/expo`.
+`npx expo install`을 권장합니다 — 프로젝트의 패키지 매니저를 그대로 쓰고, Expo SDK에 맞는지 확인해 줍니다.
+
+앱에는 이 패키지 하나만 설치하면 됩니다. `@healthspec/core`와 `@healthspec/schema`는 함께 설치됩니다.
+Expo SDK 54 이상(New Architecture), iOS 15.1 이상, Android 8.0(API 26) 이상이 필요합니다. 실제 헬스 데이터는
+[development build](https://docs.expo.dev/develop/development-builds/introduction/)에서만 읽을 수 있고, Expo Go에서는
+mock 데이터로 동작합니다.
+
+1. `app.json`의 config plugin에 사용할 타입을 선언합니다(아래 참고).
+2. `npx expo prebuild` 후 `npx expo run:ios` 또는 `npx expo run:android`로 빌드합니다.
+3. `npx @healthspec/cli doctor`(또는 `pnpm dlx`, `yarn dlx`, `bunx`)로 네이티브 설정을 점검합니다.
+
+단계별 설명, 어떤 패키지를 언제 설치하는지, Health Connect가 없는 Android 기기 처리는
+[설치 가이드](docs/guides/installation.md)(영문)를 참고하세요.
 
 ## 사용법
 
@@ -68,7 +94,7 @@ await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 7
 ["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
 ```
 
-`npx expo prebuild` 후 `npx healthspec doctor`가 App Review·Play Console에서 반려될 설정을 네이티브 프로젝트에서 찾아냅니다.
+`npx expo prebuild` 후 `npx @healthspec/cli doctor`가 App Review·Play Console에서 반려될 설정을 네이티브 프로젝트에서 찾아냅니다.
 
 ## 헬스 타입
 
@@ -105,7 +131,7 @@ Expo 프로바이더는 CI에서 네이티브 모듈 fake 위에서 이 스위�
 | [검증](docs/VERIFICATION.md) | 무엇이 어느 증거 등급으로 확인됐는가 |
 | [네이티브 검증](docs/NATIVE-VERIFICATION.md) | 실기기가 필요한 항목 |
 | [기존 라이브러리 비교](docs/PARITY.md) | 기능 대조 |
-| 가이드 | [증분 동기화](docs/guides/incremental-sync.md) · [기기 없이 테스트하기](docs/guides/testing.md) · [오류](docs/guides/errors.md) |
+| 가이드 | [설치](docs/guides/installation.md) · [증분 동기화](docs/guides/incremental-sync.md) · [기기 없이 테스트하기](docs/guides/testing.md) · [오류](docs/guides/errors.md) |
 | 마이그레이션 | [react-native-healthkit](docs/migration/from-react-native-healthkit.md) · [react-native-health-connect](docs/migration/from-react-native-health-connect.md) · [react-native-health](docs/migration/from-react-native-health.md)에서 |
 
 ## 개발

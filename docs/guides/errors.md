@@ -46,6 +46,6 @@ worth reporting.
 
 ## Before submitting the app
 
-`npx healthspec doctor` finds the configuration mistakes that surface as `NOT_AVAILABLE`, a permission dialog
+`npx @healthspec/cli doctor` finds the configuration mistakes that surface as `NOT_AVAILABLE`, a permission dialog
 that never appears, or an App Review rejection — missing entitlements, usage descriptions, manifest
 declarations, `minSdkVersion`, and the Play Console health declaration checklist.

@@ -1,8 +1,8 @@
 # @healthspec/cli
 
 ```sh
-npx healthspec doctor [project] [--json]
-npx healthspec mapping <type>
+npx @healthspec/cli doctor [project] [--json]
+npx @healthspec/cli mapping <type>
 ```
 
 ## doctor
@@ -31,7 +31,7 @@ Prints one type's mapping on both platforms: identifiers or record class, units,
 device features, fields a platform never populates, notes and counterparts.
 
 ```
-$ npx healthspec mapping hrv_sdnn
+$ npx @healthspec/cli mapping hrv_sdnn
 hrv_sdnn  (vitals · sample · since 1.0)
   value fields: milliseconds [ms]
 …

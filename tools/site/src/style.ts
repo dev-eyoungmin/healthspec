@@ -271,6 +271,41 @@ pre .copy {
   transition: opacity .15s;
 }
 pre:hover .copy, pre .copy:focus { opacity: 1; }
+pre[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: .55rem;
+  right: .8rem;
+  font: 500 .7rem/1 ui-sans-serif, system-ui, sans-serif;
+  color: var(--muted);
+  transition: opacity .15s;
+}
+pre[data-lang]:hover::before { opacity: 0; }
+
+/* Tabbed code blocks (sh [pnpm] fences): one pane shows at a time. */
+.code-group { margin: 1rem 0; border-radius: 8px; background: var(--code-bg); overflow: hidden; }
+.code-group .tabs { display: flex; gap: .25rem; padding: 0 .75rem; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.code-group .tabs button {
+  font: 500 .8rem/1 ui-sans-serif, system-ui, sans-serif;
+  padding: .75rem .6rem .65rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.code-group .tabs button:hover { color: var(--fg); }
+.code-group .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.code-group pre { display: none; margin: 0; border-radius: 0; }
+.code-group pre[data-active] { display: block; }
+
+/* Shiki: each token carries both themes' colours; pick the one for the current theme. */
+.shiki span { color: var(--shiki-light); font-style: var(--shiki-light-font-style); }
+:root[data-theme="dark"] .shiki span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shiki span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); }
+}
 
 table { border-collapse: collapse; width: 100%; margin: 1.25rem 0; font-size: .9rem; }
 th, td { text-align: left; padding: .55rem .8rem; border: 1px solid var(--line); vertical-align: top; }
@@ -350,6 +385,8 @@ tbody tr:nth-child(2n) td { background: color-mix(in srgb, var(--bg-soft) 50%, t
   .hero { grid-template-columns: 1fr; }
 }
 .cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 2rem; }
+.install { margin: 1rem 0 0; }
+.install code { font-size: .9rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--code-bg); color: var(--fg); user-select: all; }
 .button {
   display: inline-block;
   background: var(--accent);

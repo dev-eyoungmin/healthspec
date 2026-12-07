@@ -5,6 +5,7 @@ export const PAGES: Record<string, string> = {
   'README.md': 'index.html',
   'spec/SPEC.md': 'spec.html',
   'CHANGELOG.md': 'changelog.html',
+  'docs/guides/installation.md': 'guides/installation.html',
   'docs/guides/incremental-sync.md': 'guides/incremental-sync.html',
   'docs/guides/testing.md': 'guides/testing.html',
   'docs/guides/errors.md': 'guides/errors.html',
@@ -87,6 +88,14 @@ export function renderMarkdown(source: string, sourceFile: string, out: string):
     return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true">#</a>${text}</h${depth}>`;
   };
 
+  // ```sh [pnpm]: a labelled block; consecutive labelled blocks become one tabbed group (highlight.ts).
+  const plainCode = renderer.code.bind(renderer);
+  renderer.code = (token: Tokens.Code) => {
+    const tab = /^(\S+)\s+\[(.+)\]$/.exec(token.lang ?? '');
+    if (!tab) return plainCode(token);
+    return `<pre data-tab="${escapeHtml(tab[2]!)}"><code class="language-${tab[1]}">${escapeHtml(token.text)}</code></pre>\n`;
+  };
+
   const html = marked.parse(source, { renderer, async: false, gfm: true }) as string;
   return { html, headings, ...(title === undefined ? {} : { title }) };
 }
@@ -122,6 +131,7 @@ const SIDEBAR: Array<{ title: string; items: Array<{ href: string; label: string
     title: 'Get started',
     items: [
       { href: 'index.html', label: 'Overview' },
+      { href: 'guides/installation.html', label: 'Installation' },
       { href: 'guides/index.html', label: 'Guides overview' },
     ],
   },
@@ -184,6 +194,16 @@ const CHROME_SCRIPT = `<script>
     if (document.body.classList.contains('sidebar-open') && sidebar && !sidebar.contains(event.target)) setOpen(false);
   });
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') setOpen(false); });
+  document.querySelectorAll('.code-group').forEach(function (group) {
+    var tabs = group.querySelectorAll('.tabs button');
+    var panes = group.querySelectorAll('pre');
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(i === j)); });
+        panes.forEach(function (p, j) { p.toggleAttribute('data-active', i === j); });
+      });
+    });
+  });
   document.querySelectorAll('pre').forEach(function (pre) {
     var code = pre.querySelector('code');
     if (!code || !navigator.clipboard) return;

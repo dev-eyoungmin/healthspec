@@ -56,14 +56,14 @@ All instants are UTC-anchored RFC 3339 strings. Day/week/month bucketing (§6) i
 
 Health types are identified by snake_case ids (`steps`, `heart_rate`, …) defined one per file under `schema/types/`. A type's `x-healthspec` block is part of the specification:
 
-```
-category   activity | body | vitals | sleep | nutrition | wellness
-kind       sample | interval | session
-since      spec version that introduced the type
-aggregate  aggregate functions the type supports (§6)
-platforms  healthkit / healthconnect mapping (identifiers, units, read/write support, notes)
-openmhealth  the Open mHealth schema this type aligns with, when one exists
-```
+| Field | Value |
+|---|---|
+| `category` | `activity` \| `body` \| `vitals` \| `sleep` \| `nutrition` \| `wellness` |
+| `kind` | `sample` \| `interval` \| `session` |
+| `since` | spec version that introduced the type |
+| `aggregate` | aggregate functions the type supports (§6) |
+| `platforms` | `healthkit` / `healthconnect` mapping (identifiers, units, read/write support, notes) |
+| `openmhealth` | the Open mHealth schema this type aligns with, when one exists |
 
 A provider declares the subset of types it supports via `capabilities()`. A type present on one platform only is still a first-class type; the other platform simply does not declare it.
 
@@ -94,7 +94,7 @@ Adding a type is a *minor* spec version; changing a value schema incompatibly or
 
 Permission is tracked per `(type, access)` where access is `read` or `write`.
 
-```
+```ts
 PermissionStatus = granted | denied | unknown
 ```
 
@@ -117,7 +117,7 @@ Native manifests/entitlements MUST declare exactly the permissions implied by th
 
 ## 4. Availability
 
-```
+```ts
 Availability = available | not_installed | update_required | not_supported
 ```
 
@@ -129,7 +129,7 @@ Availability = available | not_installed | update_required | not_supported
 
 ### 5.1 Query
 
-```
+```ts
 read(type, { start, end, sources?, limit?, order?, zone? })
 ```
 
@@ -172,7 +172,7 @@ The same applies wherever a platform spreads one spec record over several native
 
 ## 6. Aggregation
 
-```
+```ts
 aggregate(type, { start, end, fn, bucket?, zone?, sources? })
 ```
 
@@ -214,7 +214,7 @@ A platform may require a field the schema otherwise treats as optional. Such fie
 
 ### 8.1 Cursors
 
-```
+```ts
 changes(type, { cursor? }) → { upserts, deletes, cursor }
 ```
 
@@ -237,7 +237,7 @@ With the `background` capability:
 
 ## 9. Provider contract
 
-```
+```ts
 Provider {
   id: string                                   // 'apple' | 'google' | 'mock' | '<vendor>'
   capabilities(): {

@@ -4,7 +4,12 @@
 
 **One typed API for Apple HealthKit and Android Health Connect in Expo**
 
-[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Quick start](#quick-start) · [Type reference](https://dev-eyoungmin.github.io/healthspec/types/) · [Example app](example)
+[![npm](https://img.shields.io/npm/v/@healthspec/expo?label=%40healthspec%2Fexpo&color=17634f)](https://www.npmjs.com/package/@healthspec/expo)
+[![npm downloads](https://img.shields.io/npm/dm/@healthspec/expo?color=17634f)](https://www.npmjs.com/package/@healthspec/expo)
+[![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](LICENSE)
+
+[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Install](#install) · [Quick start](#quick-start) · [Type reference](https://dev-eyoungmin.github.io/healthspec/types/) · [Example app](example)
 
 [English](README.md) · [한국어](README.ko.md)
 
@@ -22,9 +27,29 @@
 - Generate native permission configuration from the types declared in the Expo config plugin.
 - Test screens and permission failures with [MockProvider](docs/guides/testing.md).
 
+## Install
+
+```sh
+npx expo install @healthspec/expo
+```
+
+Or with your package manager: `npm install`, `pnpm add`, `yarn add` or `bun add @healthspec/expo`.
+`npx expo install` is preferred — it uses your project's package manager and checks the version against your SDK.
+
+That is the only package an app needs; it brings `@healthspec/core` and `@healthspec/schema` with it. Requires
+Expo SDK 54+ (New Architecture), iOS 15.1+ and Android 8.0 (API 26)+. Real health data needs a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/); Expo Go runs on mock data.
+
+1. Add the config plugin to `app.json` with the types you use (below).
+2. `npx expo prebuild`, then `npx expo run:ios` or `npx expo run:android`.
+3. `npx @healthspec/cli doctor` (or `pnpm dlx`, `yarn dlx`, `bunx`) to check the native configuration.
+
+The [installation guide](docs/guides/installation.md) covers each step, which package to install when, and
+Android devices without Health Connect.
+
 ## Quick start
 
-Run the [example app](example) from this repository. Use Expo Go for mock data or a development build for native health data.
+Or run the [example app](example) from this repository. Use Expo Go for mock data or a development build for native health data.
 
 ```ts
 import { HealthStore } from '@healthspec/expo';
@@ -49,7 +74,7 @@ string from the specification:
 ["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
 ```
 
-After `npx expo prebuild`, `npx healthspec doctor` checks the native projects for what App Review and Play Console
+After `npx expo prebuild`, `npx @healthspec/cli doctor` checks the native projects for what App Review and Play Console
 would reject.
 
 ## Overview
@@ -85,7 +110,7 @@ specification directly.
 
 | Framework | Platforms | Package | Status |
 |---|---|---|---|
-| [Expo · React Native](libraries/expo-health) | iOS, Android | `@healthspec/expo` | unreleased |
+| [Expo · React Native](libraries/expo-health) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | 0.1.0 (pre-release) |
 | Flutter | iOS, Android | — | planned |
 | Kotlin Multiplatform | iOS, Android | — | planned |
 | .NET MAUI | iOS, Android | — | planned |
@@ -127,7 +152,7 @@ device.
 | [Verification](docs/VERIFICATION.md) | what is established, and at which level of evidence |
 | [Native verification](docs/NATIVE-VERIFICATION.md) | what still needs a device |
 | [Parity](docs/PARITY.md) | comparison with existing libraries |
-| Guides | [incremental sync](docs/guides/incremental-sync.md) · [testing without a device](docs/guides/testing.md) · [errors](docs/guides/errors.md) |
+| Guides | [installation](docs/guides/installation.md) · [incremental sync](docs/guides/incremental-sync.md) · [testing without a device](docs/guides/testing.md) · [errors](docs/guides/errors.md) |
 | Migration | from [react-native-healthkit](docs/migration/from-react-native-healthkit.md) · [react-native-health-connect](docs/migration/from-react-native-health-connect.md) · [react-native-health](docs/migration/from-react-native-health.md) |
 
 ## Develop
