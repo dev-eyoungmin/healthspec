@@ -174,8 +174,8 @@ export function typeIndexPage(entries: TypeEntry[], categories: string[]): strin
 <td><a href="${escapeHtml(e.id)}.html"><code>${escapeHtml(e.id)}</code></a><span class="desc">${escapeHtml(e.description)}</span></td>
 <td>${escapeHtml(e.category)}</td>
 <td>${escapeHtml(e.kind)}</td>
-<td class="mark">${e.ios ? '✓' : '·'}</td>
-<td class="mark">${e.android ? '✓' : '·'}</td>
+<td class="mark">${e.ios ? '<span class="yes" title="Supported">✓</span>' : '<span class="no" title="Not on this platform">–</span>'}</td>
+<td class="mark">${e.android ? '<span class="yes" title="Supported">✓</span>' : '<span class="no" title="Not on this platform">–</span>'}</td>
 <td>${e.aggregate.length ? e.aggregate.map(code).join(' ') : '—'}</td>
 </tr>`,
     )

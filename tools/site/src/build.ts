@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSpec } from '../../codegen/src/load.js';
 import { highlightAll } from './highlight.js';
-import { layout, renderMarkdown } from './pages.js';
+import { layout, renderMarkdown, VERSION } from './pages.js';
 import { categoriesOf, entryFor, typeIndexPage, typePage, type TypeEntry } from './types-pages.js';
 import { STYLESHEET } from './style.js';
 
@@ -50,7 +50,7 @@ function landing(entries: TypeEntry[]): string {
   const body = `
 <section class="hero" aria-labelledby="home-title">
 <div class="hero-copy">
-  <p class="hero-label">@healthspec/expo · Pre-release</p>
+  <a class="pill" href="verification.html"><span class="pill-tag">v${VERSION}</span>Verified on an iPhone and on Android 15 <span aria-hidden="true">→</span></a>
   <h1 id="home-title">iOS and Android health data <span>in one API.</span></h1>
   <p class="lede">Read steps, sleep, and heart rate in Expo with a typed API for Apple HealthKit and Android Health Connect.</p>
   <p class="cta">
@@ -60,12 +60,22 @@ function landing(entries: TypeEntry[]): string {
   <p class="install"><code>npx expo install @healthspec/expo</code></p>
 </div>
 <div class="hero-flow" aria-label="HealthSpec data flow">
-  <div class="flow-sources"><span>Apple HealthKit</span><span>Health Connect</span></div>
+  <div class="flow-sources">
+    <span><small>iOS</small>Apple HealthKit</span>
+    <span><small>Android</small>Health Connect</span>
+  </div>
+  <div class="flow-join" aria-hidden="true"><i></i><i></i></div>
+  <strong><small>one API · canonical units · typed errors</small>HealthStore</strong>
   <div class="flow-line" aria-hidden="true"></div>
-  <strong>HealthStore</strong>
-  <div class="flow-line" aria-hidden="true"></div>
-  <div class="flow-app">Your Expo app</div>
+  <div class="flow-app"><small>Expo · React Native</small>Your app</div>
 </div>
+</section>
+
+<section class="stats" aria-label="At a glance">
+  <div><strong>${entries.length}</strong><span>health types</span></div>
+  <div><strong>${both}</strong><span>on both platforms</span></div>
+  <div><strong>8</strong><span>typed error codes</span></div>
+  <div><strong>280</strong><span>checks per device run</span></div>
 </section>
 
 <section class="quick" id="quick-start">
@@ -94,33 +104,39 @@ const steps = await store.read('steps', { start, end });</code></pre>
 
 <section>
 <h2 id="what">What it decides for you</h2>
-<div class="tiles">
+<div class="tiles features">
   <div class="tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6 17v-3M10 17v-5M14 17v-3M18 17v-5"/></svg>
     <h3>Canonical units</h3>
     <p>Kilograms, meters, percent 0–100 — converted before the record reaches your app, whichever platform it came
     from. Conversions for display live in <code>units</code>.</p>
   </div>
   <div class="tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
     <h3>Differences, written down</h3>
     <p>HealthKit never reveals read permission; Health Connect cursors expire after 30 days; sleep stages become
     sessions. Each is a clause in the <a href="spec.html">specification</a>, not a surprise in production.</p>
   </div>
   <div class="tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a6 6 0 0 0 6 6h6"/><path d="M15 12l3 3-3 3M6 21v-6"/></svg>
     <h3>Errors you can branch on</h3>
     <p>Eight codes cross the native boundary, never a platform message. HealthKit's uncatchable exceptions are
     caught natively and become <a href="guides/errors.html">ordinary rejections</a>.</p>
   </div>
   <div class="tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L15 9V3M8 3h8M7 15h10"/></svg>
     <h3>Testable without a device</h3>
     <p><code>MockProvider</code> produces denied permissions, missing types, expired cursors and empty stores — and
     it is what runs in Expo Go, so a screen can be <a href="guides/testing.html">built before the build</a>.</p>
   </div>
   <div class="tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
     <h3>Sync that survives a crash</h3>
     <p><code>syncTypes</code> stores a cursor only after its batch is handled, resyncs when one expires, and
     <code>readChunks</code> walks a year of history <a href="guides/incremental-sync.html">a week at a time</a>.</p>
   </div>
   <div class="tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
     <h3>Configuration checked</h3>
     <p>The config plugin derives entitlements, usage descriptions and Android permissions from the types you list;
     <code>npx @healthspec/cli doctor</code> finds what App Review and Play Console would reject.</p>
@@ -154,12 +170,30 @@ Connect record it maps to. <a href="types/index.html">Browse the type reference<
 </table>
 </section>
 
-<section class="status">
-<h2 id="status">Status</h2>
-<p>Pre-release. The native modules compile and are checked in CI against both platforms' SDKs; the HealthKit
-mapping tables are verified against the HealthKit runtime, and both providers pass the conformance suite. What is
-still open is behaviour on physical devices — permission dialogs, background delivery, Personal Health Record
-reads — tracked in <a href="verification.html">device verification</a>.</p>
+<section class="verified">
+<h2 id="status">Run on real devices</h2>
+<p>A self-test app runs the conformance suite and extra checks against the real health store, unattended:
+<code>pnpm device:ios</code>, <code>pnpm device:android</code>. What it found was fixed before ${VERSION}.</p>
+<div class="device-cards">
+  <div class="device">
+    <p class="device-name">iPhone 12 Pro <span>iOS 27 · HealthKit</span></p>
+    <ul>
+      <li><b>14 × 20/20</b> conformance runs — 7 types, read-only and with writes</li>
+      <li><b>2,363</b> real records from the last 30 days, all matching their schemas</li>
+      <li>Permission sheet, source filtering, deleting another app's record → <code>PERMISSION_DENIED</code></li>
+    </ul>
+  </div>
+  <div class="device">
+    <p class="device-name">Android 15 <span>emulator · Health Connect</span></p>
+    <ul>
+      <li><b>14 × 20/20</b> conformance runs — the same 7 types</li>
+      <li>Permission dialog returns for Allow and Don't allow</li>
+      <li>Source filtering by app</li>
+    </ul>
+  </div>
+</div>
+<p class="hint">Still open — Android 13 and below, a phone with other apps' data, background delivery, clinical
+records: <a href="verification.html">device verification</a>.</p>
 </section>
 `;
 
