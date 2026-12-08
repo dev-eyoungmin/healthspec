@@ -29,9 +29,9 @@ What has been checked on real devices, and what has not — details in
 |---|---|---|
 | Compiles in an Expo app (CI, every change) | ✅ | ✅ |
 | Conformance suite over fakes of the native module (CI) | ✅ | ✅ |
-| Conformance suite on a real device, read-only and with writes | ✅ 7 types · iPhone 12 Pro, iOS 27 | ⏳ not yet run |
-| Permission dialog on a device | ✅ | ⏳ |
-| Real data matches the schemas | ✅ steps, distance, energy | ⏳ |
+| Conformance suite on a device, read-only and with writes | ✅ 7 types · iPhone 12 Pro, iOS 27 | ✅ 7 types · Android 15 emulator |
+| Permission dialog on a device | ✅ | ✅ Android 15 · ⏳ Android 13 and below |
+| Real data matches the schemas | ✅ steps, distance, energy | ⏳ needs a phone with data |
 | Background delivery, ECG, clinical records, medications | ⏳ | ⏳ (Personal Health Record, exercise routes) |
 
 ## Features

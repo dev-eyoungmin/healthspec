@@ -65,9 +65,9 @@ These need a real build on a device.
 
 - [x] The conformance suite passes on an iPhone, read-only and with writes, for steps, distance, active energy, heart rate, sleep sessions, weight and workouts: 14 runs × 20/20 on an iPhone 12 Pro, iOS 27.0.1, 2026-12-08 (`pnpm device:ios`).
 - [x] Real HealthKit data matches the schemas: 2,363 step, distance and active-energy records from the last 30 days, all valid (same device). Heart rate, sleep, weight and workouts had no data on it yet.
-- [ ] The same on an Android device.
+- [x] The same on Android, for the same seven types: 14 runs × 20/20 on an Android 15 emulator (Google APIs, arm64, Health Connect in the framework), 2026-12-08 (`pnpm device:android`). The emulator holds no data of its own, so real-data schema checks and deleting another app's record were skipped there: they still need a phone that has data from another app.
 - [x] HealthKit's permission sheet appears and the grant reaches the provider (iPhone 12 Pro, iOS 27.0.1).
-- [ ] The Health Connect permission dialog appears and its result arrives (Expo activity-result contract).
+- [x] The Health Connect permission dialog appears and its result arrives, for Allow and for Don't allow (Android 15 emulator). It did not at first: see Android below.
 
 ### iOS
 
@@ -83,8 +83,12 @@ These need a real build on a device.
 
 ### Android
 
-- [ ] `getSdkStatus` and `features()` report correctly on Android 13 (Health Connect app) and 14+ (framework).
-- [ ] The permission contract returns, and `getGrantedPermissions()` reflects new grants immediately; background and history permissions are requestable through it.
+- [x] `sources.apps` filters records by app (`dataOriginFilter`): a record written by the app is returned for its package and not for another (Android 15 emulator).
+- [x] `getSdkStatus` reports available on Android 15 (framework).
+- [ ] `getSdkStatus` and `features()` on Android 13 (Health Connect app), and `features()` on 14+.
+- [x] On Android 14+ the permission request returns, and `getGrantedPermissions()` reflects the grant at once (Android 15 emulator). The Health Connect contract is a runtime-permission request there; Expo's activity-result registry launches it with `requestPermissions` but never receives `onRequestPermissionsResult`, so the request stayed pending forever. The module now asks through Expo's permissions service on 14+, and asks only for what is missing (no dialog when everything is granted).
+- [ ] The same on Android 13 and below (the Health Connect app's own dialog, through the activity-result registry).
+- [ ] Background and history permissions are requestable through the dialog.
 - [ ] Which exception `readRecord` throws for an unknown id (the module maps `IllegalArgumentException` and `NoSuchElementException` to "not found").
 - [ ] `updateRecords` accepts a series record rewritten without some samples, keeping its id.
 - [ ] Health Connect accepts series records written with a 1 ms span.

@@ -38,9 +38,9 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 |---|---|---|
 | Expo 앱 안에서 컴파일 (CI, 매 변경) | ✅ | ✅ |
 | 네이티브 모듈 가짜 구현에 대한 conformance 스위트 (CI) | ✅ | ✅ |
-| 실기기 conformance 스위트, 읽기 전용·쓰기 포함 | ✅ 7개 타입 · iPhone 12 Pro, iOS 27 | ⏳ 미실행 |
-| 실기기 권한 창 | ✅ | ⏳ |
-| 실제 데이터의 스키마 일치 | ✅ 걸음 수·거리·에너지 | ⏳ |
+| 기기 conformance 스위트, 읽기 전용·쓰기 포함 | ✅ 7개 타입 · iPhone 12 Pro, iOS 27 | ✅ 7개 타입 · Android 15 에뮬레이터 |
+| 기기 권한 창 | ✅ | ✅ Android 15 · ⏳ Android 13 이하 |
+| 실제 데이터의 스키마 일치 | ✅ 걸음 수·거리·에너지 | ⏳ 데이터가 있는 실기기 필요 |
 | 백그라운드 전달, ECG, 임상 기록, 복약 | ⏳ | ⏳ (개인 건강 기록, 운동 경로) |
 
 ## 패키지

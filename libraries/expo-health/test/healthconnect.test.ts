@@ -36,6 +36,19 @@ test('capabilities and permissions follow the Health Connect mapping', async () 
   await assert.rejects(p.requestPermissions({ read: ['hrv_sdnn'] }), code('NOT_SUPPORTED'));
 });
 
+test('requestPermissions asks only for what is missing, and shows no dialog when nothing is', async () => {
+  const fake = new FakeHealthConnect();
+  const p = new HealthConnectProvider(fake);
+  await p.requestPermissions({ read: ['steps'] });
+  const asks = () => fake.calls.filter((c) => c.fn === 'requestPermissions').map((c) => c.args[0] as string[]);
+  assert.deepEqual(asks(), [['android.permission.health.READ_STEPS']]);
+  const again = await p.requestPermissions({ read: ['steps'] });
+  assert.equal(asks().length, 1);
+  assert.deepEqual(again.read, { steps: 'granted' });
+  await p.requestPermissions({ read: ['steps', 'heart_rate'] });
+  assert.deepEqual(asks()[1], ['android.permission.health.READ_HEART_RATE']);
+});
+
 test('read adds the type and forwards filters', async () => {
   const fake = new FakeHealthConnect();
   fake.add('steps', { start: at(9), end: at(10), value: { count: 500 }, zoneOffset: '+09:00' });

@@ -39,11 +39,13 @@ import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import kotlin.coroutines.resume
 import kotlin.reflect.KClass
 
 private const val HEALTH_CONNECT_PACKAGE = "com.google.android.apps.healthdata"
@@ -83,6 +85,21 @@ class HealthSpecModule : Module() {
   private val client: HealthConnectClient
     get() = cachedClient ?: HealthConnectClient.getOrCreate(context).also { cachedClient = it }
 
+  /**
+   * On Android 14+ Health Connect permissions are runtime permissions, and the Health Connect contract becomes a
+   * plain permission request. Expo's activity-result registry launches that with `requestPermissions`, whose answer
+   * arrives in `onRequestPermissionsResult`, which never reaches the registry: the request would stay pending
+   * forever. Expo's permissions service does receive it.
+   */
+  private suspend fun askRuntimePermissions(permissions: List<String>) {
+    val service = appContext.permissions ?: throw CodedException("E_NOT_AVAILABLE", "Expo's permissions service is not available", null)
+    withContext(Dispatchers.Main) {
+      suspendCancellableCoroutine { continuation ->
+        service.askForPermissions({ if (continuation.isActive) continuation.resume(Unit) }, *permissions.toTypedArray())
+      }
+    }
+  }
+
   override fun definition() = ModuleDefinition {
     Name("HealthSpec")
 
@@ -114,7 +131,8 @@ class HealthSpecModule : Module() {
     AsyncFunction("requestPermissions") Coroutine { permissions: List<String> ->
       guarded {
         dialogs.withLock {
-          withContext(Dispatchers.Main) { permissionLauncher.launch(ArrayList(permissions)) }
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) askRuntimePermissions(permissions)
+          else withContext(Dispatchers.Main) { permissionLauncher.launch(ArrayList(permissions)) }
         }
         // The contract reports only what this dialog granted; the caller needs the complete picture.
         client.permissionController.getGrantedPermissions().toList()
