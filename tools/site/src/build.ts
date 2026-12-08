@@ -35,6 +35,11 @@ const DOCUMENTS: Array<{ source: string; out: string; section?: string; title?: 
 ];
 
 const written: string[] = [];
+
+/** One entry of assets/search.json: kind, title, URL, parent page, and text searched but not shown. */
+interface SearchEntry { k: string; t: string; u: string; p?: string; d?: string }
+const searchIndex: SearchEntry[] = [];
+const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 async function write(out: string, contents: string): Promise<void> {
   const file = path.join(OUT, out);
   await mkdir(path.dirname(file), { recursive: true });
@@ -49,26 +54,15 @@ function landing(entries: TypeEntry[]): string {
 
   const body = `
 <section class="hero" aria-labelledby="home-title">
-<div class="hero-copy">
-  <a class="pill" href="verification.html"><span class="pill-tag">v${VERSION}</span>Verified on an iPhone and on Android 15 <span aria-hidden="true">→</span></a>
-  <h1 id="home-title">iOS and Android health data <span>in one API.</span></h1>
-  <p class="lede">Read steps, sleep, and heart rate in Expo with a typed API for Apple HealthKit and Android Health Connect.</p>
+  <a class="pill" href="verification.html">v${VERSION} · verified on an iPhone and on Android 15 <span aria-hidden="true">→</span></a>
+  <h1 id="home-title"><span class="wordmark">HealthSpec</span></h1>
+  <p class="lede">Apple HealthKit and Android Health Connect in one typed API for Expo and React Native.
+  ${entries.length} health types, canonical units, errors you can branch on.</p>
   <p class="cta">
-    <a class="button" href="guides/installation.html">Install</a>
-    <a class="button ghost" href="#quick-start">Quick start</a>
+    <a class="button" href="guides/installation.html">Read the docs</a>
+    <a class="button ghost" href="https://github.com/dev-eyoungmin/healthspec" rel="noreferrer">GitHub</a>
   </p>
-  <p class="install"><code>npx expo install @healthspec/expo</code></p>
-</div>
-<div class="hero-flow" aria-label="HealthSpec data flow">
-  <div class="flow-sources">
-    <span><small>iOS</small>Apple HealthKit</span>
-    <span><small>Android</small>Health Connect</span>
-  </div>
-  <div class="flow-join" aria-hidden="true"><i></i><i></i></div>
-  <strong><small>one API · canonical units · typed errors</small>HealthStore</strong>
-  <div class="flow-line" aria-hidden="true"></div>
-  <div class="flow-app"><small>Expo · React Native</small>Your app</div>
-</div>
+  <p class="install"><span aria-hidden="true">$</span><code>npx expo install @healthspec/expo</code></p>
 </section>
 
 <section class="stats" aria-label="At a glance">
@@ -270,6 +264,9 @@ for (const entry of entries) await write(`types/${entry.id}.html`, typePage(byId
 for (const doc of DOCUMENTS) {
   const source = await readFile(path.join(ROOT, doc.source), 'utf8');
   const rendered = renderMarkdown(source, doc.source, doc.out);
+  const pageTitle = doc.title ?? rendered.title ?? doc.out;
+  searchIndex.push({ k: 'Page', t: pageTitle, u: doc.out, d: doc.description });
+  for (const h of rendered.headings) searchIndex.push({ k: 'Section', t: plain(h.text), u: `${doc.out}#${h.id}`, p: pageTitle });
   await write(
     doc.out,
     layout({
@@ -284,6 +281,13 @@ for (const doc of DOCUMENTS) {
   );
 }
 
+searchIndex.push(
+  { k: 'Page', t: 'Overview', u: 'index.html' },
+  { k: 'Page', t: 'Guides', u: 'guides/index.html' },
+  { k: 'Page', t: 'Health types', u: 'types/index.html', d: 'type reference browser' },
+);
+for (const e of entries) searchIndex.push({ k: 'Type', t: e.id, u: `types/${e.id}.html`, d: `${e.description} ${e.category}` });
+await write('assets/search.json', JSON.stringify(searchIndex));
 await write('assets/site.css', STYLESHEET);
 // GitHub Pages runs Jekyll otherwise, which drops files beginning with an underscore.
 await write('.nojekyll', '');
