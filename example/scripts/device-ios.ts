@@ -3,18 +3,19 @@
  *
  *   pnpm device:ios                 build (Release), install, run, report
  *   pnpm device:ios --no-build      reuse the last build
- *   APPLE_TEAM_ID=XXXXXXXXXX        the signing team, if the Xcode project does not have one yet
+ *   APPLE_TEAM_ID=XXXXXXXXXX        the signing team; remembered in build/device-team for later runs
  *   DEVICE=<udid or name>           when more than one device is connected
  *
- * The app opens on healthspec-example://selftest?run=<id>, runs the suite read-only and with writes, and writes
- * Documents/selftest.json (src/selftest.ts); this script copies that file back and prints it. The first run on a
+ * The app opens on healthspec-example://selftest?run=<id>, runs the checks in src/selftest.ts, and writes
+ * Documents/selftest.json; this script copies that file back and prints it. The first run on a
  * device shows the Health permission sheet, which someone has to approve once.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { formatReport, selfTestPassed, type SelfTestResult } from '../src/selftest-result.ts';
 
 const EXAMPLE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BUNDLE_ID = 'dev.healthspec.example';
@@ -71,7 +72,13 @@ function build(udid: string): string {
   const scheme = workspace.replace(/\.xcworkspace$/, '');
   const derived = path.join(EXAMPLE, 'build', 'device');
   console.log(`· xcodebuild ${scheme} (Release) for ${udid}`);
-  const team = process.env.APPLE_TEAM_ID;
+  // prebuild resets the project's team, so remember the last one given (build/ is not committed).
+  const teamFile = path.join(EXAMPLE, 'build', 'device-team');
+  const team = process.env.APPLE_TEAM_ID ?? (existsSync(teamFile) ? readFileSync(teamFile, 'utf8').trim() : undefined);
+  if (process.env.APPLE_TEAM_ID) {
+    mkdirSync(path.dirname(teamFile), { recursive: true });
+    writeFileSync(teamFile, process.env.APPLE_TEAM_ID);
+  }
   const result = spawnSync(
     'xcodebuild',
     [
@@ -116,24 +123,6 @@ function readReport(udid: string): { run?: string } | null {
   }
 }
 
-interface Report {
-  conformant: boolean;
-  passed: number;
-  failed: number;
-  skipped: number;
-  results: Array<{ id: string; clause: string; status: string; detail?: string }>;
-}
-
-function print(label: string, report: Report | undefined): boolean {
-  if (!report) {
-    console.log(`  ${label}: not run`);
-    return false;
-  }
-  console.log(`  ${label}: ${report.conformant ? '✔ conformant' : '✖ not conformant'} — ${report.passed} passed · ${report.failed} failed · ${report.skipped} skipped`);
-  for (const r of report.results.filter((x) => x.status === 'failed')) console.log(`    ✖ ${r.id} (${r.clause})${r.detail ? `: ${r.detail}` : ''}`);
-  return report.conformant;
-}
-
 async function main(): Promise<void> {
   const device = pickDevice();
   const udid = device.hardwareProperties.udid;
@@ -156,10 +145,9 @@ async function main(): Promise<void> {
   for (;;) {
     const report = readReport(udid) as (Record<string, unknown> & { run?: string }) | null;
     if (report?.run === runId) {
-      console.log(`\nprovider ${report.provider} · availability ${report.availability}`);
-      if (report.error) console.log(`  ✖ ${report.error}`);
-      const ok = [print('read-only', report.readOnly as Report | undefined), print('with writes', report.writes as Report | undefined)].every(Boolean);
-      process.exitCode = ok && !report.error ? 0 : 1;
+      const result = report as unknown as SelfTestResult;
+      console.log(`\n${formatReport(result).join('\n')}`);
+      process.exitCode = selfTestPassed(result) ? 0 : 1;
       return;
     }
     if (Date.now() > deadline) throw new Error('no report within 5 minutes: is the phone unlocked, and was the Health sheet approved?');

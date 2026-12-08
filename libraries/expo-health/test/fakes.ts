@@ -212,7 +212,9 @@ export class FakeApple implements AppleHealthNative {
   }
   async deleteObjects(identifier: string, kind: HKKind, uuids: string[]) {
     this.rec('deleteObjects', identifier, kind, uuids);
-    return uuids.filter((uuid) => this.remove(identifier, uuid)).length;
+    // Like HealthKit: only objects this app saved are deleted; others are skipped without an error.
+    const own = new Set((this.samples.get(identifier) ?? []).filter((s) => s.sourceBundleId === this.bundleIdentifier()).map((s) => s.uuid));
+    return uuids.filter((uuid) => own.has(uuid) && this.remove(identifier, uuid)).length;
   }
   async deleteByRange(identifier: string, kind: HKKind, start: string, end: string) {
     this.rec('deleteByRange', identifier, kind, start, end);

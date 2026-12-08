@@ -3,7 +3,7 @@ import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Styl
 import { StatusBar } from 'expo-status-bar';
 import { runConformanceSuite, type ConformanceReport } from '@healthspec/conformance';
 import { HealthStore, isHealthError, type Availability } from '@healthspec/expo';
-import { runSelfTest, selfTestRun, type SelfTestResult } from './src/selftest';
+import { runSelfTest, selfTestRun, summarize, type SelfTestResult } from './src/selftest';
 import { loadSummary, screenPermissions, type Summary } from './src/summary';
 
 const store = HealthStore.default();
@@ -140,10 +140,7 @@ export default function App() {
           <Section title="Self-test">
             {!selfTest.result && <ActivityIndicator />}
             {selfTest.result && (
-              <Text style={selfTest.result.error ? styles.errorText : styles.dayValue}>
-                {selfTest.result.error ??
-                  `read-only ${selfTest.result.readOnly?.conformant ? 'conformant' : 'not conformant'} · with writes ${selfTest.result.writes?.conformant ? 'conformant' : 'not conformant'}`}
-              </Text>
+              <Text style={selfTest.result.error ? styles.errorText : styles.dayValue}>{summarize(selfTest.result)}</Text>
             )}
           </Section>
         )}

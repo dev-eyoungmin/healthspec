@@ -29,7 +29,7 @@ originals, never the copies — `pnpm codegen:check` fails when a copy is stale.
 | `libraries/expo-health/android` | `cd example && npx expo prebuild -p android && cd android && ./gradlew :app:assembleDebug` |
 | `libraries/expo-health/ios` | `cd example && npx expo prebuild -p ios && cd ios && pod install`, then build in Xcode — or rely on CI's `ios` job |
 | config plugin | `cd example && npx expo prebuild && npx healthspec doctor` |
-| providers on a real iPhone | `pnpm device:ios` — the conformance suite on a paired iPhone, read-only and with writes ([example/README.md](example/README.md#on-a-device-unattended)) |
+| providers on a real device | `pnpm device:ios` / `pnpm device:android` — the conformance suite and real-data checks on a paired iPhone or an attached Android device ([example/README.md](example/README.md#on-a-device-unattended)) |
 
 HealthKit raises Objective-C exceptions for several kinds of misuse. Swift cannot catch them, so any HealthKit call
 that can raise goes through `catchingHealthKit` in the Expo module, and `healthspec-check` verifies the spec

@@ -63,7 +63,8 @@ These need a real build on a device.
 
 ### Both platforms
 
-- [x] The conformance suite passes on an iPhone, read-only and with writes: 20/20 each on an iPhone 12 Pro, iOS 27.0.1, 2026-12-08 (`pnpm device:ios`).
+- [x] The conformance suite passes on an iPhone, read-only and with writes, for steps, distance, active energy, heart rate, sleep sessions, weight and workouts: 14 runs × 20/20 on an iPhone 12 Pro, iOS 27.0.1, 2026-12-08 (`pnpm device:ios`).
+- [x] Real HealthKit data matches the schemas: 2,363 step, distance and active-energy records from the last 30 days, all valid (same device). Heart rate, sleep, weight and workouts had no data on it yet.
 - [ ] The same on an Android device.
 - [x] HealthKit's permission sheet appears and the grant reaches the provider (iPhone 12 Pro, iOS 27.0.1).
 - [ ] The Health Connect permission dialog appears and its result arrives (Expo activity-result contract).
@@ -72,12 +73,13 @@ These need a real build on a device.
 
 - [ ] `HKStatisticsCollectionQuery` bucket boundaries match `startOfBucket` in the device zone across a DST change.
 - [ ] Background delivery: observers created by `HealthSpecAppDelegateSubscriber` fire while the app is suspended, and `pendingChanges()` hands the change to the first subscription after launch.
-- [ ] `HKSourceQuery` + `predicateForObjects(from:)` filters samples and statistics by app.
+- [x] `sources.apps` filters samples by app: a record written by the app is returned for its bundle id and not for another (iPhone 12 Pro).
+- [ ] The same filter on statistics (aggregates).
 - [ ] A batch that fails in `HKWorkoutBuilder` leaves nothing behind (the samples saved before it are deleted).
 - [ ] `HKElectrocardiogramQuery`, `HKHeartbeatSeriesQuery`, `HKStateOfMind`, `HKClinicalRecord` and iOS 26 medication queries return data in the shapes serialized.
 - [ ] `HKHealthConceptIdentifier` archives to the same string across launches.
 - [ ] `x-apple-health://` opens the Health app.
-- [ ] `deleteObjects` refuses other apps' data with `errorAuthorizationDenied` → `PERMISSION_DENIED`.
+- [x] Deleting another app's record rejects with `PERMISSION_DENIED` and leaves it (iPhone 12 Pro). HealthKit does not raise here: `deleteObjects` skips objects the app did not save, so the provider checks what is left — found on the device, where the delete used to resolve.
 
 ### Android
 

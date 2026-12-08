@@ -31,6 +31,7 @@ import {
   invalidArgument,
   notAvailable,
   notSupported,
+  permissionDenied,
   primaryField,
   startOfBucket,
   toIso,
@@ -525,6 +526,19 @@ export class AppleHealthProvider implements Provider {
     if ('ids' in selector) {
       const ids = await this.expandIds(selector.type, selector.ids);
       await Promise.all(targets.map((t) => native(() => this.nativeModule.deleteObjects(t.identifier, t.kind, ids))));
+      // HealthKit deletes only the app's own objects and skips the rest without an error (SPEC §7: reject).
+      const remaining = await Promise.all(
+        targets.map((t) =>
+          native(() =>
+            this.nativeModule.querySamples({ identifier: t.identifier, kind: t.kind, start: toIso(0), end: toIso(Date.now() + 365 * DAY), ascending: true, uuids: ids }),
+          ),
+        ),
+      );
+      const kept = remaining.flat();
+      if (kept.length > 0) {
+        const apps = unique(kept.map((s) => s.sourceBundleId));
+        throw permissionDenied(`${kept.length} record(s) belong to ${apps.join(', ')}; HealthKit lets an app delete only what it wrote`);
+      }
     } else {
       const { startMs, endMs } = assertRange(selector.start, selector.end);
       await Promise.all(targets.map((t) => native(() => this.nativeModule.deleteByRange(t.identifier, t.kind, toIso(startMs), toIso(endMs)))));

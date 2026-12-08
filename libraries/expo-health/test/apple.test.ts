@@ -131,9 +131,9 @@ test('a new sleep stage merging sessions removes the superseded session ID', asy
 
 test('sleep deletion invalidates the derived cursor and sync rebuilds surviving sessions after restart', async () => {
   const fake = new FakeApple();
-  const first = fake.add(SLEEP, { start: at(0), end: at(2), category: 3 });
-  const middle = fake.add(SLEEP, { start: at(2), end: at(4), category: 4 });
-  const last = fake.add(SLEEP, { start: at(4), end: at(8), category: 3 });
+  const first = fake.add(SLEEP, { sourceBundleId: 'com.example.app', start: at(0), end: at(2), category: 3 });
+  const middle = fake.add(SLEEP, { sourceBundleId: 'com.example.app', start: at(2), end: at(4), category: 4 });
+  const last = fake.add(SLEEP, { sourceBundleId: 'com.example.app', start: at(4), end: at(8), category: 3 });
   const initial = await new AppleHealthProvider(fake).changes('sleep_session');
   await fake.deleteObjects(SLEEP, 'category', [middle.uuid]);
   const restarted = new AppleHealthProvider(fake);
@@ -403,10 +403,10 @@ test('a meal keeps one id across write, read, readById and delete', async () => 
   const fake = new FakeApple();
   const p = new AppleHealthProvider(fake);
   // What HealthKit holds after a food correlation was saved: the correlation and, separately, its nutrient samples.
-  const protein = fake.add('HKQuantityTypeIdentifierDietaryProtein', { uuid: 'protein-1', start: at(12), end: at(12), value: 20 });
-  const energy = fake.add('HKQuantityTypeIdentifierDietaryEnergyConsumed', { uuid: 'energy-1', start: at(12), end: at(12), value: 500 });
-  fake.add('HKCorrelationTypeIdentifierFood', { uuid: 'meal-1', start: at(12), end: at(12), objects: [protein, energy], metadata: { HKFoodType: 'Lunch' } });
-  fake.add('HKQuantityTypeIdentifierDietaryCaffeine', { uuid: 'coffee-1', start: at(15), end: at(15), value: 95 });
+  const protein = fake.add('HKQuantityTypeIdentifierDietaryProtein', { sourceBundleId: 'com.example.app', uuid: 'protein-1', start: at(12), end: at(12), value: 20 });
+  const energy = fake.add('HKQuantityTypeIdentifierDietaryEnergyConsumed', { sourceBundleId: 'com.example.app', uuid: 'energy-1', start: at(12), end: at(12), value: 500 });
+  fake.add('HKCorrelationTypeIdentifierFood', { sourceBundleId: 'com.example.app', uuid: 'meal-1', start: at(12), end: at(12), objects: [protein, energy], metadata: { HKFoodType: 'Lunch' } });
+  fake.add('HKQuantityTypeIdentifierDietaryCaffeine', { sourceBundleId: 'com.example.app', uuid: 'coffee-1', start: at(15), end: at(15), value: 95 });
   const meals = await p.read('nutrition', day);
   assert.equal(meals.length, 2, 'the correlation and one standalone nutrient sample');
   const lunch = meals.find((m) => m.id === 'meal-1')!;
@@ -421,9 +421,9 @@ test('a meal keeps one id across write, read, readById and delete', async () => 
 
 test('deleting a sleep session deletes every stage sample it was derived from', async () => {
   const fake = new FakeApple();
-  fake.add('HKCategoryTypeIdentifierSleepAnalysis', { uuid: 's1', start: at(-2), end: at(0), category: 3 });
-  fake.add('HKCategoryTypeIdentifierSleepAnalysis', { uuid: 's2', start: at(0), end: at(2), category: 4 });
-  fake.add('HKCategoryTypeIdentifierSleepAnalysis', { uuid: 's3', start: at(2), end: at(5), category: 5 });
+  fake.add('HKCategoryTypeIdentifierSleepAnalysis', { sourceBundleId: 'com.example.app', uuid: 's1', start: at(-2), end: at(0), category: 3 });
+  fake.add('HKCategoryTypeIdentifierSleepAnalysis', { sourceBundleId: 'com.example.app', uuid: 's2', start: at(0), end: at(2), category: 4 });
+  fake.add('HKCategoryTypeIdentifierSleepAnalysis', { sourceBundleId: 'com.example.app', uuid: 's3', start: at(2), end: at(5), category: 5 });
   const p = new AppleHealthProvider(fake);
   const session = await p.readById('sleep_session', 's1');
   assert.equal(session?.value.stages.length, 3, 'readById returns the whole session, not one stage');
@@ -431,6 +431,17 @@ test('deleting a sleep session deletes every stage sample it was derived from', 
   await p.delete({ type: 'sleep_session', ids: ['s1'] });
   const ids = fake.calls.find((c) => c.fn === 'deleteObjects')!.args[2] as string[];
   assert.deepEqual([...ids].sort(), ['s1', 's2', 's3']);
+});
+
+test("deleting another app's record rejects with PERMISSION_DENIED and leaves it", async () => {
+  const fake = new FakeApple();
+  const watch = fake.add('HKQuantityTypeIdentifierStepCount', { start: at(1), end: at(2), value: 100 });
+  const mine = fake.add('HKQuantityTypeIdentifierStepCount', { sourceBundleId: 'com.example.app', start: at(3), end: at(4), value: 50 });
+  const p = new AppleHealthProvider(fake);
+  await assert.rejects(p.delete({ type: 'steps', ids: [watch.uuid] }), code('PERMISSION_DENIED'));
+  assert.ok(await p.readById('steps', watch.uuid), "the other app's record is still there");
+  await p.delete({ type: 'steps', ids: [mine.uuid] });
+  assert.equal(await p.readById('steps', mine.uuid), undefined);
 });
 
 test('changes observed before JavaScript listened are delivered to the first subscription', async () => {
