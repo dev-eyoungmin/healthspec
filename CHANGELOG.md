@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## npm 0.2.0 — 2026-12-08
+
+Fixes found by running the library on an iPhone and an Android emulator. Update if you call `delete({ ids })`
+with ids your app may not own, or request permissions on Android 14+.
+
 ### Found on devices
 
 `pnpm device:ios` and `pnpm device:android` run the conformance suite and extra checks on a connected iPhone or Android device (see

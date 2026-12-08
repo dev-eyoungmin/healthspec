@@ -1,6 +1,6 @@
 {
   "name": "@healthspec/core",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "HealthSpec provider contract, HealthStore facade, MockProvider, cursors and time buckets — pure TypeScript, no React Native dependency.",
   "keywords": [
     "health",
