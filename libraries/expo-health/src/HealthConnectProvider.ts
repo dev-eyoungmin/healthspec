@@ -111,7 +111,10 @@ export class HealthConnectProvider implements Provider {
       if (!caps.history) throw notSupported('this device cannot grant reads beyond 30 days');
       wanted.push(HC_HISTORY_PERMISSION);
     }
-    const granted = new Set(await native(() => this.nativeModule.requestPermissions(unique(wanted))));
+    // Ask only for what is missing; with everything granted, show no dialog (it would open and close at once).
+    const before = new Set(await native(() => this.nativeModule.getGrantedPermissions()));
+    const missing = unique(wanted).filter((p) => !before.has(p));
+    const granted = missing.length === 0 ? before : new Set(await native(() => this.nativeModule.requestPermissions(missing)));
     return this.permissionResult(read, write, request, granted);
   }
 

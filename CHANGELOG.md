@@ -7,6 +7,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Found on devices
+
+`pnpm device:ios` and `pnpm device:android` run the conformance suite and extra checks on a connected iPhone or Android device (see
+[`example/README.md`](example/README.md#on-a-device-unattended)). Its first runs found:
+
+- **Deleting another app's record resolved.** HealthKit's `deleteObjects` skips objects the app did not save
+  without an error, so `delete({ ids })` reported success while deleting nothing. It now rejects with
+  `PERMISSION_DENIED` (SPEC §7). No data was at risk: HealthKit never deleted the other app's record.
+- **The conformance suite misplaced records with nested times.** It moved a test record's `start`/`end` to the
+  present but left the instants inside the value (sleep stages) at the schema example's date, so HealthKit saved
+  the stages months in the past. Nested instants now move with the record. A suite run with writes on an older
+  version may have left a sleep session dated 2026-08-21 behind; the self-test deletes the example app's leftovers.
+- **Android 14+: the Health Connect permission request never returned.** The dialog showed and the grant was
+  stored, but `requestPermissions` stayed pending, so an app awaiting it hung. On Android 14+ the Health Connect
+  contract is a runtime-permission request, and Expo's activity-result registry does not receive its result. The
+  module now asks through Expo's permissions service there. It also asks only for permissions not yet granted, and
+  shows no dialog when all are. Found on an Android 15 emulator with `pnpm device:android`.
+- The suite accepts `CURSOR_EXPIRED` after a deletion when a full resync then no longer contains the record —
+  what HealthKit sleep sessions do, since a deleted stage cannot be mapped back to its derived session (§8.1).
+
 ## npm 0.1.1 — 2026-12-08
 
 Documentation only; no code changes.

@@ -20,6 +20,20 @@
 > HealthKit tables are checked against the HealthKit runtime, but behaviour on physical devices is still being
 > verified — see [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
 
+## Verification status
+
+What has been checked on real devices, and what has not — details in
+[NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
+
+| | iOS (HealthKit) | Android (Health Connect) |
+|---|---|---|
+| Compiles in an Expo app (CI, every change) | ✅ | ✅ |
+| Conformance suite over fakes of the native module (CI) | ✅ | ✅ |
+| Conformance suite on a device, read-only and with writes | ✅ 7 types · iPhone 12 Pro, iOS 27 | ✅ 7 types · Android 15 emulator |
+| Permission dialog on a device | ✅ | ✅ Android 15 · ⏳ Android 13 and below |
+| Real data matches the schemas | ✅ steps, distance, energy | ⏳ needs a phone with data |
+| Background delivery, ECG, clinical records, medications | ⏳ | ⏳ (Personal Health Record, exercise routes) |
+
 ## Features
 
 - Read and aggregate health data through the same API on iOS and Android.

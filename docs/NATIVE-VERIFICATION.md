@@ -63,24 +63,32 @@ These need a real build on a device.
 
 ### Both platforms
 
-- [ ] The example app's Conformance panel passes, read-only and with writes, on an iPhone and on an Android device.
-- [ ] Permission dialogs appear and their results arrive (Expo activity-result contracts on Android; HealthKit's sheet on iOS).
+- [x] The conformance suite passes on an iPhone, read-only and with writes, for steps, distance, active energy, heart rate, sleep sessions, weight and workouts: 14 runs × 20/20 on an iPhone 12 Pro, iOS 27.0.1, 2026-12-08 (`pnpm device:ios`).
+- [x] Real HealthKit data matches the schemas: 2,363 step, distance and active-energy records from the last 30 days, all valid (same device). Heart rate, sleep, weight and workouts had no data on it yet.
+- [x] The same on Android, for the same seven types: 14 runs × 20/20 on an Android 15 emulator (Google APIs, arm64, Health Connect in the framework), 2026-12-08 (`pnpm device:android`). The emulator holds no data of its own, so real-data schema checks and deleting another app's record were skipped there: they still need a phone that has data from another app.
+- [x] HealthKit's permission sheet appears and the grant reaches the provider (iPhone 12 Pro, iOS 27.0.1).
+- [x] The Health Connect permission dialog appears and its result arrives, for Allow and for Don't allow (Android 15 emulator). It did not at first: see Android below.
 
 ### iOS
 
 - [ ] `HKStatisticsCollectionQuery` bucket boundaries match `startOfBucket` in the device zone across a DST change.
 - [ ] Background delivery: observers created by `HealthSpecAppDelegateSubscriber` fire while the app is suspended, and `pendingChanges()` hands the change to the first subscription after launch.
-- [ ] `HKSourceQuery` + `predicateForObjects(from:)` filters samples and statistics by app.
+- [x] `sources.apps` filters samples by app: a record written by the app is returned for its bundle id and not for another (iPhone 12 Pro).
+- [ ] The same filter on statistics (aggregates).
 - [ ] A batch that fails in `HKWorkoutBuilder` leaves nothing behind (the samples saved before it are deleted).
 - [ ] `HKElectrocardiogramQuery`, `HKHeartbeatSeriesQuery`, `HKStateOfMind`, `HKClinicalRecord` and iOS 26 medication queries return data in the shapes serialized.
 - [ ] `HKHealthConceptIdentifier` archives to the same string across launches.
 - [ ] `x-apple-health://` opens the Health app.
-- [ ] `deleteObjects` refuses other apps' data with `errorAuthorizationDenied` → `PERMISSION_DENIED`.
+- [x] Deleting another app's record rejects with `PERMISSION_DENIED` and leaves it (iPhone 12 Pro). HealthKit does not raise here: `deleteObjects` skips objects the app did not save, so the provider checks what is left — found on the device, where the delete used to resolve.
 
 ### Android
 
-- [ ] `getSdkStatus` and `features()` report correctly on Android 13 (Health Connect app) and 14+ (framework).
-- [ ] The permission contract returns, and `getGrantedPermissions()` reflects new grants immediately; background and history permissions are requestable through it.
+- [x] `sources.apps` filters records by app (`dataOriginFilter`): a record written by the app is returned for its package and not for another (Android 15 emulator).
+- [x] `getSdkStatus` reports available on Android 15 (framework).
+- [ ] `getSdkStatus` and `features()` on Android 13 (Health Connect app), and `features()` on 14+.
+- [x] On Android 14+ the permission request returns, and `getGrantedPermissions()` reflects the grant at once (Android 15 emulator). The Health Connect contract is a runtime-permission request there; Expo's activity-result registry launches it with `requestPermissions` but never receives `onRequestPermissionsResult`, so the request stayed pending forever. The module now asks through Expo's permissions service on 14+, and asks only for what is missing (no dialog when everything is granted).
+- [ ] The same on Android 13 and below (the Health Connect app's own dialog, through the activity-result registry).
+- [ ] Background and history permissions are requestable through the dialog.
 - [ ] Which exception `readRecord` throws for an unknown id (the module maps `IllegalArgumentException` and `NoSuchElementException` to "not found").
 - [ ] `updateRecords` accepts a series record rewritten without some samples, keeping its id.
 - [ ] Health Connect accepts series records written with a 1 ms span.

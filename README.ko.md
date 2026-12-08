@@ -29,6 +29,20 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 > 대상 타입 체크) HealthKit 테이블은 HealthKit 런타임으로 검사하지만, 실기기 동작은 아직 검증 중입니다 —
 > [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md) 참조.
 
+## 검증 현황
+
+실기기에서 확인한 것과 아직 확인하지 않은 것입니다. 자세한 내용은
+[NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md)를 참고하세요.
+
+| | iOS (HealthKit) | Android (Health Connect) |
+|---|---|---|
+| Expo 앱 안에서 컴파일 (CI, 매 변경) | ✅ | ✅ |
+| 네이티브 모듈 가짜 구현에 대한 conformance 스위트 (CI) | ✅ | ✅ |
+| 기기 conformance 스위트, 읽기 전용·쓰기 포함 | ✅ 7개 타입 · iPhone 12 Pro, iOS 27 | ✅ 7개 타입 · Android 15 에뮬레이터 |
+| 기기 권한 창 | ✅ | ✅ Android 15 · ⏳ Android 13 이하 |
+| 실제 데이터의 스키마 일치 | ✅ 걸음 수·거리·에너지 | ⏳ 데이터가 있는 실기기 필요 |
+| 백그라운드 전달, ECG, 임상 기록, 복약 | ⏳ | ⏳ (개인 건강 기록, 운동 경로) |
+
 ## 패키지
 
 | 패키지 | 언어 | 내용 |

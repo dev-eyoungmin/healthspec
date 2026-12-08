@@ -51,11 +51,38 @@ const rejectsWith = async (code: string, call: () => Promise<unknown>, message: 
 const HOUR = 3_600_000;
 const isoSeconds = (ms: number) => new Date(Math.floor(ms / 1000) * 1000).toISOString();
 
-/** A valid record of `type` from its schema example, placed an hour or two before `now` in whole seconds. */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** Every instant inside a value (sleep stages, laps, segments…), in milliseconds. */
+function instantsIn(value: unknown, out: number[] = []): number[] {
+  if (typeof value === 'string' && ISO_INSTANT.test(value)) out.push(Date.parse(value));
+  else if (Array.isArray(value)) value.forEach((v) => instantsIn(v, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach((v) => instantsIn(v, out));
+  return out;
+}
+
+/** The value with every instant in it moved by `deltaMs`. */
+function shiftInstants(value: unknown, deltaMs: number): unknown {
+  if (typeof value === 'string' && ISO_INSTANT.test(value)) return isoSeconds(Date.parse(value) + deltaMs);
+  if (Array.isArray(value)) return value.map((v) => shiftInstants(v, deltaMs));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftInstants(v, deltaMs)]));
+  return value;
+}
+
+/**
+ * A valid record of `type` from its schema example, placed an hour or two before `now` in whole seconds. Instants
+ * inside the value move with it — a sleep session's stages must stay inside the session, and a provider that
+ * stores stages (HealthKit) places the record where its stages are.
+ */
 function exampleRecord(type: HealthType, now: number, offsetHours = 2): NewRecord {
-  const value = TYPE_EXAMPLES[type][0] ?? {};
-  const start = isoSeconds(now - offsetHours * HOUR);
-  const end = TYPE_MAPPINGS[type].kind === 'sample' ? start : isoSeconds(now - (offsetHours - 1) * HOUR);
+  const example = TYPE_EXAMPLES[type][0] ?? {};
+  const inner = instantsIn(example);
+  const span = Math.max(HOUR, inner.length ? Math.max(...inner) - Math.min(...inner) : 0);
+  // Ends (offsetHours - 1) hours before now, so nothing lands in the future however long the example is.
+  const startMs = Math.floor((now - (offsetHours - 1) * HOUR - span) / 1000) * 1000;
+  const value = inner.length ? shiftInstants(example, startMs - Math.min(...inner)) : example;
+  const start = isoSeconds(startMs);
+  const end = TYPE_MAPPINGS[type].kind === 'sample' ? start : isoSeconds(startMs + span);
   return { type, start, end, value, source: { recordingMethod: 'manual' } } as NewRecord;
 }
 
@@ -287,7 +314,17 @@ export const SCENARIOS: Scenario[] = [
       const afterWrite = await provider.changes(writableType, { cursor });
       assert(afterWrite.upserts.some((r) => r.id === written.id || nativeId(r.id) === nativeId(written.id)), `changes() did not report the upsert of ${written.id}`);
       await provider.delete({ type: writableType, ids: [written.id] });
-      const afterDelete = await provider.changes(writableType, { cursor: afterWrite.cursor });
+      let afterDelete;
+      try {
+        afterDelete = await provider.changes(writableType, { cursor: afterWrite.cursor });
+      } catch (e) {
+        // A provider that cannot map a deletion to a derived record (HealthKit sleep stages → sessions) may expire
+        // the cursor instead (§8.1); the resync that follows must then no longer contain the record.
+        if (!isHealthError(e) || e.code !== 'CURSOR_EXPIRED') throw e;
+        const snapshot = await provider.changes(writableType);
+        assert(!snapshot.upserts.some((r) => r.id === written.id || nativeId(r.id) === nativeId(written.id)), `after CURSOR_EXPIRED, the resync still contains the deleted ${written.id}`);
+        return;
+      }
       assert(afterDelete.deletes.some((id) => id === written.id || id === nativeId(written.id)), `changes() did not report the deletion of ${written.id}`);
     },
   },
