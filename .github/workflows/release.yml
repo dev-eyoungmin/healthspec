@@ -10,8 +10,12 @@ permissions:
   contents: read
 
 jobs:
+  # Swift and iOS run on every push to main; here they are skipped. macOS runners often queue long enough that
+  # GitHub cancels the job, which would skip the publish. Tag a commit whose main CI passed.
   verify:
     uses: ./.github/workflows/ci.yml
+    with:
+      skip-macos: true
 
   npm:
     needs: verify
