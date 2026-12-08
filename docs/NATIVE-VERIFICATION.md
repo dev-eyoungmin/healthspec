@@ -63,8 +63,10 @@ These need a real build on a device.
 
 ### Both platforms
 
-- [ ] The example app's Conformance panel passes, read-only and with writes, on an iPhone and on an Android device.
-- [ ] Permission dialogs appear and their results arrive (Expo activity-result contracts on Android; HealthKit's sheet on iOS).
+- [x] The conformance suite passes on an iPhone, read-only and with writes: 20/20 each on an iPhone 12 Pro, iOS 27.0.1, 2026-12-08 (`pnpm device:ios`).
+- [ ] The same on an Android device.
+- [x] HealthKit's permission sheet appears and the grant reaches the provider (iPhone 12 Pro, iOS 27.0.1).
+- [ ] The Health Connect permission dialog appears and its result arrives (Expo activity-result contract).
 
 ### iOS
 

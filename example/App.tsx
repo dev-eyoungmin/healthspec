@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { runConformanceSuite, type ConformanceReport } from '@healthspec/conformance';
 import { HealthStore, isHealthError, type Availability } from '@healthspec/expo';
+import { runSelfTest, selfTestRun, type SelfTestResult } from './src/selftest';
 import { loadSummary, screenPermissions, type Summary } from './src/summary';
 
 const store = HealthStore.default();
@@ -32,6 +33,20 @@ export default function App() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // `pnpm device:ios` opens healthspec-example://selftest?run=<id> and waits for the report (src/selftest.ts).
+  const [selfTest, setSelfTest] = useState<{ run: string; result?: SelfTestResult } | null>(null);
+  useEffect(() => {
+    const start = (url: string | null | undefined) => {
+      const run = selfTestRun(url);
+      if (!run) return;
+      setSelfTest({ run });
+      void runSelfTest(store, run).then((result) => setSelfTest({ run, result }));
+    };
+    void Linking.getInitialURL().then(start);
+    const subscription = Linking.addEventListener('url', ({ url }) => start(url));
+    return () => subscription.remove();
+  }, []);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -121,6 +136,17 @@ export default function App() {
           </>
         )}
 
+        {selfTest && (
+          <Section title="Self-test">
+            {!selfTest.result && <ActivityIndicator />}
+            {selfTest.result && (
+              <Text style={selfTest.result.error ? styles.errorText : styles.dayValue}>
+                {selfTest.result.error ??
+                  `read-only ${selfTest.result.readOnly?.conformant ? 'conformant' : 'not conformant'} · with writes ${selfTest.result.writes?.conformant ? 'conformant' : 'not conformant'}`}
+              </Text>
+            )}
+          </Section>
+        )}
         {availability === 'available' && <ConformancePanel />}
       </ScrollView>
     </View>

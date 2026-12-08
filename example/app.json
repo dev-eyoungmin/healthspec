@@ -2,6 +2,7 @@
   "expo": {
     "name": "HealthSpec Example",
     "slug": "healthspec-example",
+    "scheme": "healthspec-example",
     "version": "1.0.0",
     "orientation": "portrait",
     "ios": { "bundleIdentifier": "dev.healthspec.example", "supportsTablet": true },
