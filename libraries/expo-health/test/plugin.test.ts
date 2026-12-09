@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { androidPermissions, applyAndroidManifest, applyEntitlements, applyGradleProperties, applyInfoPlist, resolveProps, type GradleProperty, type ManifestActivity, type ManifestApplication, type ManifestLike } from '../plugin/src/apply';
+import { PRIVACY_POLICY_META, RATIONALE_ACTIVITY, androidPermissions, applyAndroidManifest, applyEntitlements, applyGradleProperties, applyInfoPlist, resolveProps, type GradleProperty, type ManifestActivity, type ManifestApplication, type ManifestLike } from '../plugin/src/apply';
 import { HEALTH_TYPES } from '../plugin/src/generated/permissions';
 
 test('resolveProps expands "all" and rejects unknown types', () => {
@@ -54,4 +54,28 @@ test('Android manifest edits are complete and idempotent', () => {
   assert.equal(mainActivity['intent-filter']!.length, 1);
   assert.equal(application['activity-alias']!.length, 1);
   assert.equal(application['activity-alias']![0]!.$['android:targetActivity'], '.MainActivity');
+});
+
+test('privacyPolicyUrl routes the permission screen to the module activity, idempotently and reversibly', () => {
+  const mainActivity: ManifestActivity = { $: { 'android:name': '.MainActivity' } };
+  const application: ManifestApplication = { $: { 'android:name': '.MainApplication' }, activity: [mainActivity] };
+  const manifest: ManifestLike = { manifest: { application: [application] } };
+  const withUrl = resolveProps({ read: ['steps'], privacyPolicyUrl: 'https://example.com/privacy' });
+  applyAndroidManifest(manifest, withUrl, mainActivity, application);
+  applyAndroidManifest(manifest, withUrl, mainActivity, application);
+  const rationale = application.activity!.filter((a) => a.$['android:name'] === RATIONALE_ACTIVITY);
+  assert.equal(rationale.length, 1);
+  assert.equal(rationale[0]!['intent-filter']![0]!.action![0]!.$['android:name'], 'androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE');
+  assert.equal(mainActivity['intent-filter']?.length ?? 0, 0, 'the main activity no longer receives the rationale intent');
+  assert.equal(application['activity-alias']!.length, 1);
+  assert.equal(application['activity-alias']![0]!.$['android:targetActivity'], RATIONALE_ACTIVITY);
+  assert.deepEqual(application['meta-data'], [{ $: { 'android:name': PRIVACY_POLICY_META, 'android:value': 'https://example.com/privacy' } }]);
+
+  // Removing the URL puts the main activity back in charge.
+  applyAndroidManifest(manifest, resolveProps({ read: ['steps'] }), mainActivity, application);
+  assert.equal(application.activity!.length, 1);
+  assert.equal(mainActivity['intent-filter']!.length, 1);
+  assert.equal(application['activity-alias']![0]!.$['android:targetActivity'], '.MainActivity');
+  assert.deepEqual(application['meta-data'], []);
+  assert.throws(() => resolveProps({ privacyPolicyUrl: 'http://example.com' }), /https/);
 });

@@ -17,6 +17,12 @@ export interface HealthSpecPluginProps {
   /** HealthKit clinical records entitlement. Off by default. */
   clinicalRecords?: boolean;
   healthClinicalRecordsUsageDescription?: string;
+  /**
+   * Your privacy policy (https). Health Connect opens it from the permission screen, and Android 16 revokes health
+   * permissions from apps that cannot show one. With it set, the module's own activity opens this URL; without it,
+   * the intent goes to your main activity, which must show the policy itself.
+   */
+  privacyPolicyUrl?: string;
 }
 
 export interface ResolvedProps extends HealthSpecPluginProps {
@@ -28,6 +34,9 @@ export const HEALTH_CONNECT_PACKAGE = 'com.google.android.apps.healthdata';
 export const RATIONALE_ACTION = 'androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE';
 export const VIEW_USAGE_ACTION = 'android.intent.action.VIEW_PERMISSION_USAGE';
 export const HEALTH_PERMISSIONS_CATEGORY = 'android.intent.category.HEALTH_PERMISSIONS';
+/** The module's activity that opens `privacyPolicyUrl`, and the meta-data key it reads the URL from. */
+export const RATIONALE_ACTIVITY = 'dev.healthspec.expo.PermissionsRationaleActivity';
+export const PRIVACY_POLICY_META = 'dev.healthspec.PRIVACY_POLICY_URL';
 export const DEFAULT_SHARE_DESCRIPTION = 'This app reads your health data to show your activity, vitals and sleep.';
 export const DEFAULT_UPDATE_DESCRIPTION = 'This app saves the health data you record back to your health store.';
 export const DEFAULT_CLINICAL_DESCRIPTION = 'This app reads your health records to show them alongside your other health data.';
@@ -44,6 +53,9 @@ export function resolveProps(props: HealthSpecPluginProps | undefined): Resolved
   const writeTypes = resolve(p.write, true);
   const unknown = [...readTypes, ...writeTypes].filter((t) => !HEALTH_TYPES.includes(t));
   if (unknown.length) throw new Error(`[@healthspec/expo] unknown health types in plugin config: ${unknown.join(', ')}`);
+  if (p.privacyPolicyUrl !== undefined && !/^https:\/\/[^\s]+$/.test(p.privacyPolicyUrl)) {
+    throw new Error(`[@healthspec/expo] privacyPolicyUrl must be an https URL, got "${p.privacyPolicyUrl}"`);
+  }
   return { ...p, readTypes, writeTypes };
 }
 
@@ -115,6 +127,7 @@ export interface ManifestActivity extends Attr {
 }
 export interface ManifestApplication extends Attr {
   activity?: ManifestActivity[];
+  'meta-data'?: Attr[];
   'activity-alias'?: Array<Attr & { 'intent-filter'?: IntentFilter[] }>;
 }
 export interface ManifestLike {
@@ -138,22 +151,37 @@ export function applyAndroidManifest(manifest: ManifestLike, props: ResolvedProp
     root.queries.push({ package: [{ $: { 'android:name': HEALTH_CONNECT_PACKAGE } }] });
   }
 
-  mainActivity['intent-filter'] ??= [];
-  if (!mainActivity['intent-filter'].some((f) => f.action?.some((a) => a.$['android:name'] === RATIONALE_ACTION))) {
-    mainActivity['intent-filter'].push({ action: [{ $: { 'android:name': RATIONALE_ACTION } }] });
+  // The permission screen's "privacy policy" link: ACTION_SHOW_PERMISSIONS_RATIONALE up to Android 13, the
+  // VIEW_PERMISSION_USAGE alias from Android 14. Both go to the module's activity when there is a URL to open.
+  const hasRationale = (a: { 'intent-filter'?: IntentFilter[] }) => a['intent-filter']?.some((f) => f.action?.some((x) => x.$['android:name'] === RATIONALE_ACTION)) ?? false;
+  application.activity ??= [];
+  application['meta-data'] ??= [];
+  application['meta-data'] = application['meta-data'].filter((m) => m.$['android:name'] !== PRIVACY_POLICY_META);
+  application.activity = application.activity.filter((a) => a.$['android:name'] !== RATIONALE_ACTIVITY);
+  let target: string;
+  if (props.privacyPolicyUrl) {
+    mainActivity['intent-filter'] = (mainActivity['intent-filter'] ?? []).filter((f) => !f.action?.some((x) => x.$['android:name'] === RATIONALE_ACTION));
+    application.activity.push({
+      $: { 'android:name': RATIONALE_ACTIVITY, 'android:exported': 'true', 'android:theme': '@android:style/Theme.Translucent.NoTitleBar' },
+      'intent-filter': [{ action: [{ $: { 'android:name': RATIONALE_ACTION } }] }],
+    });
+    application['meta-data'].push({ $: { 'android:name': PRIVACY_POLICY_META, 'android:value': props.privacyPolicyUrl } });
+    target = RATIONALE_ACTIVITY;
+  } else {
+    mainActivity['intent-filter'] ??= [];
+    if (!hasRationale(mainActivity)) mainActivity['intent-filter'].push({ action: [{ $: { 'android:name': RATIONALE_ACTION } }] });
+    target = mainActivity.$['android:name'] ?? '.MainActivity';
   }
 
-  application['activity-alias'] ??= [];
-  if (!application['activity-alias'].some((a) => a.$['android:name'] === 'ViewPermissionUsageActivity')) {
-    application['activity-alias'].push({
-      $: {
-        'android:name': 'ViewPermissionUsageActivity',
-        'android:exported': 'true',
-        'android:targetActivity': mainActivity.$['android:name'] ?? '.MainActivity',
-        'android:permission': 'android.permission.START_VIEW_PERMISSION_USAGE',
-      },
-      'intent-filter': [{ action: [{ $: { 'android:name': VIEW_USAGE_ACTION } }], category: [{ $: { 'android:name': HEALTH_PERMISSIONS_CATEGORY } }] }],
-    });
-  }
+  application['activity-alias'] = (application['activity-alias'] ?? []).filter((a) => a.$['android:name'] !== 'ViewPermissionUsageActivity');
+  application['activity-alias'].push({
+    $: {
+      'android:name': 'ViewPermissionUsageActivity',
+      'android:exported': 'true',
+      'android:targetActivity': target,
+      'android:permission': 'android.permission.START_VIEW_PERMISSION_USAGE',
+    },
+    'intent-filter': [{ action: [{ $: { 'android:name': VIEW_USAGE_ACTION } }], category: [{ $: { 'android:name': HEALTH_PERMISSIONS_CATEGORY } }] }],
+  });
   return manifest;
 }

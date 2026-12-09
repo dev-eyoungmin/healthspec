@@ -163,6 +163,9 @@ export function diagnose(project: string, propsOverride?: PluginProps | null): D
 
       const rationale = elements(manifest, 'activity').some((a) => a.inner.includes(RATIONALE_ACTION)) || elements(manifest, 'activity-alias').some((a) => a.inner.includes(RATIONALE_ACTION));
       if (rationale) add('ok', 'android', 'permissions rationale intent filter (Android 13 and lower)');
+      if (rationale && !manifest.includes('dev.healthspec.PRIVACY_POLICY_URL')) {
+        add('warning', 'android', 'Health Connect sends the "privacy policy" link to your main activity, which has to show the policy itself — Android 16 revokes health permissions from apps that cannot', `set "privacyPolicyUrl" in the ${PLUGIN} plugin options to have the module open it`);
+      }
       else add('error', 'android', `no activity handles ${RATIONALE_ACTION} — Health Connect will not show the permission dialog on Android 13 and lower`, 'run `npx expo prebuild`; the activity must show your privacy policy');
 
       const usage = elements(manifest, 'activity-alias').find((a) => a.inner.includes('android.intent.action.VIEW_PERMISSION_USAGE') && a.inner.includes('android.intent.category.HEALTH_PERMISSIONS'));
