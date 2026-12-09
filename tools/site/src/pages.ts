@@ -170,9 +170,14 @@ const SIDEBAR: Array<{ title: string; items: Array<{ href: string; label: string
     items: [
       { href: 'types/index.html', label: 'Health types' },
       { href: 'spec.html', label: 'Specification' },
-      { href: 'verification.html', label: 'Device verification' },
+    ],
+  },
+  {
+    title: 'Project',
+    items: [
       { href: 'changelog.html', label: 'Changelog' },
       { href: 'contributing.html', label: 'Contributing' },
+      { href: 'verification.html', label: 'Device verification' },
     ],
   },
 ];
@@ -410,13 +415,13 @@ export function layout(options: LayoutOptions): string {
     <div><p class="footer-title">Reference</p><ul>
       <li><a href="${p}types/index.html">Health types</a></li>
       <li><a href="${p}spec.html">Specification</a></li>
-      <li><a href="${p}verification.html">Device verification</a></li>
     </ul></div>
     <div><p class="footer-title">Project</p><ul>
       <li><a href="${GITHUB}" rel="noreferrer">GitHub</a></li>
       <li><a href="https://www.npmjs.com/package/@healthspec/expo" rel="noreferrer">npm</a></li>
       <li><a href="${p}changelog.html">Changelog</a></li>
       <li><a href="${p}contributing.html">Contributing</a></li>
+      <li><a href="${p}verification.html">Device verification</a></li>
     </ul></div>
   </div>
 </footer>`

@@ -54,7 +54,7 @@ function landing(entries: TypeEntry[]): string {
 
   const body = `
 <section class="hero" aria-labelledby="home-title">
-  <a class="pill" href="verification.html">v${VERSION} · verified on an iPhone and on Android 15 <span aria-hidden="true">→</span></a>
+  <a class="pill" href="changelog.html">v${VERSION} · what's new <span aria-hidden="true">→</span></a>
   <h1 id="home-title"><span class="wordmark">HealthSpec</span></h1>
   <p class="lede">Apple HealthKit and Android Health Connect in one typed API for Expo and React Native.
   ${entries.length} health types, canonical units, errors you can branch on.</p>
@@ -69,7 +69,7 @@ function landing(entries: TypeEntry[]): string {
   <div><strong>${entries.length}</strong><span>health types</span></div>
   <div><strong>${both}</strong><span>on both platforms</span></div>
   <div><strong>8</strong><span>typed error codes</span></div>
-  <div><strong>280</strong><span>checks per device run</span></div>
+  <div><strong>2</strong><span><a href="verification.html">platforms tested on devices</a></span></div>
 </section>
 
 <section class="quick" id="quick-start">
@@ -164,31 +164,6 @@ Connect record it maps to. <a href="types/index.html">Browse the type reference<
 </table>
 </section>
 
-<section class="verified">
-<h2 id="status">Run on real devices</h2>
-<p>A self-test app runs the conformance suite and extra checks against the real health store, unattended:
-<code>pnpm device:ios</code>, <code>pnpm device:android</code>. What it found was fixed before ${VERSION}.</p>
-<div class="device-cards">
-  <div class="device">
-    <p class="device-name">iPhone 12 Pro <span>iOS 27 · HealthKit</span></p>
-    <ul>
-      <li><b>14 × 20/20</b> conformance runs — 7 types, read-only and with writes</li>
-      <li><b>2,363</b> real records from the last 30 days, all matching their schemas</li>
-      <li>Permission sheet, source filtering, deleting another app's record → <code>PERMISSION_DENIED</code></li>
-    </ul>
-  </div>
-  <div class="device">
-    <p class="device-name">Android 15 <span>emulator · Health Connect</span></p>
-    <ul>
-      <li><b>14 × 20/20</b> conformance runs — the same 7 types</li>
-      <li>Permission dialog returns for Allow and Don't allow</li>
-      <li>Source filtering by app</li>
-    </ul>
-  </div>
-</div>
-<p class="hint">Still open — Android 13 and below, a phone with other apps' data, background delivery, clinical
-records: <a href="verification.html">device verification</a>.</p>
-</section>
 `;
 
   return layout({
