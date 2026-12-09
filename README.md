@@ -9,7 +9,7 @@
 [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](LICENSE)
 
-[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Install](#install) · [Quick start](#quick-start) · [Type reference](https://dev-eyoungmin.github.io/healthspec/types/) · [vs. other libraries](docs/guides/comparison.md) · [Example app](example)
+[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Install](#install) · [Quick start](#quick-start) · [Type reference](https://dev-eyoungmin.github.io/healthspec/types/) · [vs. other libraries](docs/guides/comparison.md) · [Agent skill](docs/guides/ai-agents.md) · [Example app](example)
 
 [English](README.md) · [한국어](README.ko.md)
 

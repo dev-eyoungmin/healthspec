@@ -156,6 +156,7 @@ const SIDEBAR: Array<{ title: string; items: Array<{ href: string; label: string
       { href: 'guides/incremental-sync.html', label: 'Keeping a copy in sync' },
       { href: 'guides/testing.html', label: 'Testing without a device' },
       { href: 'guides/errors.html', label: 'Errors' },
+      { href: 'guides/ai-agents.html', label: 'With AI coding agents' },
     ],
   },
   {

@@ -26,6 +26,7 @@ const DOCUMENTS: Array<{ source: string; out: string; section?: string; title?: 
   { source: 'docs/guides/comparison.md', out: 'guides/comparison.html', section: 'guides', description: 'HealthSpec compared with react-native-healthkit, react-native-health, expo-healthkit and react-native-health-connect: one API for iOS and Android.' },
   { source: 'docs/guides/incremental-sync.md', out: 'guides/incremental-sync.html', section: 'guides', description: 'Keeping a copy of health data in sync: cursors, at-least-once delivery, expired cursors and background work on both platforms.' },
   { source: 'docs/guides/testing.md', out: 'guides/testing.html', section: 'guides', description: 'Testing an app that reads health data, without a device: MockProvider, denied permissions, missing platforms and empty stores.' },
+  { source: 'docs/guides/ai-agents.md', out: 'guides/ai-agents.html', section: 'guides', description: 'Using HealthSpec with AI coding agents: the agent skill shipped in @healthspec/expo, how to install it, and llms.txt.' },
   { source: 'docs/guides/errors.md', out: 'guides/errors.html', section: 'guides', description: 'Every HealthSpec error code, what causes it, and what an app should do about it.' },
   { source: 'docs/migration/from-react-native-healthkit.md', out: 'migration/from-react-native-healthkit.html', section: 'guides', description: 'Moving an app from @kingstinct/react-native-healthkit to HealthSpec.' },
   { source: 'docs/migration/from-react-native-health-connect.md', out: 'migration/from-react-native-health-connect.html', section: 'guides', description: 'Moving an app from react-native-health-connect to HealthSpec.' },
@@ -206,6 +207,7 @@ ${card('installation.html', 'Installation', 'Which package to install, requireme
 ${card('comparison.html', 'Compared with other libraries', 'What one API over HealthKit and Health Connect gives you, and which platform features stay available.')}
 ${card('incremental-sync.html', 'Keeping a copy in sync', 'Cursors, at-least-once delivery, expired cursors, background work on iOS and Android, and the two record shapes a mirror has to handle.')}
 ${card('testing.html', 'Testing without a device', 'MockProvider: denied permissions, a platform that lacks the type, expired cursors, an empty store — and the conformance suite against your own provider.')}
+${card('ai-agents.html', 'With AI coding agents', 'The agent skill in the package — rules, examples and every type id — and llms.txt, so Claude Code and other agents write correct HealthSpec code.')}
 ${card('errors.html', 'Errors, and what to do about them', 'Every code that crosses the boundary, what causes it, and the two cases that look like errors but are not.')}
 </div>
 <h2 id="migration">Coming from another library</h2>
@@ -311,6 +313,9 @@ await write(
 
 Install with \`npx expo install @healthspec/expo\`, list the type ids the app reads and writes in the config plugin,
 then \`const store = HealthStore.default()\`. Type ids are snake_case (\`steps\`, \`heart_rate\`, \`sleep_session\`).
+
+The package ships an agent skill with rules, examples and every type id: \`node_modules/@healthspec/expo/skills/healthspec/SKILL.md\`
+(also on GitHub: https://github.com/dev-eyoungmin/healthspec/tree/main/skills/healthspec).
 
 ## Docs
 

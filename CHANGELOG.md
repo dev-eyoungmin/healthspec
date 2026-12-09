@@ -27,6 +27,11 @@ Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2
 - Config plugin **`privacyPolicyUrl`**: Health Connect's permission-rationale screen opens your policy. Android 16
   revokes health permissions from apps without one; `healthspec doctor` warns when it is missing.
 
+- **Agent skill** in `@healthspec/expo` (`skills/healthspec`): rules, setup and an example per operation, plus
+  every type id with its fields, units and platforms, for Claude Code and other coding agents. Its examples are
+  typechecked in CI; `types.md` is generated from the spec. See the [guide](docs/guides/ai-agents.md).
+- `llms.txt` on the documentation site.
+
 ### Fixed
 
 - Health Connect: an empty change or page token (`""`) ends paging instead of requesting the first page again.

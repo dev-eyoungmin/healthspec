@@ -32,3 +32,4 @@ coverage/
 # expo prebuild output — generated from app.json and config plugins
 example/android/
 example/ios/
+libraries/expo-health/test/.skill/

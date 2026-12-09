@@ -79,6 +79,17 @@ In Expo Go the native module is absent and `HealthStore.default()` falls back to
 The mock mirrors the platform it runs on — its types and optional operations — so a screen that works in Expo Go
 works on a device.
 
+## With AI coding agents
+
+The package ships an agent skill — rules, an example per operation, and every type id with its fields and units.
+Copy it into the project so Claude Code and other agents use this API instead of guessing:
+
+```sh
+mkdir -p .claude/skills && cp -R node_modules/@healthspec/expo/skills/healthspec .claude/skills/
+```
+
+See the [guide](https://dev-eyoungmin.github.io/healthspec/guides/ai-agents.html).
+
 ## Keeping a copy in sync
 
 ```ts

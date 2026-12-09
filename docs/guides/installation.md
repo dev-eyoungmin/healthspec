@@ -160,6 +160,9 @@ Steps and other data the phone records itself come from a source too. On Health 
 the package `android`; since mid-2026 it is a per-device name such as `com.android.healthconnect.phone.<hash>`.
 Do not hard-code either in `sources.apps` — read the source from a record, or filter by `excludeApps` instead.
 
+Writing the app with Claude Code or another coding agent? Copy the [agent skill](ai-agents.md) into the project
+first — `cp -R node_modules/@healthspec/expo/skills/healthspec .claude/skills/`.
+
 Next: [keeping a copy in sync](incremental-sync.md), or the [errors](errors.md) each call can reject with.
 
 ## Bare React Native

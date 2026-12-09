@@ -9,7 +9,7 @@
 [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](LICENSE)
 
-[문서 사이트](https://dev-eyoungmin.github.io/healthspec/) · [184개 헬스 타입 둘러보기](https://dev-eyoungmin.github.io/healthspec/types/) · [다른 라이브러리와 비교](docs/guides/comparison.md)
+[문서 사이트](https://dev-eyoungmin.github.io/healthspec/) · [184개 헬스 타입 둘러보기](https://dev-eyoungmin.github.io/healthspec/types/) · [다른 라이브러리와 비교](docs/guides/comparison.md) · [AI 에이전트용 Skill](docs/guides/ai-agents.md)
 
 [English](README.md) · [한국어](README.ko.md)
 
