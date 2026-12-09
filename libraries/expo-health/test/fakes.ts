@@ -73,7 +73,10 @@ export class FakeApple implements AppleHealthNative {
   authorized = new Set<string>();
   denied = new Set<string>();
   calls: Array<{ fn: string; args: unknown[] }> = [];
-  listeners: Array<(e: { identifier: string }) => void> = [];
+  listeners: Array<(e: { identifier: string; deliveryId?: string }) => void> = [];
+  pendingDeliveries: string[] = [];
+  finished: string[] = [];
+  background = new Set<string>();
   private nextUuid = 1;
   private observerSeq = 0;
   statsResponse: Array<{ start: string; end: string; value: number | null }> = [];
@@ -137,9 +140,21 @@ export class FakeApple implements AppleHealthNative {
     return this.backgroundConfigured;
   }
   pendingChanges() {
-    const out = this.pending;
+    const out = { identifiers: this.pending, deliveries: this.pendingDeliveries };
     this.pending = [];
+    this.pendingDeliveries = [];
     return out;
+  }
+  finishDelivery(deliveryId: string) {
+    this.finished.push(deliveryId);
+  }
+  backgroundDeliveryIdentifiers() {
+    return [...this.background].sort();
+  }
+  async disableAllBackgroundDelivery() {
+    this.rec('disableAllBackgroundDelivery');
+    this.background.clear();
+    return true;
   }
   async requestAuthorization(read: string[], write: string[]) {
     this.rec('requestAuthorization', read, write);
@@ -236,9 +251,11 @@ export class FakeApple implements AppleHealthNative {
   }
   async enableBackgroundDelivery(identifier: string, kind: HKKind, frequency: string) {
     this.rec('enableBackgroundDelivery', identifier, kind, frequency);
+    this.background.add(identifier);
     return true;
   }
-  async disableBackgroundDelivery() {
+  async disableBackgroundDelivery(identifier: string) {
+    this.background.delete(identifier);
     return true;
   }
   async startObserving(identifier: string, kind: HKKind) {
@@ -282,12 +299,12 @@ export class FakeApple implements AppleHealthNative {
   async openHealthApp() {
     this.rec('openHealthApp');
   }
-  addListener(_event: 'onChange', listener: (e: { identifier: string }) => void) {
+  addListener(_event: 'onChange', listener: (e: { identifier: string; deliveryId?: string }) => void) {
     this.listeners.push(listener);
     return { remove: () => this.listeners.splice(this.listeners.indexOf(listener), 1) };
   }
-  emit(identifier: string) {
-    for (const l of [...this.listeners]) l({ identifier });
+  emit(identifier: string, deliveryId?: string) {
+    for (const l of [...this.listeners]) l({ identifier, ...(deliveryId ? { deliveryId } : {}) });
   }
 }
 

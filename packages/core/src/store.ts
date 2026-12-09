@@ -30,6 +30,8 @@ import type {
  * synchronous and throw directly.
  */
 export class HealthStore {
+  private readonly subscriptions = new Map<symbol, { types: HealthType[]; unsubscribe: Unsubscribe }>();
+
   constructor(readonly provider: Provider) {}
 
   get id(): string {
@@ -122,7 +124,23 @@ export class HealthStore {
   subscribe(types: HealthType[], handler: ChangeHandler): Unsubscribe {
     for (const t of types) this.assertType(t);
     if (!this.capabilities().subscribe) throw notSupported(`provider "${this.id}" cannot subscribe`);
-    return this.provider.subscribe(types, handler);
+    const key = Symbol('subscription');
+    const off = this.provider.subscribe(types, handler);
+    const unsubscribe = () => {
+      if (this.subscriptions.delete(key)) off();
+    };
+    this.subscriptions.set(key, { types: [...types], unsubscribe });
+    return unsubscribe;
+  }
+
+  /** Types with at least one subscription through this store, sorted. */
+  subscribedTypes(): HealthType[] {
+    return [...new Set([...this.subscriptions.values()].flatMap((s) => s.types))].sort();
+  }
+
+  /** Ends every subscription made through this store. */
+  unsubscribeAll(): void {
+    for (const s of [...this.subscriptions.values()]) s.unsubscribe();
   }
 
   // ---- platform differences (SPEC §2.1)

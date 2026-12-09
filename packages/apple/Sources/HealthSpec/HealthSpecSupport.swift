@@ -290,6 +290,7 @@ public func updateFrequency(_ frequency: String) -> HKUpdateFrequency {
   switch frequency {
   case "hourly": return .hourly
   case "daily": return .daily
+  case "weekly": return .weekly
   default: return .immediate
   }
 }

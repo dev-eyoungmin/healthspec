@@ -24,7 +24,7 @@ public class HealthSpecModule: Module {
     OnStartObserving("onChange") {
       self.changeObserver = NotificationCenter.default.addObserver(forName: HealthSpecObservers.changed, object: nil, queue: nil) { [weak self] note in
         guard let identifier = note.userInfo?["identifier"] as? String else { return }
-        self?.sendEvent("onChange", ["identifier": identifier])
+        self?.sendEvent("onChange", ["identifier": identifier, "deliveryId": note.userInfo?["deliveryId"] as? String ?? ""])
       }
       HealthSpecObservers.shared.setListening(true)
     }
@@ -332,8 +332,30 @@ public class HealthSpecModule: Module {
     }
 
     /// Identifiers whose observers fired while JavaScript was not listening (e.g. a background launch).
-    Function("pendingChanges") { () -> [String] in
-      HealthSpecObservers.shared.takePending()
+    Function("pendingChanges") { () -> [String: [String]] in
+      let pending = HealthSpecObservers.shared.takePending()
+      return ["identifiers": pending.identifiers, "deliveries": pending.deliveries]
+    }
+
+    /// JavaScript has handled a delivery: HealthKit's completion handler runs now instead of at the timeout.
+    Function("finishDelivery") { (deliveryId: String) in
+      HealthSpecObservers.shared.finish(deliveryId)
+    }
+
+    /// Identifiers registered for background delivery (persisted across launches).
+    Function("backgroundDeliveryIdentifiers") { () -> [String] in
+      HealthSpecObservers.shared.backgroundIdentifiers
+    }
+
+    AsyncFunction("disableAllBackgroundDelivery") { (promise: Promise) in
+      self.store.disableAllBackgroundDelivery { ok, error in
+        if let error {
+          promise.reject(errorCode(error), error.localizedDescription)
+        } else {
+          HealthSpecObservers.shared.clearBackground()
+          promise.resolve(ok)
+        }
+      }
     }
 
     // ---------------------------------------------------------------- non-sample data
@@ -607,6 +629,7 @@ public class HealthSpecModule: Module {
 
     OnDestroy {
       HealthSpecObservers.shared.stopAll()
+      HealthSpecObservers.shared.finishAll()
       if let observer = self.changeObserver { NotificationCenter.default.removeObserver(observer) }
     }
   }

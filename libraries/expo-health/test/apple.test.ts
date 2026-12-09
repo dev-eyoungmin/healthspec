@@ -455,6 +455,59 @@ test('changes observed before JavaScript listened are delivered to the first sub
   assert.deepEqual(events, [['steps']]);
 });
 
+test('a delivery stays open until async handlers settle, then HealthKit is told', async () => {
+  const fake = new FakeApple();
+  fake.pending = [STEPS];
+  fake.pendingDeliveries = ['launch-1'];
+  const p = new AppleHealthProvider(fake);
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  const off = p.subscribe(['steps'], () => gate);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(fake.finished, [], 'held while the handler runs');
+  release();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(fake.finished, ['launch-1']);
+  fake.emit(STEPS, 'live-1');
+  fake.emit('HKQuantityTypeIdentifierBodyMass', 'live-2');
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual([...fake.finished].sort(), ['launch-1', 'live-1', 'live-2'], 'deliveries nobody handles finish too');
+  off();
+});
+
+test('a failing handler does not keep the delivery open or stop other handlers', async () => {
+  const fake = new FakeApple();
+  const p = new AppleHealthProvider(fake);
+  const seen: string[] = [];
+  const warn = console.warn;
+  console.warn = () => undefined;
+  try {
+    const a = p.subscribe(['steps'], () => Promise.reject(new Error('boom')));
+    const b = p.subscribe(['steps'], () => void seen.push('b'));
+    fake.emit(STEPS, 'd-1');
+    await new Promise((r) => setTimeout(r, 5));
+    assert.deepEqual(seen, ['b']);
+    assert.deepEqual(fake.finished, ['d-1']);
+    a();
+    b();
+  } finally {
+    console.warn = warn;
+  }
+});
+
+test('background delivery: weekly frequency, the registered types, and disabling all', async () => {
+  const fake = new FakeApple();
+  const p = new AppleHealthProvider(fake, { backgroundFrequency: 'weekly' });
+  await p.requestPermissions({ read: ['steps', 'heart_rate'], background: true });
+  const off = p.subscribe(['steps', 'heart_rate'], () => undefined);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(fake.calls.filter((c) => c.fn === 'enableBackgroundDelivery').every((c) => c.args[2] === 'weekly'));
+  assert.deepEqual(p.backgroundDeliveryTypes(), ['heart_rate', 'steps']);
+  await p.disableAllBackgroundDelivery();
+  assert.deepEqual(p.backgroundDeliveryTypes(), []);
+  off();
+});
+
 test('reading workouts also asks for their routes', async () => {
   const fake = new FakeApple();
   const p = new AppleHealthProvider(fake);

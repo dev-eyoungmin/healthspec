@@ -268,3 +268,15 @@ test('permissionRequestStatus: should_request until asked, then unnecessary; unk
   const legacy = new HealthStore(Object.assign(Object.create(bare), { capabilities: () => ({ ...bare.capabilities(), requestStatus: false }) }));
   assert.equal(await legacy.permissionRequestStatus({ read: ['steps'] }), 'unknown');
 });
+
+test('the store tracks its subscriptions: subscribedTypes and unsubscribeAll', async () => {
+  const store = new HealthStore(mock({ seed: false }));
+  const off = store.subscribe(['steps', 'weight'], () => undefined);
+  store.subscribe(['heart_rate', 'steps'], () => undefined);
+  assert.deepEqual(store.subscribedTypes(), ['heart_rate', 'steps', 'weight']);
+  off();
+  off();
+  assert.deepEqual(store.subscribedTypes(), ['heart_rate', 'steps']);
+  store.unsubscribeAll();
+  assert.deepEqual(store.subscribedTypes(), []);
+});

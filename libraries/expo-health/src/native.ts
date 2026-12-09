@@ -178,12 +178,20 @@ export interface AppleHealthNative {
   save(samples: HKSaveSample[]): Promise<string[]>;
   deleteObjects(identifier: string, kind: HKKind, uuids: string[]): Promise<number>;
   deleteByRange(identifier: string, kind: HKKind, start: string, end: string): Promise<number>;
-  enableBackgroundDelivery(identifier: string, kind: HKKind, frequency: 'immediate' | 'hourly' | 'daily'): Promise<boolean>;
+  enableBackgroundDelivery(identifier: string, kind: HKKind, frequency: 'immediate' | 'hourly' | 'daily' | 'weekly'): Promise<boolean>;
   disableBackgroundDelivery(identifier: string, kind: HKKind): Promise<boolean>;
+  disableAllBackgroundDelivery(): Promise<boolean>;
+  /** Identifiers registered for background delivery, persisted across launches. */
+  backgroundDeliveryIdentifiers(): string[];
+  /** The subscribers have handled a delivery: HealthKit's completion handler runs now. */
+  finishDelivery(deliveryId: string): void;
   startObserving(identifier: string, kind: HKKind): Promise<string>;
   stopObserving(observerId: string): Promise<void>;
-  /** Identifiers whose observers fired while no JavaScript listener was attached (e.g. a background launch). Clears them. */
-  pendingChanges(): string[];
+  /**
+   * Identifiers whose observers fired while no JavaScript listener was attached (e.g. a background launch), and the
+   * deliveries waiting on them. Clears both.
+   */
+  pendingChanges(): { identifiers: string[]; deliveries: string[] };
   // ---- non-sample data
   characteristics(): Promise<HKCharacteristics>;
   preferredUnits(identifiers: string[]): Promise<Record<string, string>>;
@@ -194,7 +202,7 @@ export interface AppleHealthNative {
   requestMedicationsAuthorization(): Promise<void>;
   medications(): Promise<HKMedication[]>;
   openHealthApp(): Promise<void>;
-  addListener(event: 'onChange', listener: (event: { identifier: string }) => void): { remove(): void };
+  addListener(event: 'onChange', listener: (event: { identifier: string; deliveryId?: string }) => void): { remove(): void };
 }
 
 // ---------------------------------------------------------------- Android Health Connect (records arrive spec-shaped)

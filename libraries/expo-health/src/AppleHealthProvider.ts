@@ -332,7 +332,7 @@ interface AnchorTarget {
 
 export interface AppleHealthProviderOptions {
   /** Background delivery frequency applied to subscriptions once `background` has been requested. Default 'immediate'. */
-  backgroundFrequency?: 'immediate' | 'hourly' | 'daily';
+  backgroundFrequency?: 'immediate' | 'hourly' | 'daily' | 'weekly';
   /**
    * Register background delivery for subscriptions without calling `requestPermissions({ background: true })` in
    * this launch. Background delivery also needs the config plugin's `background: true`.
@@ -723,6 +723,18 @@ export class AppleHealthProvider implements Provider {
         return native(() => this.nativeModule.disableBackgroundDelivery(identifier, kind));
       }),
     );
+  }
+
+  /** Stop background delivery for every type, including ones registered in earlier launches. HealthKit only. */
+  async disableAllBackgroundDelivery(): Promise<void> {
+    this.assertAvailable();
+    await native(() => this.nativeModule.disableAllBackgroundDelivery());
+  }
+
+  /** Types registered for background delivery, which survives app restarts until disabled. HealthKit only. */
+  backgroundDeliveryTypes(): HealthType[] {
+    const ids = this.nativeModule.backgroundDeliveryIdentifiers();
+    return unique(ids.flatMap((id) => this.typesByIdentifier.get(id) ?? [])).sort();
   }
 
   async openSettings(): Promise<void> {
@@ -1257,18 +1269,35 @@ export class AppleHealthProvider implements Provider {
 
   private ensureListener(): void {
     if (this.listener) return;
-    this.listener = this.nativeModule.addListener('onChange', ({ identifier }) => this.dispatch([identifier]));
+    this.listener = this.nativeModule.addListener('onChange', ({ identifier, deliveryId }) => void this.deliver([identifier], deliveryId ? [deliveryId] : []));
     // Changes observed before anything listened — typically the launch HealthKit woke the app for.
     const pending = this.nativeModule.pendingChanges();
-    if (pending.length) queueMicrotask(() => this.dispatch(pending));
+    if (pending.identifiers.length || pending.deliveries.length) queueMicrotask(() => void this.deliver(pending.identifiers, pending.deliveries));
   }
 
-  private dispatch(identifiers: string[]): void {
+  /** Runs the handlers, then tells HealthKit the deliveries are handled — not before, or the app may be suspended. */
+  private async deliver(identifiers: string[], deliveries: string[]): Promise<void> {
+    try {
+      await this.dispatch(identifiers);
+    } finally {
+      for (const id of deliveries) this.nativeModule.finishDelivery(id);
+    }
+  }
+
+  private async dispatch(identifiers: string[]): Promise<void> {
     const affected = unique(identifiers.flatMap((id) => this.typesByIdentifier.get(id) ?? []));
+    const running: Array<Promise<unknown>> = [];
     for (const sub of this.subscriptions.values()) {
       const hit = affected.filter((t) => sub.types.has(t));
-      if (hit.length) sub.handler({ types: hit });
+      if (!hit.length) continue;
+      try {
+        running.push(Promise.resolve(sub.handler({ types: hit })));
+      } catch (e) {
+        console.warn('[healthspec] a change handler threw', e);
+      }
     }
+    const results = await Promise.allSettled(running);
+    for (const r of results) if (r.status === 'rejected') console.warn('[healthspec] a change handler failed', r.reason);
   }
 
   /** Ids to delete: a sleep session or a meal stands for the samples it was derived from. */

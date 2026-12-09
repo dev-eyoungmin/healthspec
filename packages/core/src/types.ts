@@ -102,7 +102,11 @@ export interface ChangeSet<T extends HealthType = HealthType> {
 export interface ChangeEvent {
   types: HealthType[];
 }
-export type ChangeHandler = (event: ChangeEvent) => void;
+/**
+ * Called when the types changed. A handler that returns a promise keeps the platform's delivery open until it settles
+ * (HealthKit background delivery waits for it, up to about 25 seconds), so the app can sync before it is suspended.
+ */
+export type ChangeHandler = (event: ChangeEvent) => unknown;
 export type Unsubscribe = () => void;
 
 /** SPEC §9 — a provider's promise to the conformance suite. */
