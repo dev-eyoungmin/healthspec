@@ -65,6 +65,32 @@ export const TYPE_EXAMPLES: { [T in HealthType]: HealthValueOf<T>[] } = {
       "percent": 2
     }
   ],
+  "audiogram": [
+    {
+      "points": [
+        {
+          "frequencyHz": 500,
+          "leftEarDbHL": 10,
+          "rightEarDbHL": 15
+        },
+        {
+          "frequencyHz": 1000,
+          "leftEarDbHL": 5,
+          "rightEarDbHL": 10
+        },
+        {
+          "frequencyHz": 2000,
+          "leftEarDbHL": 15,
+          "rightEarDbHL": 20
+        },
+        {
+          "frequencyHz": 4000,
+          "leftEarDbHL": 30,
+          "rightEarDbHL": 35
+        }
+      ]
+    }
+  ],
   "basal_body_temperature": [
     {
       "celsius": 36.4

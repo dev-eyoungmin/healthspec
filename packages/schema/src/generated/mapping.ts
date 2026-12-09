@@ -4,7 +4,7 @@ import type { AggregateFn, HealthCategory, HealthType, RecordKind, DeviceType, E
 
 export interface HealthKitMapping {
   /** quantity | category | correlation | workout · derived: computed from several identifiers · multi: one identifier per value field · series: HKSeriesType read through a dedicated operation · special: non-sample HealthKit API */
-  kind: 'quantity' | 'category' | 'correlation' | 'workout' | 'derived' | 'multi' | 'series' | 'special' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'activitySummary' | 'clinical' | 'medicationDose';
+  kind: 'quantity' | 'category' | 'correlation' | 'workout' | 'derived' | 'multi' | 'series' | 'special' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'activitySummary' | 'clinical' | 'medicationDose' | 'audiogram';
   identifier?: string;
   identifiers?: string[];
   /** value field → HK identifier (kind: multi) */
@@ -352,6 +352,26 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "fieldUnits": {
       "percent": "%"
     }
+  },
+  "audiogram": {
+    "type": "audiogram",
+    "category": "environment",
+    "kind": "interval",
+    "since": "1.1",
+    "aggregate": [
+      "count"
+    ],
+    "healthkit": {
+      "read": true,
+      "write": false,
+      "kind": "audiogram",
+      "identifier": "HKDataTypeIdentifierAudiogram",
+      "since": "iOS 13"
+    },
+    "notes": [
+      "A point may lack one ear: a test can measure only the left or only the right side."
+    ],
+    "fieldUnits": {}
   },
   "basal_body_temperature": {
     "type": "basal_body_temperature",

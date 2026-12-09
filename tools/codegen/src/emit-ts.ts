@@ -121,7 +121,7 @@ export function emitMapping(b: SpecBundle): string {
   out.push(`import type { AggregateFn, HealthCategory, HealthType, RecordKind${enumTitles.map((t) => `, ${t}`).join('')} } from './types.js';\n`);
   out.push(`export interface HealthKitMapping {
   /** quantity | category | correlation | workout · derived: computed from several identifiers · multi: one identifier per value field · series: HKSeriesType read through a dedicated operation · special: non-sample HealthKit API */
-  kind: 'quantity' | 'category' | 'correlation' | 'workout' | 'derived' | 'multi' | 'series' | 'special' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'activitySummary' | 'clinical' | 'medicationDose';
+  kind: 'quantity' | 'category' | 'correlation' | 'workout' | 'derived' | 'multi' | 'series' | 'special' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'activitySummary' | 'clinical' | 'medicationDose' | 'audiogram';
   identifier?: string;
   identifiers?: string[];
   /** value field → HK identifier (kind: multi) */

@@ -26,6 +26,7 @@ export const VALUE_SCHEMAS: Record<HealthType, SchemaNode> = {
   apple_walking_steadiness: { k: 'o', p: { "percent": { k: 'n', min: 0, max: 100 } }, r: ["percent"] },
   apple_walking_steadiness_event: { k: 'o', p: { "level": { k: 'e', v: ["initial_low","initial_very_low","repeat_low","repeat_very_low"] } }, r: ["level"] },
   atrial_fibrillation_burden: { k: 'o', p: { "percent": { k: 'n', min: 0, max: 100 } }, r: ["percent"] },
+  audiogram: { k: 'o', p: { "points": { k: 'a', i: { k: 'o', p: { "frequencyHz": { k: 'n', max: 40000, xmin: 0 }, "leftEarDbHL": { k: 'n', min: -20, max: 150 }, "rightEarDbHL": { k: 'n', min: -20, max: 150 } }, r: ["frequencyHz"] } } }, r: ["points"] },
   basal_body_temperature: { k: 'o', p: { "celsius": { k: 'n', min: 20, max: 50 }, "measurementLocation": { k: 'e', v: ["armpit","finger","forehead","mouth","rectum","temporal_artery","toe","ear","wrist","vagina","unknown"] } }, r: ["celsius"] },
   basal_energy: { k: 'o', p: { "kilocalories": { k: 'n', min: 0 } }, r: ["kilocalories"] },
   basal_metabolic_rate: { k: 'o', p: { "kilocaloriesPerDay": { k: 'n', min: 0 } }, r: ["kilocaloriesPerDay"] },

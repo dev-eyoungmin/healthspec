@@ -1421,6 +1421,99 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
       }
     },
     {
+      "file": "spec/schema/types/audiogram.json",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://healthspec.dev/schema/types/audiogram.json",
+        "title": "audiogram",
+        "description": "Hearing test result: the quietest tone heard at each frequency, per ear, in decibels hearing level (dB HL; 0 is typical hearing, higher is worse).",
+        "x-healthspec": {
+          "category": "environment",
+          "kind": "interval",
+          "since": "1.1",
+          "aggregate": [
+            "count"
+          ],
+          "platforms": {
+            "healthkit": {
+              "read": true,
+              "write": false,
+              "kind": "audiogram",
+              "identifier": "HKDataTypeIdentifierAudiogram",
+              "since": "iOS 13"
+            }
+          },
+          "notes": [
+            "A point may lack one ear: a test can measure only the left or only the right side."
+          ],
+          "verified": false
+        },
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "frequencyHz": {
+                  "type": "number",
+                  "x-unit": "Hz",
+                  "exclusiveMinimum": 0,
+                  "maximum": 40000
+                },
+                "leftEarDbHL": {
+                  "type": "number",
+                  "x-unit": "dB(HL)",
+                  "minimum": -20,
+                  "maximum": 150
+                },
+                "rightEarDbHL": {
+                  "type": "number",
+                  "x-unit": "dB(HL)",
+                  "minimum": -20,
+                  "maximum": 150
+                }
+              },
+              "required": [
+                "frequencyHz"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "points": [
+              {
+                "frequencyHz": 500,
+                "leftEarDbHL": 10,
+                "rightEarDbHL": 15
+              },
+              {
+                "frequencyHz": 1000,
+                "leftEarDbHL": 5,
+                "rightEarDbHL": 10
+              },
+              {
+                "frequencyHz": 2000,
+                "leftEarDbHL": 15,
+                "rightEarDbHL": 20
+              },
+              {
+                "frequencyHz": 4000,
+                "leftEarDbHL": 30,
+                "rightEarDbHL": 35
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "file": "spec/schema/types/basal_body_temperature.json",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",

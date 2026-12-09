@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { HEALTH_TYPES } from '@healthspec/schema';
 import { HealthStore, MockProvider, aggregateRecords, isHealthError, type NewRecord } from '../src/index.js';
 
 const NOW = Date.parse('2026-08-21T10:00:00Z');
@@ -205,7 +206,7 @@ test('support() and describe() report platform differences and point at counterp
   assert.deepEqual(ios.support('steps').missingFields, []);
 
   const report = ios.describe();
-  assert.equal(report.types.length, 182);
+  assert.equal(report.types.length, HEALTH_TYPES.length);
   assert.ok(report.supportedCount > 100 && report.unsupportedCount > 0);
 
   // A provider limited to one type reports everything else as unsupported without throwing.

@@ -5,7 +5,7 @@
 
 // ---------------------------------------------------------------- Apple HealthKit (thin bridge)
 
-export type HKKind = 'quantity' | 'category' | 'correlation' | 'workout' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'clinical' | 'medicationDose';
+export type HKKind = 'quantity' | 'category' | 'correlation' | 'workout' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'clinical' | 'medicationDose' | 'audiogram';
 
 export interface HKSample {
   uuid: string;
@@ -24,6 +24,8 @@ export interface HKSample {
   objects?: HKSample[];
   /** electrocardiograms */
   ecg?: { classification: number; symptomsStatus: number; averageHeartRate?: number; samplingFrequency?: number; voltageCount: number };
+  /** HKAudiogramSample sensitivity points: Hz and dB HL per ear */
+  audiogram?: Array<{ frequency: number; left?: number; right?: number }>;
   /** heartbeat series: number of beats (beats themselves come from heartbeatSeries(uuid)) */
   heartbeatCount?: number;
   /** state of mind (iOS 18) */

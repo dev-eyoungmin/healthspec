@@ -40,6 +40,7 @@ public func objectType(_ identifier: String) -> HKObjectType? {
   if identifier == "HKWorkoutRouteTypeIdentifier" { return HKSeriesType.workoutRoute() }
   if identifier == "HKDataTypeIdentifierElectrocardiogram" { return HKObjectType.electrocardiogramType() }
   if identifier == "HKDataTypeIdentifierHeartbeatSeries" { return HKSeriesType.heartbeat() }
+  if identifier == "HKDataTypeIdentifierAudiogram" { return HKObjectType.audiogramSampleType() }
   if identifier == "HKActivitySummaryTypeIdentifier" { return HKObjectType.activitySummaryType() }
   if identifier == "HKDataTypeIdentifierStateOfMind" {
     if #available(iOS 18.0, macOS 15.0, watchOS 11.0, *) { return HKObjectType.stateOfMindType() }
@@ -194,6 +195,8 @@ public func serialize(_ sample: HKSample, unit: HKUnit?, units: [String: HKUnit]
     if let hr = ecg.averageHeartRate { e["averageHeartRate"] = hr.doubleValue(for: HKUnit.count().unitDivided(by: .minute())) }
     if let f = ecg.samplingFrequency { e["samplingFrequency"] = f.doubleValue(for: .hertz()) }
     dict["ecg"] = e
+  } else if let audiogram = sample as? HKAudiogramSample {
+    dict["audiogram"] = audiogram.sensitivityPoints.map(audiogramPoint)
   } else if let series = sample as? HKHeartbeatSeriesSample {
     dict["heartbeatCount"] = series.count
   } else if let clinical = sample as? HKClinicalRecord {
@@ -296,3 +299,19 @@ public func updateFrequency(_ frequency: String) -> HKUpdateFrequency {
   }
 }
 
+/// One audiogram point: frequency in Hz and, per ear, the threshold in dB HL. iOS 18.1 records each ear as a test
+/// (air or bone conduction, masked or not); the unmasked air-conduction result is the one an audiogram plots.
+func audiogramPoint(_ point: HKAudiogramSensitivityPoint) -> [String: Any] {
+  var out: [String: Any] = ["frequency": point.frequency.doubleValue(for: .hertz())]
+  let dBHL = HKUnit.decibelHearingLevel()
+  if #available(iOS 18.1, macOS 15.1, watchOS 11.1, *) {
+    for (side, key) in [(HKAudiogramSensitivityTestSide.left, "left"), (.right, "right")] {
+      let tests = point.tests.filter { $0.side == side && $0.type == .air }
+      if let test = tests.first(where: { !$0.masked }) ?? tests.first { out[key] = test.sensitivity.doubleValue(for: dBHL) }
+    }
+  } else {
+    if let left = point.leftEarSensitivity { out["left"] = left.doubleValue(for: dBHL) }
+    if let right = point.rightEarSensitivity { out["right"] = right.doubleValue(for: dBHL) }
+  }
+  return out
+}

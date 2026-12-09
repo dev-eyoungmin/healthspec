@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HealthStore, decodeCursor, encodeCursor, isHealthError } from '@healthspec/core';
+import { validateRecord } from '@healthspec/schema';
 import { AppleHealthProvider, deriveSleepSessions } from '../src/AppleHealthProvider.js';
 import type { HKSaveSample } from '../src/native.js';
 import { FakeApple } from './fakes.js';
@@ -339,6 +340,20 @@ test('series types are excluded from generic operations and capabilities', async
   assert.ok(!p.capabilities().types.includes('exercise_route'));
   assert.ok(p.capabilities().types.includes('basal_energy') && !p.capabilities().types.includes('basal_metabolic_rate'));
   await assert.rejects(p.read('exercise_route', day), code('NOT_SUPPORTED'));
+});
+
+test('audiograms: per-ear thresholds by frequency, one ear may be missing; read-only', async () => {
+  const fake = new FakeApple();
+  fake.add('HKDataTypeIdentifierAudiogram', { start: at(8), end: at(8, 0.25), audiogram: [{ frequency: 1000, left: 5, right: 10 }, { frequency: 4000, right: 35 }] });
+  const p = new AppleHealthProvider(fake);
+  await p.requestPermissions({ read: ['audiogram'] });
+  const [a] = await p.read('audiogram', day);
+  assert.deepEqual(a!.value, { points: [{ frequencyHz: 1000, leftEarDbHL: 5, rightEarDbHL: 10 }, { frequencyHz: 4000, rightEarDbHL: 35 }] });
+  assert.deepEqual(validateRecord(a!), []);
+  assert.ok(fake.calls.some((c) => c.fn === 'querySamples' && (c.args[0] as { kind?: string }).kind === 'audiogram'));
+  await assert.rejects(p.write([{ type: 'audiogram', start: at(0), end: at(1), value: { points: [] } }]), code('NOT_SUPPORTED'));
+  const changes = await p.changes('audiogram');
+  assert.equal(changes.upserts.length, 1);
 });
 
 test('special HealthKit data: ECG, state of mind, heartbeat series, clinical records', async () => {

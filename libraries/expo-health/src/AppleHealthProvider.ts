@@ -99,7 +99,7 @@ const METADATA_KEYS: Record<string, string> = {
 const METADATA_VALUES: Record<string, string> = { true: 'true', pool: '1', openWater: '2' };
 
 /** Mapping kinds whose native objects are HKSampleTypes: queryable, anchorable, observable, deletable. */
-const SAMPLE_KINDS: ReadonlySet<HealthKitMapping['kind']> = new Set(['quantity', 'category', 'correlation', 'workout', 'electrocardiogram', 'heartbeatSeries', 'stateOfMind', 'clinical', 'medicationDose']);
+const SAMPLE_KINDS: ReadonlySet<HealthKitMapping['kind']> = new Set(['quantity', 'category', 'correlation', 'workout', 'electrocardiogram', 'heartbeatSeries', 'stateOfMind', 'clinical', 'medicationDose', 'audiogram']);
 
 // HKCategoryValueSleepAnalysis raw values by case name.
 const SLEEP_VALUE_BY_CASE: Record<string, number> = { inBed: 0, asleepUnspecified: 1, awake: 2, asleepCore: 3, asleepDeep: 4, asleepREM: 5 };
@@ -867,6 +867,7 @@ export class AppleHealthProvider implements Provider {
         return [{ identifier: FOOD_CORRELATION, kind: 'correlation' as const, units }, ...quantities];
       }
       case 'electrocardiogram':
+      case 'audiogram':
       case 'heartbeatSeries':
       case 'stateOfMind':
       case 'clinical':
@@ -946,6 +947,7 @@ export class AppleHealthProvider implements Provider {
         return [...meals, ...nutrients.flat()];
       }
       case 'electrocardiogram':
+      case 'audiogram':
       case 'heartbeatSeries':
       case 'stateOfMind':
       case 'clinical':
@@ -1038,6 +1040,12 @@ export class AppleHealthProvider implements Provider {
               voltageCount: s.ecg?.voltageCount,
             }),
           ),
+        );
+      case 'audiogram':
+        return samples.map((s) =>
+          record(type, baseOf(s), {
+            points: (s.audiogram ?? []).map((p) => defined({ frequencyHz: p.frequency, leftEarDbHL: p.left, rightEarDbHL: p.right })),
+          }),
         );
       case 'heartbeatSeries':
         return samples.map((s) => record(type, baseOf(s), defined({ count: s.heartbeatCount, beats: [] })));
@@ -1256,6 +1264,7 @@ export class AppleHealthProvider implements Provider {
       case 'derived':
         throw notSupported(`"${r.type}" is derived on HealthKit and cannot be written`);
       case 'electrocardiogram':
+      case 'audiogram':
       case 'heartbeatSeries':
       case 'clinical':
       case 'medicationDose':
