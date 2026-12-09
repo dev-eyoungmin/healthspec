@@ -386,14 +386,6 @@ a.tile.link:hover::after { transform: translateX(3px); color: var(--fg); }
 .summary td:first-child { white-space: nowrap; }
 .summary .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
-.device-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; margin: 1.5rem 0 1rem; }
-.device { padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-.device-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; margin: 0 0 .9rem; font-weight: 650; font-size: 1.05rem; }
-.device-name span { font: 400 .75rem/1 ui-monospace, monospace; color: var(--muted); }
-.device ul { list-style: none; padding: 0; margin: 0; }
-.device li { position: relative; padding-left: 1.65rem; margin: .55rem 0; color: var(--muted); font-size: .93rem; }
-.device li::before { content: "✓"; position: absolute; left: 0; top: .2rem; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 999px; background: color-mix(in srgb, var(--yes) 18%, transparent); color: var(--yes); font-size: .65rem; font-weight: 700; }
-.device b { color: var(--fg); font-weight: 600; }
 
 footer { margin-top: 6rem; padding: 3rem 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
 footer p { margin: .25rem 0; }

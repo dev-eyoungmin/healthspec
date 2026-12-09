@@ -155,3 +155,35 @@ if (availability === 'not_installed' || availability === 'update_required') {
 `openInstaller()` sends the user to the Play Store; on an iPad without Health it is `'not_supported'`.
 
 Next: [keeping a copy in sync](incremental-sync.md), or the [errors](errors.md) each call can reject with.
+
+## Bare React Native
+
+`@healthspec/expo` is an Expo module, and an app that does not use Expo can still use it. Add Expo modules once:
+
+```sh
+npx install-expo-modules@latest
+npm install @healthspec/expo
+cd ios && pod install
+```
+
+Without `expo prebuild`, the config plugin from [step 2](#2-declare-the-types-your-app-uses) does not run, so
+the native project has to carry what it would have written:
+
+**iOS**
+
+- the HealthKit capability (in Xcode, under Signing & Capabilities), which adds the
+  `com.apple.developer.healthkit` entitlement;
+- `NSHealthShareUsageDescription` and, if the app writes, `NSHealthUpdateUsageDescription` in `Info.plist`.
+
+**Android**, in `AndroidManifest.xml`:
+
+- a `<uses-permission>` for each type the app reads or writes. `npx @healthspec/cli mapping <type>` prints the
+  permission names, for example `android.permission.health.READ_STEPS`;
+- `<queries><package android:name="com.google.android.apps.healthdata" /></queries>`;
+- on the main activity, an intent filter for `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`;
+- an `activity-alias` named `ViewPermissionUsageActivity` that targets the main activity, with
+  `android:permission="android.permission.START_VIEW_PERMISSION_USAGE"` and an intent filter for
+  `android.intent.action.VIEW_PERMISSION_USAGE` in the category `android.intent.category.HEALTH_PERMISSIONS`.
+
+Then [check it with `doctor`](#4-check-the-native-configuration): it reads `ios/` and `android/` the same way for
+either kind of project.
