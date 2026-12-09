@@ -165,6 +165,8 @@ export class MockProvider implements Provider {
       revokePermissions: android,
       preferredUnits: ios,
       requestStatus: true,
+      // Native identifiers mean nothing to the mock.
+      raw: false,
     };
   }
 

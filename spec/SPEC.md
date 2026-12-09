@@ -276,7 +276,9 @@ Capabilities describe the running device, not the platform in general: a type th
 
 ### 9.1 Optional operations
 
-Beyond the operations above, a provider MAY implement `getProfile`, `readRoute`, `readById`, `openSettings`, `revokePermissions`, `preferredUnits` and `permissionRequestStatus` (flag `requestStatus`). Each is announced by the matching `capabilities()` flag and MUST reject with `NOT_SUPPORTED` where that flag is false. Not every platform can offer them: Health Connect has no user characteristics, so an Android provider declares `profile: false`; HealthKit has no permission-revocation API, so an Apple provider declares `revokePermissions: false`.
+Beyond the operations above, a provider MAY implement `getProfile`, `readRoute`, `readById`, `openSettings`, `revokePermissions`, `preferredUnits`, `permissionRequestStatus` (flag `requestStatus`) and `readRaw` / `requestRawPermissions` (flag `raw`). Each is announced by the matching `capabilities()` flag and MUST reject with `NOT_SUPPORTED` where that flag is false. Not every platform can offer them: Health Connect has no user characteristics, so an Android provider declares `profile: false`; HealthKit has no permission-revocation API, so an Apple provider declares `revokePermissions: false`.
+
+`readRaw` reads a platform data type by its native identifier, for data the specification does not model yet. Its records carry the platform's own values and units and are outside every guarantee in this document: no canonical units, no validation, no meaning on the other platform. A provider whose platform types are all modelled (Health Connect) declares `raw: false`.
 
 ### 9.2 Conformance
 

@@ -49,6 +49,8 @@ import {
   type PermissionRequestStatus,
   type PermissionResult,
   type Provider,
+  type RawQuery,
+  type RawRecord,
   type ReadQuery,
   type Unsubscribe,
 } from '@healthspec/core';
@@ -273,6 +275,13 @@ function baseOf(s: HKSample, extra: Record<string, string> = {}): RecordBase {
 
 const record = (type: HealthType, base: RecordBase, value: unknown): HealthRecord => ({ type, ...base, value }) as HealthRecord;
 
+/** readRaw covers HealthKit's quantity and category types; the others have dedicated shapes in the spec. */
+function rawKind(identifier: string): 'quantity' | 'category' {
+  if (identifier.startsWith('HKQuantityTypeIdentifier')) return 'quantity';
+  if (identifier.startsWith('HKCategoryTypeIdentifier')) return 'category';
+  throw invalidArgument(`readRaw takes HKQuantityTypeIdentifier… or HKCategoryTypeIdentifier… identifiers, not "${identifier}"`);
+}
+
 type Sortable = { start: string; id?: string; uuid?: string };
 const byStart = (a: Sortable, b: Sortable) => Date.parse(a.start) - Date.parse(b.start) || (a.id ?? a.uuid ?? '').localeCompare(b.id ?? b.uuid ?? '');
 
@@ -402,6 +411,7 @@ export class AppleHealthProvider implements Provider {
       revokePermissions: false,
       preferredUnits: true,
       requestStatus: true,
+      raw: true,
     };
   }
 
@@ -739,6 +749,40 @@ export class AppleHealthProvider implements Provider {
 
   async openSettings(): Promise<void> {
     await native(() => this.nativeModule.openHealthApp());
+  }
+
+  async requestRawPermissions(identifiers: string[]): Promise<void> {
+    this.assertAvailable();
+    for (const id of identifiers) rawKind(id);
+    await native(() => this.nativeModule.requestAuthorization(unique(identifiers), []));
+  }
+
+  /** Quantity and category samples by HealthKit identifier, outside the specification (SPEC §9.1). */
+  async readRaw(query: RawQuery): Promise<RawRecord[]> {
+    this.assertAvailable();
+    const kind = rawKind(query.identifier);
+    const { startMs, endMs } = assertRange(query.start, query.end);
+    let unit = query.unit;
+    if (kind === 'quantity' && unit === undefined) {
+      unit = (await native(() => this.nativeModule.preferredUnits([query.identifier])))[query.identifier];
+      if (!unit) throw invalidArgument(`no preferred unit for ${query.identifier}; pass one`);
+    }
+    const samples = await native(() =>
+      this.nativeModule.querySamples({ identifier: query.identifier, kind, ...(unit ? { unit } : {}), ...this.queryOptions({ start: query.start, end: query.end, ...(query.limit !== undefined ? { limit: query.limit } : {}), ...(query.order ? { order: query.order } : {}), ...(query.sources ? { sources: query.sources } : {}) }, startMs, endMs) }),
+    );
+    return samples.map((s) => {
+      const base = baseOf(s);
+      return {
+        id: s.uuid,
+        identifier: s.identifier,
+        start: s.start,
+        end: s.end,
+        ...(s.value !== undefined ? { value: s.value, unit } : {}),
+        ...(s.category !== undefined ? { category: s.category } : {}),
+        source: base.source,
+        metadata: s.metadata,
+      };
+    });
   }
 
   async preferredUnits(types: HealthType[]): Promise<Partial<Record<HealthType, string>>> {

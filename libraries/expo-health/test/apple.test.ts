@@ -565,3 +565,27 @@ test('aggregate passes the app filter to HealthKit statistics', async () => {
   assert.deepEqual(opts.sourceBundleIds, ['com.example.watch']);
   await assert.rejects(p.aggregate('steps', { ...day, fn: 'sum', field: 'kilometers' }), code('INVALID_ARGUMENT'));
 });
+
+test('readRaw: HealthKit identifiers outside the spec, in the unit asked for or the preferred one', async () => {
+  const fake = new FakeApple();
+  const ID = 'HKQuantityTypeIdentifierSomethingNew';
+  fake.add(ID, { start: at(8), end: at(8), value: 3.5 });
+  fake.add('HKCategoryTypeIdentifierSomethingElse', { start: at(9), end: at(10), category: 2 });
+  const store = new HealthStore(new AppleHealthProvider(fake));
+  await store.requestRawPermissions([ID]);
+  assert.deepEqual(fake.calls.find((c) => c.fn === 'requestAuthorization')!.args, [[ID], []]);
+  const [q] = await store.readRaw({ identifier: ID, ...day, unit: 'count/min' });
+  assert.deepEqual({ id: q!.id, value: q!.value, unit: q!.unit, identifier: q!.identifier }, { id: q!.id, value: 3.5, unit: 'count/min', identifier: ID });
+  const opts = fake.calls.filter((c) => c.fn === 'querySamples').at(-1)!.args[0] as { kind: string; unit?: string };
+  assert.deepEqual([opts.kind, opts.unit], ['quantity', 'count/min']);
+  const [c] = await store.readRaw({ identifier: 'HKCategoryTypeIdentifierSomethingElse', ...day });
+  assert.equal(c!.category, 2);
+  assert.equal(c!.value, undefined);
+  await assert.rejects(store.readRaw({ identifier: 'HKWorkoutTypeIdentifier', ...day }), code('INVALID_ARGUMENT'));
+});
+
+test('readRaw is NOT_SUPPORTED where every type is modelled (mock)', async () => {
+  const { MockProvider } = await import('@healthspec/core');
+  const store = new HealthStore(new MockProvider({ seed: false }));
+  await assert.rejects(store.readRaw({ identifier: 'HKQuantityTypeIdentifierStepCount', ...day }), code('NOT_SUPPORTED'));
+});

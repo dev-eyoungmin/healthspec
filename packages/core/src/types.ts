@@ -142,6 +142,38 @@ export interface Capabilities {
   preferredUnits: boolean;
   /** permissionRequestStatus() */
   requestStatus: boolean;
+  /** readRaw() / requestRawPermissions() */
+  raw: boolean;
+}
+
+/**
+ * readRaw: a platform data type by its native identifier, for data the specification does not model yet. Outside the
+ * specification's guarantees: no canonical units unless you ask for one, no validation, no cross-platform meaning.
+ */
+export interface RawQuery {
+  /** HealthKit: an HKQuantityTypeIdentifier… or HKCategoryTypeIdentifier… string. */
+  identifier: string;
+  start: Instant;
+  end: Instant;
+  /** Quantity types: the unit to report values in, as HealthKit spells it (e.g. "count/min", "dBASPL"). Default: the user's preferred unit. */
+  unit?: string;
+  sources?: SourceFilter;
+  limit?: number;
+  order?: 'asc' | 'desc';
+}
+
+export interface RawRecord {
+  id: string;
+  identifier: string;
+  start: string;
+  end: string;
+  /** Quantity samples. */
+  value?: number;
+  unit?: string;
+  /** Category samples: the platform's raw enum value. */
+  category?: number;
+  source: HealthSource;
+  metadata: Record<string, string>;
 }
 
 /** A record about to be written: the store assigns `id`; the provider completes `source`. */
@@ -182,4 +214,8 @@ export interface Provider {
   preferredUnits?(types: HealthType[]): Promise<Partial<Record<HealthType, string>>>;
   /** Whether requesting these permissions would prompt the user; never prompts itself. */
   permissionRequestStatus?(request: PermissionRequest): Promise<PermissionRequestStatus>;
+  /** Asks to read native data types by identifier (see RawQuery). */
+  requestRawPermissions?(identifiers: string[]): Promise<void>;
+  /** Reads a native data type by identifier (see RawQuery). */
+  readRaw?(query: RawQuery): Promise<RawRecord[]>;
 }

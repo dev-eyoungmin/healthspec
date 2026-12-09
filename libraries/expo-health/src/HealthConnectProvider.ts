@@ -88,6 +88,8 @@ export class HealthConnectProvider implements Provider {
       revokePermissions: true,
       preferredUnits: false,
       requestStatus: true,
+      // Every Health Connect record type is modelled by the specification.
+      raw: false,
     };
   }
 

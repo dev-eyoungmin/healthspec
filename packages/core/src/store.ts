@@ -18,6 +18,8 @@ import type {
   PermissionRequest,
   PermissionRequestStatus,
   PermissionResult,
+  RawQuery,
+  RawRecord,
   Provider,
   ReadQuery,
   Unsubscribe,
@@ -249,6 +251,27 @@ export class HealthStore {
     for (const t of [...(request.read ?? []), ...(request.write ?? [])]) this.assertType(t);
     if (!this.capabilities().requestStatus || !this.provider.permissionRequestStatus) return 'unknown';
     return this.provider.permissionRequestStatus(request);
+  }
+
+  /**
+   * Asks to read native data types the specification does not model, by platform identifier. HealthKit only;
+   * NOT_SUPPORTED elsewhere. See `readRaw`.
+   */
+  async requestRawPermissions(identifiers: string[]): Promise<void> {
+    if (!this.capabilities().raw || !this.provider.requestRawPermissions) throw notSupported(`provider "${this.id}" has no raw access`);
+    if (identifiers.length === 0) return;
+    await this.provider.requestRawPermissions(identifiers);
+  }
+
+  /**
+   * Reads a native data type by platform identifier — an escape hatch for data the specification does not model
+   * yet. Records carry the platform's own values and units; nothing here is validated or portable.
+   */
+  async readRaw(query: RawQuery): Promise<RawRecord[]> {
+    if (!this.capabilities().raw || !this.provider.readRaw) throw notSupported(`provider "${this.id}" has no raw access`);
+    if (!query.identifier) throw invalidArgument('identifier is required');
+    assertRange(query.start, query.end);
+    return this.provider.readRaw(query);
   }
 
   async preferredUnits(types: HealthType[]): Promise<Partial<Record<HealthType, string>>> {
