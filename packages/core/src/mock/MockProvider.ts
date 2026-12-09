@@ -19,6 +19,7 @@ import { aggregateRecords } from '../aggregate.js';
 import { decodeCursor, encodeCursor } from '../cursor.js';
 import { cursorExpired, invalidArgument, notAvailable, notSupported, permissionDenied } from '../errors.js';
 import { assertRange } from '../time.js';
+import { SELF_APP } from '../types.js';
 import type {
   AggregateQuery,
   AggregateResult,
@@ -29,6 +30,7 @@ import type {
   DeleteSelector,
   NewRecord,
   PermissionRequest,
+  PermissionRequestStatus,
   PermissionResult,
   Provider,
   ReadQuery,
@@ -87,10 +89,13 @@ const overlaps = (r: HealthRecord, startMs: number, endMs: number): boolean => {
   return s === e ? s >= startMs && s < endMs : e > startMs && s < endMs;
 };
 
-const matchesSource = (r: HealthRecord, f: SourceFilter | undefined): boolean => {
+const matchesSource = (r: HealthRecord, f: SourceFilter | undefined, self: string): boolean => {
   if (!f) return true;
+  const resolve = (apps: string[]) => apps.map((a) => (a === SELF_APP ? self : a));
+  const app = r.source.app?.id ?? '';
   if (f.excludeManual && r.source.recordingMethod === 'manual') return false;
-  if (f.apps && !f.apps.includes(r.source.app?.id ?? '')) return false;
+  if (f.apps && !resolve(f.apps).includes(app)) return false;
+  if (f.excludeApps && resolve(f.excludeApps).includes(app)) return false;
   return true;
 };
 
@@ -159,6 +164,7 @@ export class MockProvider implements Provider {
       openSettings: true,
       revokePermissions: android,
       preferredUnits: ios,
+      requestStatus: true,
     };
   }
 
@@ -192,6 +198,16 @@ export class MockProvider implements Provider {
     return this.permissionResult(read, write);
   }
 
+  /** The mock prompts once per type and access, as HealthKit does. */
+  async permissionRequestStatus(request: PermissionRequest): Promise<PermissionRequestStatus> {
+    this.assertAvailable();
+    const read = request.read ?? [];
+    const write = request.write ?? [];
+    for (const t of [...read, ...write]) this.assertType(t);
+    const asked = read.every((t) => this.requested.has(t)) && write.every((t) => this.writeStatus.has(t));
+    return asked ? 'unnecessary' : 'should_request';
+  }
+
   async getPermissions(types: HealthType[]): Promise<PermissionResult> {
     this.assertAvailable();
     for (const t of types) this.assertType(t);
@@ -205,7 +221,7 @@ export class MockProvider implements Provider {
     const { startMs, endMs } = assertRange(query.start, query.end);
     let rs = this.records(type)
       .filter((r) => overlaps(r, startMs, endMs))
-      .filter((r) => matchesSource(r, query.sources))
+      .filter((r) => matchesSource(r, query.sources, this.options.appId))
       .sort(byStart);
     if (query.order === 'desc') rs.reverse();
     if (query.limit !== undefined) rs = rs.slice(0, query.limit);
@@ -215,7 +231,7 @@ export class MockProvider implements Provider {
   async aggregate(type: HealthType, query: AggregateQuery): Promise<AggregateResult[]> {
     this.assertAvailable();
     this.assertType(type);
-    const rs = this.gateRead(type) ? this.records(type).filter((r) => matchesSource(r, query.sources)) : [];
+    const rs = this.gateRead(type) ? this.records(type).filter((r) => matchesSource(r, query.sources, this.options.appId)) : [];
     return aggregateRecords(type, rs, query);
   }
 

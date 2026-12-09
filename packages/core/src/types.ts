@@ -19,9 +19,14 @@ export type Instant = Date | string;
 export interface SourceFilter {
   /** Omit records whose recordingMethod is `manual`. */
   excludeManual?: boolean;
-  /** Only records written by these app ids (bundle identifier / package name). */
+  /** Only records written by these app ids (bundle identifier / package name). `'self'` is the calling app. */
   apps?: string[];
+  /** Omit records written by these app ids. `'self'` is the calling app. Applied after `apps`. */
+  excludeApps?: string[];
 }
+
+/** In `SourceFilter.apps` / `excludeApps`: the app making the call, whatever its bundle id or package name. */
+export const SELF_APP = 'self';
 
 /** SPEC §5.1 — the range is [start, end); interval records overlapping it are returned whole. */
 export interface ReadQuery {
@@ -63,6 +68,12 @@ export interface PermissionRequest {
   /** Read user characteristics (getProfile). HealthKit prompts for them; Health Connect has none. */
   profile?: boolean;
 }
+
+/**
+ * Whether `requestPermissions` with the same request would show the platform's permission UI (SPEC §3.4).
+ * `unknown` when the platform cannot tell.
+ */
+export type PermissionRequestStatus = 'should_request' | 'unnecessary' | 'unknown';
 
 export interface PermissionResult {
   read: Partial<Record<HealthType, PermissionStatus>>;
@@ -115,6 +126,8 @@ export interface Capabilities {
   revokePermissions: boolean;
   /** preferredUnits() */
   preferredUnits: boolean;
+  /** permissionRequestStatus() */
+  requestStatus: boolean;
 }
 
 /** A record about to be written: the store assigns `id`; the provider completes `source`. */
@@ -153,4 +166,6 @@ export interface Provider {
   revokePermissions?(): Promise<void>;
   /** The user's preferred display unit per type, as a unit symbol (HealthKit only). */
   preferredUnits?(types: HealthType[]): Promise<Partial<Record<HealthType, string>>>;
+  /** Whether requesting these permissions would prompt the user; never prompts itself. */
+  permissionRequestStatus?(request: PermissionRequest): Promise<PermissionRequestStatus>;
 }

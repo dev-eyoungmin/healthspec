@@ -214,3 +214,31 @@ test('Personal Health Record types, routes, readById, settings and revocation', 
   assert.deepEqual((await p.getPermissions(['steps'])).read, { steps: 'denied' });
   await assert.rejects(p.requestPermissions({ read: ['steps'], write: ['clinical_immunization'] }), code('NOT_SUPPORTED'));
 });
+
+test("source filters: 'self' becomes this app's package; excludeApps leaves apps out", async () => {
+  const fake = new FakeHealthConnect();
+  fake.add('steps', { start: at(9), end: at(10), value: { count: 1200 }, source: { app: { id: 'com.example.watch' }, recordingMethod: 'automatic' } });
+  fake.add('steps', { start: at(10), end: at(11), value: { count: 50 }, source: { app: { id: 'com.example.app' }, recordingMethod: 'manual' } });
+  const p = new HealthConnectProvider(fake);
+  await p.requestPermissions({ read: ['steps'] });
+  const mine = await p.read('steps', { ...day, sources: { apps: ['self'] } });
+  assert.deepEqual(mine.map((r) => r.value.count), [50]);
+  const others = await p.read('steps', { ...day, sources: { excludeApps: ['self'] } });
+  assert.deepEqual(others.map((r) => r.value.count), [1200]);
+  const opts = fake.calls.filter((c) => c.fn === 'readRecords').map((c) => c.args[1]);
+  assert.deepEqual(opts[0], { start: day.start.toISOString(), end: at(24), ascending: true, apps: ['com.example.app'] });
+  assert.deepEqual((opts[1] as { excludeApps?: string[] }).excludeApps, ['com.example.app']);
+  await p.aggregate('steps', { ...day, fn: 'sum', sources: { excludeApps: ['com.example.watch'] } });
+  const agg = fake.calls.find((c) => c.fn === 'aggregate')!.args[1] as { excludeApps?: string[] };
+  assert.deepEqual(agg.excludeApps, ['com.example.watch']);
+});
+
+test('permissionRequestStatus compares the request with what is granted', async () => {
+  const fake = new FakeHealthConnect();
+  const p = new HealthConnectProvider(fake);
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'] }), 'should_request');
+  assert.equal(fake.calls.filter((c) => c.fn === 'requestPermissions').length, 0);
+  await p.requestPermissions({ read: ['steps'] });
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'] }), 'unnecessary');
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'should_request');
+});

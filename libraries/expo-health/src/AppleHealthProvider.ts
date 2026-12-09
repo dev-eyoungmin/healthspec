@@ -46,6 +46,7 @@ import {
   type DeleteSelector,
   type NewRecord,
   type PermissionRequest,
+  type PermissionRequestStatus,
   type PermissionResult,
   type Provider,
   type ReadQuery,
@@ -400,6 +401,7 @@ export class AppleHealthProvider implements Provider {
       openSettings: true,
       revokePermissions: false,
       preferredUnits: true,
+      requestStatus: true,
     };
   }
 
@@ -416,14 +418,31 @@ export class AppleHealthProvider implements Provider {
     if (request.background && !this.nativeModule.backgroundDeliveryConfigured()) {
       throw notSupported('background delivery is not configured — set background: true in the @healthspec/expo config plugin');
     }
-    // Reading a workout's route needs its own authorization; readRoute is only useful with it.
-    const routeIds = read.some((t) => this.mapping(t).kind === 'workout') ? [ROUTE_IDENTIFIER] : [];
-    const readIds = unique([...read.flatMap((t) => this.authorizationIdentifiers(t)), ...routeIds, ...(request.profile ? CHARACTERISTIC_IDENTIFIERS : [])]);
-    const writeIds = unique(write.flatMap((t) => this.authorizationIdentifiers(t)));
+    const { readIds, writeIds } = this.authorizationRequest(request);
     if (readIds.length || writeIds.length) await native(() => this.nativeModule.requestAuthorization(readIds, writeIds));
     if (read.some((t) => this.mapping(t).kind === 'medicationDose')) await native(() => this.nativeModule.requestMedicationsAuthorization());
     if (request.background) this.backgroundRequested = true;
     return this.permissionResult(read, write, request);
+  }
+
+  /** HealthKit's getRequestStatusForAuthorization: whether the sheet would show. */
+  async permissionRequestStatus(request: PermissionRequest): Promise<PermissionRequestStatus> {
+    this.assertAvailable();
+    for (const t of [...(request.read ?? []), ...(request.write ?? [])]) this.assertType(t);
+    const { readIds, writeIds } = this.authorizationRequest(request);
+    if (!readIds.length && !writeIds.length) return 'unnecessary';
+    return native(() => this.nativeModule.authorizationRequestStatus(readIds, writeIds));
+  }
+
+  /** The HealthKit identifiers a request asks to read and to share. */
+  private authorizationRequest(request: PermissionRequest): { readIds: string[]; writeIds: string[] } {
+    const read = request.read ?? [];
+    // Reading a workout's route needs its own authorization; readRoute is only useful with it.
+    const routeIds = read.some((t) => this.mapping(t).kind === 'workout') ? [ROUTE_IDENTIFIER] : [];
+    return {
+      readIds: unique([...read.flatMap((t) => this.authorizationIdentifiers(t)), ...routeIds, ...(request.profile ? CHARACTERISTIC_IDENTIFIERS : [])]),
+      writeIds: unique((request.write ?? []).flatMap((t) => this.authorizationIdentifiers(t))),
+    };
   }
 
   async getPermissions(types: HealthType[]): Promise<PermissionResult> {
@@ -475,6 +494,7 @@ export class AppleHealthProvider implements Provider {
           ...(query.bucket ? { interval: { unit: query.bucket, count: 1 }, anchor: toIso(startOfBucket(startMs, query.bucket, zone)) } : {}),
           ...(query.sources?.excludeManual ? { excludeUserEntered: true } : {}),
           ...(query.sources?.apps ? { sourceBundleIds: query.sources.apps } : {}),
+          ...(query.sources?.excludeApps ? { excludeSourceBundleIds: query.sources.excludeApps } : {}),
         }),
       );
     const results = await Promise.all(identifiers.map(run));
@@ -811,6 +831,7 @@ export class AppleHealthProvider implements Provider {
     if (query.limit !== undefined) o.limit = query.limit;
     if (query.sources?.excludeManual) o.excludeUserEntered = true;
     if (query.sources?.apps) o.sourceBundleIds = query.sources.apps;
+    if (query.sources?.excludeApps) o.excludeSourceBundleIds = query.sources.excludeApps;
     return o;
   }
 
@@ -1085,6 +1106,7 @@ export class AppleHealthProvider implements Provider {
     const opts: HKQueryOptions = { identifier: SLEEP_IDENTIFIER, kind: 'category', start: toIso(from), end: toIso(to), ascending: true };
     if (query.sources?.excludeManual) opts.excludeUserEntered = true;
     if (query.sources?.apps) opts.sourceBundleIds = query.sources.apps;
+    if (query.sources?.excludeApps) opts.excludeSourceBundleIds = query.sources.excludeApps;
     for (;;) {
       const samples = await native(() => this.nativeModule.querySamples(opts));
       const sessions = deriveSleepSessions(samples).filter((r) => Date.parse(r.end) > startMs && Date.parse(r.start) < endMs);

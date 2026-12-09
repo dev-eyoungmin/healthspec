@@ -464,6 +464,30 @@ test('reading workouts also asks for their routes', async () => {
   assert.ok(!read.includes('HKDataTypeIdentifierMedicationDoseEvent'), 'dose events use per-object authorization');
 });
 
+test('permissionRequestStatus says whether the sheet would show, without showing it', async () => {
+  const fake = new FakeApple();
+  const p = new AppleHealthProvider(fake);
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'should_request');
+  assert.equal(fake.calls.filter((c) => c.fn === 'requestAuthorization').length, 0);
+  await p.requestPermissions({ read: ['steps'], write: ['weight'] });
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'unnecessary');
+  assert.equal(await p.permissionRequestStatus({ read: ['steps', 'heart_rate'] }), 'should_request');
+});
+
+test("excludeApps reaches HealthKit, with 'self' left for the native side to resolve", async () => {
+  const fake = new FakeApple();
+  fake.add(STEPS, { start: at(9), end: at(10), value: 1200 });
+  fake.add(STEPS, { start: at(10), end: at(11), value: 50, sourceBundleId: fake.bundleIdentifier() });
+  const p = new AppleHealthProvider(fake);
+  await p.requestPermissions({ read: ['steps'] });
+  const others = await p.read('steps', { ...day, sources: { excludeApps: ['self'] } });
+  assert.deepEqual(others.map((r) => r.value.count), [1200]);
+  const opts = fake.calls.find((c) => c.fn === 'querySamples')!.args[0] as { excludeSourceBundleIds?: string[] };
+  assert.deepEqual(opts.excludeSourceBundleIds, ['self']);
+  const sum = await p.aggregate('steps', { ...day, fn: 'sum', sources: { excludeApps: ['self'] } });
+  assert.equal(sum[0]!.value, 1200);
+});
+
 test('aggregate passes the app filter to HealthKit statistics', async () => {
   const fake = new FakeApple();
   fake.statsResponse = [{ start: at(0), end: at(24), value: 100 }];

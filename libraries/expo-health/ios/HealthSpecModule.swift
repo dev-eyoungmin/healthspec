@@ -75,6 +75,22 @@ public class HealthSpecModule: Module {
       }
     }
 
+    AsyncFunction("authorizationRequestStatus") { (read: [String], write: [String], promise: Promise) in
+      let readTypes = Set(read.compactMap { objectType($0) })
+      let shareTypes = Set(write.compactMap { objectType($0) as? HKSampleType })
+      self.store.getRequestStatusForAuthorization(toShare: shareTypes, read: readTypes) { status, error in
+        if let error {
+          promise.reject(errorCode(error), error.localizedDescription)
+          return
+        }
+        switch status {
+        case .shouldRequest: promise.resolve("should_request")
+        case .unnecessary: promise.resolve("unnecessary")
+        default: promise.resolve("unknown")
+        }
+      }
+    }
+
     AsyncFunction("authorizationStatus") { (identifiers: [String]) -> [String: String] in
       var out: [String: String] = [:]
       for identifier in identifiers {
@@ -101,7 +117,7 @@ public class HealthSpecModule: Module {
           predicates.append(HKQuery.predicateForObjects(with: Set(uuids.compactMap { UUID(uuidString: $0) })))
         }
         // The source filter is part of the predicate so `limit` counts only matching samples.
-        self.sourcePredicate(type, options.sourceBundleIds, promise) { sources in
+        self.sourcePredicate(type, options.sourceBundleIds, options.excludeSourceBundleIds, promise) { sources in
           let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates + (sources.map { [$0] } ?? []))
           let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: options.limit ?? HKObjectQueryNoLimit, sortDescriptors: [sort]) { _, samples, error in
             if let error {
@@ -129,7 +145,7 @@ public class HealthSpecModule: Module {
         }
         let statsOptions = statisticsOptions(options.fn)
         let range = predicateForRange(start, end, excludeUserEntered: options.excludeUserEntered)
-        self.sourcePredicate(type, options.sourceBundleIds, promise) { sources in
+        self.sourcePredicate(type, options.sourceBundleIds, options.excludeSourceBundleIds, promise) { sources in
           let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [range] + (sources.map { [$0] } ?? []))
           if let interval = options.interval {
             let anchor = (try? options.anchor.map { try parseDate($0) }) ?? start
@@ -600,19 +616,27 @@ public class HealthSpecModule: Module {
    asked for). Filtering in the predicate, not afterwards, keeps `limit` and statistics honest. No matching source
    means no matching samples, so a predicate that matches nothing is passed on.
    */
-  private func sourcePredicate(_ type: HKSampleType, _ bundleIds: [String]?, _ promise: Promise, _ next: @escaping (NSPredicate?) -> Void) {
-    guard let bundleIds else {
+  /// Samples from `include` (all apps when nil) and not from `exclude`. `self` in either list is this app.
+  private func sourcePredicate(_ type: HKSampleType, _ include: [String]?, _ exclude: [String]?, _ promise: Promise, _ next: @escaping (NSPredicate?) -> Void) {
+    let own = HKSource.default().bundleIdentifier
+    let resolve = { (ids: [String]?) in ids.map { Set($0.map { $0 == "self" ? own : $0 }) } }
+    let wanted = resolve(include)
+    let unwanted = resolve(exclude) ?? []
+    guard wanted != nil || !unwanted.isEmpty else {
       next(nil)
       return
     }
-    let wanted = Set(bundleIds)
     let query = HKSourceQuery(sampleType: type, samplePredicate: nil) { _, sources, error in
       if let error {
         promise.reject(errorCode(error), error.localizedDescription)
         return
       }
-      let matching = Set((sources ?? []).filter { wanted.contains($0.bundleIdentifier) })
-      next(HKQuery.predicateForObjects(from: matching))
+      let all = sources ?? []
+      var predicates: [NSPredicate] = []
+      if let wanted { predicates.append(HKQuery.predicateForObjects(from: Set(all.filter { wanted.contains($0.bundleIdentifier) }))) }
+      let excluded = Set(all.filter { unwanted.contains($0.bundleIdentifier) })
+      if !excluded.isEmpty { predicates.append(NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: excluded))) }
+      next(predicates.isEmpty ? nil : NSCompoundPredicate(andPredicateWithSubpredicates: predicates))
     }
     store.execute(query)
   }

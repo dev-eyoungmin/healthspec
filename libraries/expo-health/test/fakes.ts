@@ -150,12 +150,23 @@ export class FakeApple implements AppleHealthNative {
       if (!HK_WRITABLE.has(id)) throw codedError('E_INVALID_ARGUMENT', `Authorization to share ${id} is disallowed`);
     }
     for (const id of write) if (!this.denied.has(id)) this.authorized.add(id);
+    for (const id of [...read, ...write]) this.asked.add(id);
+  }
+  /** Identifiers requestAuthorization has been called with: HealthKit shows the sheet only for new ones. */
+  asked = new Set<string>();
+  async authorizationRequestStatus(read: string[], write: string[]) {
+    this.rec('authorizationRequestStatus', read, write);
+    return [...read, ...write].every((id) => this.asked.has(id)) ? ('unnecessary' as const) : ('should_request' as const);
   }
   async authorizationStatus(identifiers: string[]) {
     this.rec('authorizationStatus', identifiers);
     const out: Record<string, HKAuthorizationStatus> = {};
     for (const id of identifiers) out[id] = this.denied.has(id) ? 'sharingDenied' : this.authorized.has(id) ? 'sharingAuthorized' : 'notDetermined';
     return out;
+  }
+  /** Like the native module: `self` names this app. */
+  private resolveSelf(ids: string[]): string[] {
+    return ids.map((id) => (id === 'self' ? this.bundleIdentifier() : id));
   }
   async querySamples(options: HKQueryOptions) {
     this.rec('querySamples', options);
@@ -164,6 +175,7 @@ export class FakeApple implements AppleHealthNative {
     let list = (this.samples.get(options.identifier) ?? []).filter((s) => Date.parse(s.end) > start && Date.parse(s.start) < end || (s.start === s.end && Date.parse(s.start) >= start && Date.parse(s.start) < end));
     if (options.excludeUserEntered) list = list.filter((s) => !s.wasUserEntered);
     if (options.sourceBundleIds) list = list.filter((s) => options.sourceBundleIds!.includes(s.sourceBundleId));
+    if (options.excludeSourceBundleIds) list = list.filter((s) => !this.resolveSelf(options.excludeSourceBundleIds!).includes(s.sourceBundleId));
     if (options.uuids) list = list.filter((s) => options.uuids!.includes(s.uuid));
     list.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
     if (!options.ascending) list.reverse();
@@ -175,7 +187,9 @@ export class FakeApple implements AppleHealthNative {
     if (this.statsResponse.length) return this.statsResponse;
     const start = Date.parse(options.start);
     const end = Date.parse(options.end);
-    const samples = (this.samples.get(options.identifier) ?? []).filter((s) => !options.sourceBundleIds || options.sourceBundleIds.includes(s.sourceBundleId));
+    const samples = (this.samples.get(options.identifier) ?? []).filter(
+      (s) => (!options.sourceBundleIds || options.sourceBundleIds.includes(s.sourceBundleId)) && !this.resolveSelf(options.excludeSourceBundleIds ?? []).includes(s.sourceBundleId),
+    );
     return clippedBuckets(start, end, options.interval?.unit, defaultZone()).map((b) => ({
       start: new Date(b.start).toISOString(),
       end: new Date(b.end).toISOString(),
@@ -339,6 +353,8 @@ export class FakeHealthConnect implements HealthConnectNative {
     const end = Date.parse(options.end);
     let list = (this.records.get(type) ?? []).filter((r) => Date.parse(r.end) > start && Date.parse(r.start) < end || (r.start === r.end && Date.parse(r.start) >= start && Date.parse(r.start) < end));
     if (options.excludeManual) list = list.filter((r) => r.source.recordingMethod !== 'manual');
+    if (options.apps) list = list.filter((r) => options.apps!.includes(r.source.app?.id ?? ''));
+    if (options.excludeApps) list = list.filter((r) => !options.excludeApps!.includes(r.source.app?.id ?? ''));
     list.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
     if (!options.ascending) list.reverse();
     return options.limit === undefined ? list : list.slice(0, options.limit);
@@ -351,7 +367,12 @@ export class FakeHealthConnect implements HealthConnectNative {
     const start = Date.parse(options.start);
     const end = Date.parse(options.end);
     const field = options.field ?? primaryField(type as HealthType);
-    const records = (this.records.get(type) ?? []).filter((r) => (!options.apps || options.apps.includes(r.source.app?.id ?? '')) && (!options.excludeManual || r.source.recordingMethod !== 'manual'));
+    const records = (this.records.get(type) ?? []).filter(
+      (r) =>
+        (!options.apps || options.apps.includes(r.source.app?.id ?? '')) &&
+        !options.excludeApps?.includes(r.source.app?.id ?? '') &&
+        (!options.excludeManual || r.source.recordingMethod !== 'manual'),
+    );
     return clippedBuckets(start, end, options.bucket, options.zone).map((b) => {
       const inside = records.filter((r) => Date.parse(r.start) >= b.from && Date.parse(r.start) < b.to);
       const value =

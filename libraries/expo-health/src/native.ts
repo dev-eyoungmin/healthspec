@@ -53,6 +53,8 @@ export interface HKQueryOptions {
   ascending: boolean;
   excludeUserEntered?: boolean;
   sourceBundleIds?: string[];
+  /** omit samples from these apps; `self` is this app */
+  excludeSourceBundleIds?: string[];
   /** restrict to these object UUIDs (readById) */
   uuids?: string[];
 }
@@ -70,6 +72,8 @@ export interface HKStatisticsOptions {
   excludeUserEntered?: boolean;
   /** only samples from these apps; HealthKit still de-duplicates among them */
   sourceBundleIds?: string[];
+  /** omit samples from these apps; `self` is this app */
+  excludeSourceBundleIds?: string[];
 }
 
 export interface HKStatistic {
@@ -165,6 +169,8 @@ export interface AppleHealthNative {
   /** Rejects (instead of crashing) when a type may not be shared or a usage description is missing. */
   requestAuthorization(read: string[], write: string[]): Promise<void>;
   authorizationStatus(identifiers: string[]): Promise<Record<string, HKAuthorizationStatus>>;
+  /** HKHealthStore.getRequestStatusForAuthorization: whether requestAuthorization would show the sheet. */
+  authorizationRequestStatus(read: string[], write: string[]): Promise<'should_request' | 'unnecessary' | 'unknown'>;
   querySamples(options: HKQueryOptions): Promise<HKSample[]>;
   statistics(options: HKStatisticsOptions): Promise<HKStatistic[]>;
   anchoredQuery(options: HKAnchoredOptions): Promise<HKAnchoredResult>;
@@ -216,6 +222,8 @@ export interface HCReadOptions {
   ascending: boolean;
   excludeManual?: boolean;
   apps?: string[];
+  /** omit records from these packages */
+  excludeApps?: string[];
 }
 
 export interface HCAggregateOptions {
@@ -227,6 +235,8 @@ export interface HCAggregateOptions {
   zone: string;
   excludeManual?: boolean;
   apps?: string[];
+  /** omit records from these packages */
+  excludeApps?: string[];
 }
 
 export interface HCAggregateBucket {

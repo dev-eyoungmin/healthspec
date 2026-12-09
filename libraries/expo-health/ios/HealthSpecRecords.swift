@@ -13,6 +13,7 @@ struct QueryOptions: Record {
   @Field var ascending: Bool = true
   @Field var excludeUserEntered: Bool = false
   @Field var sourceBundleIds: [String]? = nil
+  @Field var excludeSourceBundleIds: [String]? = nil
   @Field var uuids: [String]? = nil
 }
 
@@ -31,6 +32,7 @@ struct StatisticsOptions: Record {
   @Field var anchor: String? = nil
   @Field var excludeUserEntered: Bool = false
   @Field var sourceBundleIds: [String]? = nil
+  @Field var excludeSourceBundleIds: [String]? = nil
 }
 
 struct AnchoredOptions: Record {

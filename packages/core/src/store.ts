@@ -14,6 +14,7 @@ import type {
   Instant,
   NewRecord,
   PermissionRequest,
+  PermissionRequestStatus,
   PermissionResult,
   Provider,
   ReadQuery,
@@ -201,6 +202,16 @@ export class HealthStore {
   async revokePermissions(): Promise<void> {
     if (!this.capabilities().revokePermissions || !this.provider.revokePermissions) throw notSupported(`provider "${this.id}" cannot revoke permissions`);
     await this.provider.revokePermissions();
+  }
+
+  /**
+   * Whether `requestPermissions(request)` would show the permission UI, without showing it — to decide whether to
+   * explain the request first. `unknown` when the provider cannot tell.
+   */
+  async permissionRequestStatus(request: PermissionRequest): Promise<PermissionRequestStatus> {
+    for (const t of [...(request.read ?? []), ...(request.write ?? [])]) this.assertType(t);
+    if (!this.capabilities().requestStatus || !this.provider.permissionRequestStatus) return 'unknown';
+    return this.provider.permissionRequestStatus(request);
   }
 
   async preferredUnits(types: HealthType[]): Promise<Partial<Record<HealthType, string>>> {
