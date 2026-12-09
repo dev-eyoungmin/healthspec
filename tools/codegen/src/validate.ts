@@ -23,7 +23,7 @@ export function buildValidator(bundle: SpecBundle): Ajv {
 
 const REQUIRED_X = ['category', 'kind', 'since'] as const;
 /** HealthConnectFeatures.FEATURE_* constants a type can depend on. */
-const HC_FEATURES = new Set(['MINDFULNESS_SESSION', 'SKIN_TEMPERATURE', 'PERSONAL_HEALTH_RECORD']);
+const HC_FEATURES = new Set(['MINDFULNESS_SESSION', 'SKIN_TEMPERATURE', 'PERSONAL_HEALTH_RECORD', 'PLANNED_EXERCISE']);
 const KINDS = new Set(['sample', 'interval', 'session']);
 const AGGREGATES = new Set(['sum', 'avg', 'min', 'max', 'count', 'duration']);
 const ID_PREFIX = 'https://healthspec.dev/schema/';

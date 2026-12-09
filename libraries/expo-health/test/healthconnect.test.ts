@@ -242,3 +242,25 @@ test('permissionRequestStatus compares the request with what is granted', async 
   assert.equal(await p.permissionRequestStatus({ read: ['steps'] }), 'unnecessary');
   assert.equal(await p.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'should_request');
 });
+
+test('planned exercise: gated by the device feature, written and read back in spec shape', async () => {
+  const fake = new FakeHealthConnect();
+  fake.deviceFeatures = { ...fake.deviceFeatures, PLANNED_EXERCISE: false };
+  assert.ok(!new HealthConnectProvider(fake).capabilities().types.includes('planned_exercise_session'));
+  const on = new FakeHealthConnect();
+  const p = new HealthConnectProvider(on);
+  assert.ok(p.capabilities().write.includes('planned_exercise_session'));
+  await p.requestPermissions({ read: ['planned_exercise_session'], write: ['planned_exercise_session'] });
+  const plan = {
+    activity: 'running',
+    title: 'Intervals',
+    blocks: [{ repetitions: 4, steps: [{ activity: 'running', phase: 'active', goal: { type: 'distance', meters: 400 }, targets: [{ type: 'heart_rate', minBpm: 150, maxBpm: 170 }] }] }],
+  } as const;
+  await p.write([{ type: 'planned_exercise_session', start: at(18), end: at(19), value: plan }]);
+  const sent = on.calls.find((c) => c.fn === 'insertRecords')!.args[0] as Array<{ type: string; value: unknown }>;
+  assert.equal(sent[0]!.type, 'planned_exercise_session');
+  assert.deepEqual(sent[0]!.value, plan);
+  await assert.rejects(p.write([{ type: 'planned_exercise_session', start: at(18), end: at(19), value: { activity: 'running', blocks: [{ repetitions: 0, steps: [] }] } as never }]), code('INVALID_ARGUMENT'));
+  const asked = on.calls.find((c) => c.fn === 'requestPermissions')!.args[0] as string[];
+  assert.deepEqual([...asked].sort(), ['android.permission.health.READ_PLANNED_EXERCISE', 'android.permission.health.WRITE_PLANNED_EXERCISE']);
+});

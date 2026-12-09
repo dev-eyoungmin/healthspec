@@ -19,6 +19,8 @@ import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseRoute
+import androidx.health.connect.client.records.ExerciseCompletionGoal
+import androidx.health.connect.client.records.ExercisePerformanceTarget
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FhirResource
 import androidx.health.connect.client.records.FloorsClimbedRecord
@@ -36,6 +38,9 @@ import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OvulationTestRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.PlannedExerciseBlock
+import androidx.health.connect.client.records.PlannedExerciseSessionRecord
+import androidx.health.connect.client.records.PlannedExerciseStep
 import androidx.health.connect.client.records.PowerRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -65,6 +70,7 @@ import androidx.health.connect.client.units.Velocity
 import androidx.health.connect.client.units.Volume
 import dev.healthspec.generated.HealthSpecEnums
 import dev.healthspec.generated.HealthSpecNutrition
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -313,6 +319,18 @@ object Serialization {
         "activity" to (HealthSpecEnums.exerciseTypeById[record.exerciseType] ?: "other"),
         "title" to record.title,
         "notes" to record.notes,
+        "plannedSessionId" to record.plannedExerciseSessionId,
+      ).filterValues { it != null },
+    )
+    is PlannedExerciseSessionRecord -> interval(
+      record, record.startTime, record.endTime, record.startZoneOffset,
+      mapOf(
+        "activity" to (HealthSpecEnums.exerciseTypeById[record.exerciseType] ?: "other"),
+        "title" to record.title,
+        "notes" to record.notes,
+        "hasExplicitTime" to record.hasExplicitTime,
+        "completedSessionId" to record.completedExerciseSessionId,
+        "blocks" to record.blocks.map(PlannedExercise::blockToJson),
       ).filterValues { it != null },
     )
     is Vo2MaxRecord -> instantaneous(
@@ -510,7 +528,37 @@ object Serialization {
         exerciseType = enum(HealthSpecEnums.exerciseType, "activity", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT),
         title = str(value, "title"),
         notes = str(value, "notes"),
+        plannedExerciseSessionId = str(value, "plannedSessionId"),
       )
+      "planned_exercise_session" -> {
+        val blocks = (value["blocks"] as? List<*>)?.map { PlannedExercise.blockFromJson(it as? Map<String, Any?> ?: throw IllegalArgumentException("a block must be an object")) }
+          ?: throw IllegalArgumentException("planned_exercise_session.blocks is required")
+        val exerciseType = enum(HealthSpecEnums.exerciseType, "activity", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT)
+        if (value["hasExplicitTime"] == false) {
+          // A plan for a day: Health Connect keeps the local date and a duration.
+          PlannedExerciseSessionRecord(
+            startDate = start.atOffset(offset ?: ZoneOffset.UTC).toLocalDate(),
+            duration = Duration.between(start, end),
+            metadata = metadata,
+            blocks = blocks,
+            exerciseType = exerciseType,
+            title = str(value, "title"),
+            notes = str(value, "notes"),
+          )
+        } else {
+          PlannedExerciseSessionRecord(
+            startTime = start,
+            startZoneOffset = offset,
+            endTime = end,
+            endZoneOffset = offset,
+            metadata = metadata,
+            blocks = blocks,
+            exerciseType = exerciseType,
+            title = str(value, "title"),
+            notes = str(value, "notes"),
+          )
+        }
+      }
       "vo2_max" -> Vo2MaxRecord(
         time = start,
         zoneOffset = offset,

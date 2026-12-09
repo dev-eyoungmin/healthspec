@@ -50,7 +50,7 @@ export interface HealthConnectMapping {
   /** Personal Health Record (FHIR) resource type — read through readMedicalResources */
   medicalResourceType?: string;
   /** HealthConnectFeatures.FEATURE_* the device must report available; the type is unsupported otherwise */
-  feature?: 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD';
+  feature?: 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD' | 'PLANNED_EXERCISE';
   read: boolean;
   write: boolean;
   notes?: string[];
@@ -2743,6 +2743,27 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "fieldUnits": {
       "metsEquivalent": "kcal/(kg·h)"
     }
+  },
+  "planned_exercise_session": {
+    "type": "planned_exercise_session",
+    "category": "activity",
+    "kind": "session",
+    "since": "1.1",
+    "aggregate": [
+      "count"
+    ],
+    "healthconnect": {
+      "record": "PlannedExerciseSessionRecord",
+      "permission": "PLANNED_EXERCISE",
+      "read": true,
+      "write": true,
+      "feature": "PLANNED_EXERCISE"
+    },
+    "notes": [
+      "A plan for a day without a set time (hasExplicitTime false) spans that local day's start plus its duration; write one by setting hasExplicitTime to false.",
+      "Health Connect only; HealthKit's workout plans (WorkoutKit) are not health data."
+    ],
+    "fieldUnits": {}
   },
   "power": {
     "type": "power",

@@ -269,7 +269,7 @@ export interface HCInsertRecord {
 }
 
 /** HealthConnectFeatures.FEATURE_* this module reports on. */
-export type HCFeature = 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD' | 'READ_HEALTH_DATA_IN_BACKGROUND' | 'READ_HEALTH_DATA_HISTORY';
+export type HCFeature = 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD' | 'PLANNED_EXERCISE' | 'READ_HEALTH_DATA_IN_BACKGROUND' | 'READ_HEALTH_DATA_HISTORY';
 
 /** A Personal Health Record resource as Health Connect stores it: timestamps and names live inside `fhir`. */
 export interface HCMedicalResource {

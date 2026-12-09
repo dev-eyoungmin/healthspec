@@ -167,7 +167,7 @@ export interface HealthConnectMapping {
   /** Personal Health Record (FHIR) resource type — read through readMedicalResources */
   medicalResourceType?: string;
   /** HealthConnectFeatures.FEATURE_* the device must report available; the type is unsupported otherwise */
-  feature?: 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD';
+  feature?: 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD' | 'PLANNED_EXERCISE';
   read: boolean;
   write: boolean;
   notes?: string[];

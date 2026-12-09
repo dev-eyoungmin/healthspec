@@ -319,6 +319,7 @@ class HealthSpecModule : Module() {
   private fun features(): Map<String, Boolean> {
     val names = mapOf(
       "MINDFULNESS_SESSION" to HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION,
+      "PLANNED_EXERCISE" to HealthConnectFeatures.FEATURE_PLANNED_EXERCISE,
       "SKIN_TEMPERATURE" to HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE,
       "PERSONAL_HEALTH_RECORD" to HealthConnectFeatures.FEATURE_PERSONAL_HEALTH_RECORD,
       "READ_HEALTH_DATA_IN_BACKGROUND" to HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND,

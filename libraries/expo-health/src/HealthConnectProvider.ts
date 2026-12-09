@@ -339,7 +339,7 @@ export class HealthConnectProvider implements Provider {
     try {
       features = this.nativeModule.features();
     } catch {
-      features = { MINDFULNESS_SESSION: false, SKIN_TEMPERATURE: false, PERSONAL_HEALTH_RECORD: false, READ_HEALTH_DATA_IN_BACKGROUND: false, READ_HEALTH_DATA_HISTORY: false };
+      features = { MINDFULNESS_SESSION: false, SKIN_TEMPERATURE: false, PERSONAL_HEALTH_RECORD: false, PLANNED_EXERCISE: false, READ_HEALTH_DATA_IN_BACKGROUND: false, READ_HEALTH_DATA_HISTORY: false };
     }
     // Features do not change while the app runs, except that none are known until Health Connect is available.
     if (this.nativeModule.getSdkStatus() === 'available') this.featureCache = features;

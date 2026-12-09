@@ -323,7 +323,7 @@ export class FakeHealthConnect implements HealthConnectNative {
   routes = new Map<string, HCRoutePoint[]>();
   /** keyed by clinical_* spec type id, as HealthSpecMedicalTypes is */
   medical = new Map<string, HCMedicalResource[]>();
-  deviceFeatures: Record<HCFeature, boolean> = { MINDFULNESS_SESSION: true, SKIN_TEMPERATURE: true, PERSONAL_HEALTH_RECORD: true, READ_HEALTH_DATA_IN_BACKGROUND: true, READ_HEALTH_DATA_HISTORY: true };
+  deviceFeatures: Record<HCFeature, boolean> = { MINDFULNESS_SESSION: true, SKIN_TEMPERATURE: true, PERSONAL_HEALTH_RECORD: true, PLANNED_EXERCISE: true, READ_HEALTH_DATA_IN_BACKGROUND: true, READ_HEALTH_DATA_HISTORY: true };
   private nextId = 1;
 
   features() {
