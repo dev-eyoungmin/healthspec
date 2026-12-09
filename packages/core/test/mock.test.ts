@@ -280,3 +280,16 @@ test('the store tracks its subscriptions: subscribedTypes and unsubscribeAll', a
   store.unsubscribeAll();
   assert.deepEqual(store.subscribedTypes(), []);
 });
+
+test('aggregateMany returns every requested function per bucket', async () => {
+  const store = new HealthStore(mock({ seed: 1, days: 2 }));
+  await store.requestPermissions({ read: ['heart_rate'] });
+  const range = { start: new Date(NOW - 2 * DAY), end: new Date(NOW), bucket: 'day' as const, zone: 'UTC' };
+  const many = await store.aggregateMany('heart_rate', { ...range, fns: ['min', 'max', 'avg', 'min'] });
+  const max = await store.aggregate('heart_rate', { ...range, fn: 'max' });
+  assert.deepEqual(many.map((b) => b.values.max), max.map((b) => b.value));
+  assert.deepEqual(Object.keys(many[0]!.values), ['min', 'max', 'avg']);
+  for (const b of many) if (b.values.min != null) assert.ok(b.values.min <= b.values.avg! && b.values.avg! <= b.values.max!);
+  await assert.rejects(store.aggregateMany('heart_rate', { ...range, fns: [] }), code('INVALID_ARGUMENT'));
+  await assert.rejects(store.aggregateMany('steps', { ...range, fns: ['sum', 'avg'] }), code('NOT_SUPPORTED'));
+});

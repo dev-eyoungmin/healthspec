@@ -50,6 +50,16 @@ export interface AggregateQuery {
   field?: string;
 }
 
+/** `aggregateMany`: several functions over the same buckets. */
+export type AggregateManyQuery = Omit<AggregateQuery, 'fn'> & { fns: AggregateFn[] };
+
+export interface AggregateManyResult {
+  start: string;
+  end: string;
+  /** One entry per requested function; `null` for an empty bucket, as in `aggregate`. */
+  values: Partial<Record<AggregateFn, number | null>>;
+}
+
 export interface AggregateResult {
   start: string;
   end: string;

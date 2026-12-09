@@ -4,6 +4,8 @@ import { counterpartHint, describeType, type SupportReport, type TypeSupport } f
 import { invalidArgument, isHealthError, notSupported } from './errors.js';
 import { assertRange } from './time.js';
 import type {
+  AggregateManyQuery,
+  AggregateManyResult,
   AggregateQuery,
   AggregateResult,
   Capabilities,
@@ -84,6 +86,23 @@ export class HealthStore {
     assertRange(query.start, query.end);
     if (query.field !== undefined && !(query.field in TYPE_MAPPINGS[type].fieldUnits)) throw invalidArgument(`"${query.field}" is not a numeric field of "${type}"`);
     return this.provider.aggregate(type, query);
+  }
+
+  /**
+   * Several aggregate functions over the same range and buckets in one call — e.g. min, max and avg heart rate per
+   * day. Each function is computed as `aggregate` computes it; every function must be supported for the type.
+   */
+  async aggregateMany(type: HealthType, query: AggregateManyQuery): Promise<AggregateManyResult[]> {
+    const { fns, ...rest } = query;
+    const unique = [...new Set(fns)];
+    if (unique.length === 0) throw invalidArgument('fns must name at least one aggregate function');
+    for (const fn of unique) assertAggregateSupported(type, fn);
+    const results = await Promise.all(unique.map((fn) => this.aggregate(type, { ...rest, fn })));
+    return results[0]!.map((bucket, i) => ({
+      start: bucket.start,
+      end: bucket.end,
+      values: Object.fromEntries(unique.map((fn, j) => [fn, results[j]![i]?.value ?? null])),
+    }));
   }
 
   async write(records: NewRecord[]): Promise<HealthRecord[]> {
