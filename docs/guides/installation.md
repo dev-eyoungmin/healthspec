@@ -70,7 +70,9 @@ Add the config plugin to `app.json` (or `app.config.js`) with every type the app
 
 The plugin generates everything native from that list: the HealthKit entitlement and usage strings on iOS, the
 Health Connect permissions, intent filter and activity alias on Android, and `minSdkVersion` 26. Write the usage
-descriptions yourself — App Review rejects generic ones. The other options (`background`, `history`,
+descriptions yourself — App Review rejects generic ones. On Android, also set `privacyPolicyUrl` to your
+privacy policy (`https://…`): Health Connect links to it from the permission screen, and Android 16 revokes health
+permissions from apps that have nothing to show there. The other options (`background`, `history`,
 `clinicalRecords`) are listed in the [`@healthspec/expo` README](https://github.com/dev-eyoungmin/healthspec/tree/main/libraries/expo-health#install).
 
 Type ids are the ones in the [type reference](../mapping/README.md).
@@ -153,6 +155,10 @@ if (availability === 'not_installed' || availability === 'update_required') {
 
 `availability()` never prompts. It is `'not_installed'` or `'update_required'` only on Android, where
 `openInstaller()` sends the user to the Play Store; on an iPad without Health it is `'not_supported'`.
+
+Steps and other data the phone records itself come from a source too. On Health Connect that source used to be
+the package `android`; since mid-2026 it is a per-device name such as `com.android.healthconnect.phone.<hash>`.
+Do not hard-code either in `sources.apps` — read the source from a record, or filter by `excludeApps` instead.
 
 Next: [keeping a copy in sync](incremental-sync.md), or the [errors](errors.md) each call can reject with.
 

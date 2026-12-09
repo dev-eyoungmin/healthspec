@@ -88,7 +88,7 @@ D12(공통 + 특수 기능 전부 제공) 결정에 따라 §2·§3의 격차를
 | 소스별 통계 분리 | **미착수** (v2) — kingstinct의 `queryStatisticsForQuantitySeparateBySource` |
 | 실시간 운동 세션 | **미착수** (v2) — `HKLiveWorkoutDataSource`, HC 라이브 세션 |
 
-**타입 커버리지 최종:** 182종 (양 플랫폼 38 / iOS 129 / Android 15). 기존 라이브러리 세 개의 합집합을 넘어선다.
+**타입 커버리지 최종:** 182종 (양 플랫폼 38 / iOS 129 / Android 15). 0.3에서 184종으로 늘었다 (§8). 기존 라이브러리 세 개의 합집합을 넘어선다.
 
 **정확도 (2026-08-25 갱신).** 매핑을 세 개의 외부 라이브러리와 대조 검증했다 — HealthKit 159/167, Health Connect 41/53. 미검증 138개 → **20개**로 줄었고, 남은 것은 비교 대상 라이브러리가 아예 구현하지 않은 영역(ECG·심박 시리즈·State of Mind·활동 요약·복약·PHR)이라 출처가 없다. 검증 과정에서 **실제 버그 5개**를 잡았다: HealthKit이 쓰기를 허용하지 않는 quantity 타입 5종이 `write: true`로 선언되어 있었다. 자세한 내역은 `docs/VERIFICATION.md`, 남은 항목은 `docs/NATIVE-VERIFICATION.md` 참조.
 
@@ -100,3 +100,31 @@ D12(공통 + 특수 기능 전부 제공) 결정에 따라 §2·§3의 격차를
 4. **신체 특성** — `profile` 읽기 전용 타입(성별·생년월일·혈액형·휠체어 사용)을 iOS 단일 플랫폼으로 스펙에 추가할지 결정.
 5. **HC 에러 매핑 보강** — `IllegalStateException → E_NOT_AVAILABLE`, `UnsupportedOperationException → E_NOT_SUPPORTED`.
 6. **v2로 유지** — 운동 경로, 심박 시리즈, ECG, State of Mind, 복약, 임상 기록, 활동 요약, 소스별 통계 분리.
+
+## 8. appeeky/expo-healthkit 대비 (2026-12-10)
+
+[appeeky/expo-healthkit](https://github.com/appeeky/expo-healthkit) 0.4.2는 iOS 전용 Expo 모듈이다 (iOS 16.4+, Expo Go 미지원, PolyForm Shield 라이선스 — 코드는 참고·복사하지 않았고 공개 README의 기능 목록만 대조했다). HealthKit 식별자와 단위를 그대로 노출하는 방식이라, 우리가 스펙으로 모델링하지 않은 식별자까지 읽을 수 있다는 점이 차이였다.
+
+| 항목 | 0.3 이전 | 0.3 |
+|---|---|---|
+| 특정 앱 제외 (`excludeApps`), 내 앱만 (`'self'`) | `apps`만 | **완료** — 양 플랫폼, 읽기·집계·증분 동기화 |
+| 권한 요청이 필요한지 미리 확인 | 없음 | **완료** — `permissionRequestStatus()` (iOS `getRequestStatusForAuthorization`, Android 미부여 권한 확인) |
+| 백그라운드 전달 관리 | 켜기만 | **완료** — `backgroundDeliveryTypes()`, `disableBackgroundDelivery()`, `disableAllBackgroundDelivery()`, `weekly` 빈도 |
+| 백그라운드 전달 완료 처리 | 즉시 완료 | **완료** — 핸들러가 끝날 때까지 HealthKit completion handler를 붙잡음 (최대 25초) |
+| 여러 통계를 한 번에 | `aggregate` 1회 1함수 | **완료** — `aggregateMany(type, { fns })` |
+| 청력 검사 (Audiogram) | 없음 | **완료** — `audiogram` 타입 (iOS 18.1+ 검사별 결과 포함) |
+| 스펙에 없는 식별자 | 불가 | **완료** — `readRaw({ identifier, unit? })` / `requestRawPermissions` (iOS, 스펙 보장 밖) |
+| 요청 단위로 값 받기 | 정준 단위 고정 | **설계상 유지** — 정준 단위 + `preferredUnits()`, 필요하면 `readRaw`의 `unit` |
+
+**우리만 있는 것:** 하나의 API로 iOS·Android 동시 지원, Expo Go·CI에서 도는 MockProvider, 스펙 기반 쓰기 검증과 정규화된 에러 코드, 만료 의미론이 있는 통합 커서, 기기에서 돌아가는 conformance suite, 184종 타입 (Health Connect 전 레코드 포함).
+
+### Health Connect 최신 변경 점검 (2026-12)
+
+| 항목 | 조치 |
+|---|---|
+| `PlannedExerciseSessionRecord` (connect-client 1.1.0 정식, `FEATURE_PLANNED_EXERCISE`) | **완료** — `planned_exercise_session` 타입, `exercise_session.plannedSessionId` |
+| Android 16: 개인정보처리방침 화면이 없으면 건강 권한 회수 | **완료** — config plugin `privacyPolicyUrl`, `healthspec doctor` 경고 |
+| 변경 토큰이 빈 문자열(`""`)로 올 수 있음 | **완료** — 빈 토큰은 페이징 종료로 처리 |
+| 기기 자체 걸음 수의 출처가 `"android"` 대신 `com.android.healthconnect.phone.<hash>` | **문서화** — `sources.apps`로 휴대폰 걸음 수를 고를 때 패키지명을 하드코딩하지 말 것 (설치 가이드) |
+| 1.2.0-alpha (ActivityIntensity, 운동 RPE·세트 등) | **보류** — 알파 API, 정식 출시 후 반영 |
+| 플랫폼 전용 타입 (Alcohol, Symptom, MenstrualCyclePhase) | **보류** — Jetpack 라이브러리에 아직 없음 |

@@ -9,7 +9,7 @@
 [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](LICENSE)
 
-[문서 사이트](https://dev-eyoungmin.github.io/healthspec/) · [182개 헬스 타입 둘러보기](https://dev-eyoungmin.github.io/healthspec/types/)
+[문서 사이트](https://dev-eyoungmin.github.io/healthspec/) · [184개 헬스 타입 둘러보기](https://dev-eyoungmin.github.io/healthspec/types/) · [다른 라이브러리와 비교](docs/guides/comparison.md)
 
 [English](README.md) · [한국어](README.ko.md)
 
@@ -17,7 +17,7 @@
 
 ## 개요
 
-HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술합니다 — 182개 헬스 타입, 각 플랫폼이
+HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술합니다 — 184개 헬스 타입, 각 플랫폼이
 그 타입에 쓰는 식별자와 단위, 그리고 클라이언트가 구현해야 할 동작(권한·가용성·증분 동기화·집계·중복 제거).
 
 **스펙이 제품입니다.** [`spec/schema`](spec/schema)가 단일 원천이고, 타입·검증기·매핑 테이블·네이티브
@@ -47,7 +47,7 @@ HealthSpec은 Apple HealthKit과 Android Health Connect를 한자리에 기술�
 
 | 패키지 | 언어 | 내용 |
 |---|---|---|
-| [`spec`](spec) | — | [`SPEC.md`](spec/SPEC.md)와 182개 JSON Schema |
+| [`spec`](spec) | — | [`SPEC.md`](spec/SPEC.md)와 184개 JSON Schema |
 | [`@healthspec/schema`](packages/schema) | TypeScript | 타입·검증기·플랫폼 테이블 |
 | [`@healthspec/core`](packages/core) | TypeScript | `Provider` 계약, `HealthStore`, `MockProvider` |
 | [`@healthspec/conformance`](packages/conformance) | TypeScript | conformance 스위트 |
@@ -112,7 +112,7 @@ await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 7
 
 ## 헬스 타입
 
-182개 — 양 플랫폼 **38** · Apple 전용 **129** · Android 전용 **15**.
+184개 — 양 플랫폼 **38** · Apple 전용 **130** · Android 전용 **16**.
 생성된 [매핑표](docs/mapping/README.md)를 참고하세요.
 
 차이는 발견하는 게 아니라 선언되어 있습니다:

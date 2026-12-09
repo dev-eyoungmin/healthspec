@@ -7,6 +7,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2025–2026. 184 types.
+
+### Added
+
+- **`sources.excludeApps`** and the app id **`'self'`** on reads, aggregates and changes, on both platforms: drop
+  your own writes, or read only them (SPEC §5.1).
+- **`permissionRequestStatus(request)`** — `'should_request'`, `'unnecessary'` or `'unknown'`, without prompting
+  (SPEC §3.4).
+- **`aggregateMany(type, { fns })`** — several aggregate functions over the same buckets.
+- **Background delivery management (iOS):** `backgroundDeliveryTypes()`, `disableBackgroundDelivery(types)`,
+  `disableAllBackgroundDelivery()`, and the `weekly` frequency. A delivery is completed only after every
+  handler's promise settles (at most 25 seconds), so HealthKit no longer suspends the app mid-sync.
+- **`audiogram`** (HealthKit): per-ear hearing thresholds by frequency.
+- **`planned_exercise_session`** (Health Connect, `FEATURE_PLANNED_EXERCISE`): training plans with blocks, steps,
+  goals and intensity targets. `exercise_session.plannedSessionId` links a workout to its plan.
+- **`readRaw` / `requestRawPermissions`** (iOS): HealthKit quantity and category identifiers the specification does
+  not model, in the platform's own units. Outside the spec's guarantees (SPEC §9.1).
+- Config plugin **`privacyPolicyUrl`**: Health Connect's permission-rationale screen opens your policy. Android 16
+  revokes health permissions from apps without one; `healthspec doctor` warns when it is missing.
+
+### Fixed
+
+- Health Connect: an empty change or page token (`""`) ends paging instead of requesting the first page again.
+
 ## npm 0.2.0 — 2026-12-08
 
 Fixes found by running the library on an iPhone and an Android emulator. Update if you call `delete({ ids })`
