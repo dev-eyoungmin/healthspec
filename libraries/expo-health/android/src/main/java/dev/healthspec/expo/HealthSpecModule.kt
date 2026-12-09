@@ -300,7 +300,7 @@ class HealthSpecModule : Module() {
         out += Serialization.medicalResourceToJson(resource)
         if (limit != null && out.size >= limit) return out
       }
-      val next = response.nextPageToken ?: break
+      val next = response.nextPageToken.takeUnless { it.isNullOrEmpty() } ?: break
       response = client.readMedicalResources(ReadMedicalResourcesPageRequest(next))
     }
     return out
@@ -399,7 +399,8 @@ class HealthSpecModule : Module() {
         if (record.metadata.dataOrigin.packageName in excludedApps) continue
         out += Serialization.toJson(record, if (spec.series) window else null, ascending)
       }
-      pageToken = response.pageToken
+      // The last page may carry "" rather than null (Health Connect read-data guide).
+      pageToken = response.pageToken.takeUnless { it.isNullOrEmpty() }
     } while (pageToken != null && (limit == null || out.size < limit))
     return out
   }
