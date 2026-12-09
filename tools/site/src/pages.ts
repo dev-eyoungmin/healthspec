@@ -24,6 +24,10 @@ export const PAGES: Record<string, string> = {
 };
 
 export const GITHUB = 'https://github.com/dev-eyoungmin/healthspec';
+/** Where the site is published; canonical URLs, link previews and the sitemap need absolute addresses. */
+export const SITE_URL = 'https://dev-eyoungmin.github.io/healthspec/';
+/** The absolute URL of a site page; `index.html` is written as its directory, the address people share. */
+export const pageUrl = (out: string): string => SITE_URL + out.replace(/(^|\/)index\.html$/, '$1');
 const BLOB = `${GITHUB}/blob/main/`;
 
 export const escapeHtml = (s: string): string =>
@@ -122,6 +126,10 @@ export interface LayoutOptions {
   wide?: boolean;
   /** Extra class on <body>, e.g. the landing page's wider measure. */
   bodyClass?: string;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
+  /** Structured data for search engines, serialized as JSON-LD. */
+  jsonLd?: object;
 }
 
 const NAV: Array<{ href: string; label: string; section: string }> = [
@@ -421,11 +429,26 @@ export function layout(options: LayoutOptions): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(options.title)}</title>
 <meta name="description" content="${escapeHtml(options.description)}">
+${options.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${pageUrl(options.out)}">`}
+<meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="HealthSpec">
+<meta property="og:type" content="${home ? 'website' : 'article'}">
+<meta property="og:url" content="${pageUrl(options.out)}">
 <meta property="og:title" content="${escapeHtml(options.title)}">
 <meta property="og:description" content="${escapeHtml(options.description)}">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♥</text></svg>">
-<link rel="stylesheet" href="${p}assets/site.css">
+<meta property="og:image" content="${SITE_URL}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HealthSpec: Apple HealthKit and Android Health Connect behind one typed, tested API for Expo and React Native">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(options.title)}">
+<meta name="twitter:description" content="${escapeHtml(options.description)}">
+<meta name="twitter:image" content="${SITE_URL}og.png">
+<link rel="icon" href="${p}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
+${options.jsonLd ? `<script type="application/ld+json">${JSON.stringify(options.jsonLd).replace(/</g, '\\u003c')}</script>\n` : ''}<link rel="stylesheet" href="${p}assets/site.css">
 ${THEME_SCRIPT}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>

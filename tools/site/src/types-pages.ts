@@ -159,8 +159,8 @@ ${meta.openmhealth?.schema ? `<p class="hint">Open mHealth equivalent: ${code(me
 
   return layout({
     out,
-    title: `${entry.id} · HealthSpec`,
-    description: entry.description || `The ${entry.id} health type: value fields, platform mapping and aggregation.`,
+    title: `${entry.id} — HealthKit and Health Connect mapping · HealthSpec`,
+    description: `${entry.description ? `${entry.description} ` : ''}The ${entry.id} health type in HealthSpec: fields, units, aggregation, and its Apple HealthKit and Android Health Connect mapping for Expo and React Native.`,
     section: 'types',
     body,
     sourceFile: schema.file,

@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSpec } from '../../codegen/src/load.js';
 import { highlightAll } from './highlight.js';
-import { layout, renderMarkdown, VERSION } from './pages.js';
+import { GITHUB, layout, pageUrl, renderMarkdown, SITE_URL, VERSION } from './pages.js';
 import { categoriesOf, entryFor, typeIndexPage, typePage, type TypeEntry } from './types-pages.js';
 import { STYLESHEET } from './style.js';
 
@@ -193,9 +193,27 @@ records: <a href="verification.html">device verification</a>.</p>
 
   return layout({
     out: 'index.html',
-    title: 'HealthSpec — HealthKit and Health Connect behind one API',
-    description: `A specification and SDK for health data: ${entries.length} types, Apple HealthKit and Android Health Connect behind one conformant API for Expo and React Native.`,
+    title: 'HealthSpec — Apple HealthKit and Health Connect in one API for Expo and React Native',
+    description: `Open-source health data SDK for Expo and React Native: read and write Apple HealthKit and Android Health Connect through one typed API. ${entries.length} health types, canonical units, typed errors, verified on devices.`,
     section: 'home',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', name: 'HealthSpec', url: SITE_URL },
+        {
+          '@type': 'SoftwareSourceCode',
+          name: 'HealthSpec',
+          description: 'A specification and SDK that puts Apple HealthKit and Android Health Connect behind one typed, tested API for Expo and React Native.',
+          url: SITE_URL,
+          codeRepository: GITHUB,
+          programmingLanguage: ['TypeScript', 'Swift', 'Kotlin'],
+          runtimePlatform: ['iOS', 'Android', 'React Native', 'Expo'],
+          license: 'https://opensource.org/licenses/MIT',
+          version: VERSION,
+          keywords: 'HealthKit, Health Connect, Expo, React Native, health data, fitness, steps, heart rate, sleep',
+        },
+      ],
+    },
     body,
     bodyClass: 'home',
   });
@@ -242,6 +260,7 @@ function notFound(): string {
     out: '404.html',
     title: 'Not found · HealthSpec',
     description: 'That page does not exist.',
+    noindex: true,
     body: `<h1>Not found</h1>
 <p class="lede">That page does not exist. If you were looking for a health type, the
 <a href="types/index.html">type browser</a> searches all of them.</p>`,
@@ -291,6 +310,17 @@ await write('assets/search.json', JSON.stringify(searchIndex));
 await write('assets/site.css', STYLESHEET);
 // GitHub Pages runs Jekyll otherwise, which drops files beginning with an underscore.
 await write('.nojekyll', '');
+for (const file of ['og.png', 'favicon.svg', 'apple-touch-icon.png'])
+  await cp(path.join(ROOT, 'tools/site/static', file), path.join(OUT, file));
+// Every page but the 404, for search engines. On a project site robots.txt is not read (crawlers look only at the
+// domain root), so the sitemap is submitted in Google Search Console and Bing Webmaster Tools instead.
+const pages = written.filter((out) => out.endsWith('.html') && out !== '404.html');
+await write(
+  'sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
+    .map((out) => `  <url><loc>${pageUrl(out)}</loc></url>`)
+    .join('\n')}\n</urlset>\n`,
+);
 await cp(path.join(ROOT, 'LICENSE'), path.join(OUT, 'LICENSE'));
 
 console.log(`✔ site: ${written.length} files in site/, ${entries.length} of them type pages`);
