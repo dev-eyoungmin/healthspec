@@ -19,9 +19,14 @@ export type Instant = Date | string;
 export interface SourceFilter {
   /** Omit records whose recordingMethod is `manual`. */
   excludeManual?: boolean;
-  /** Only records written by these app ids (bundle identifier / package name). */
+  /** Only records written by these app ids (bundle identifier / package name). `'self'` is the calling app. */
   apps?: string[];
+  /** Omit records written by these app ids. `'self'` is the calling app. Applied after `apps`. */
+  excludeApps?: string[];
 }
+
+/** In `SourceFilter.apps` / `excludeApps`: the app making the call, whatever its bundle id or package name. */
+export const SELF_APP = 'self';
 
 /** SPEC §5.1 — the range is [start, end); interval records overlapping it are returned whole. */
 export interface ReadQuery {
@@ -45,6 +50,16 @@ export interface AggregateQuery {
   field?: string;
 }
 
+/** `aggregateMany`: several functions over the same buckets. */
+export type AggregateManyQuery = Omit<AggregateQuery, 'fn'> & { fns: AggregateFn[] };
+
+export interface AggregateManyResult {
+  start: string;
+  end: string;
+  /** One entry per requested function; `null` for an empty bucket, as in `aggregate`. */
+  values: Partial<Record<AggregateFn, number | null>>;
+}
+
 export interface AggregateResult {
   start: string;
   end: string;
@@ -63,6 +78,12 @@ export interface PermissionRequest {
   /** Read user characteristics (getProfile). HealthKit prompts for them; Health Connect has none. */
   profile?: boolean;
 }
+
+/**
+ * Whether `requestPermissions` with the same request would show the platform's permission UI (SPEC §3.4).
+ * `unknown` when the platform cannot tell.
+ */
+export type PermissionRequestStatus = 'should_request' | 'unnecessary' | 'unknown';
 
 export interface PermissionResult {
   read: Partial<Record<HealthType, PermissionStatus>>;
@@ -91,7 +112,11 @@ export interface ChangeSet<T extends HealthType = HealthType> {
 export interface ChangeEvent {
   types: HealthType[];
 }
-export type ChangeHandler = (event: ChangeEvent) => void;
+/**
+ * Called when the types changed. A handler that returns a promise keeps the platform's delivery open until it settles
+ * (HealthKit background delivery waits for it, up to about 25 seconds), so the app can sync before it is suspended.
+ */
+export type ChangeHandler = (event: ChangeEvent) => unknown;
 export type Unsubscribe = () => void;
 
 /** SPEC §9 — a provider's promise to the conformance suite. */
@@ -115,6 +140,40 @@ export interface Capabilities {
   revokePermissions: boolean;
   /** preferredUnits() */
   preferredUnits: boolean;
+  /** permissionRequestStatus() */
+  requestStatus: boolean;
+  /** readRaw() / requestRawPermissions() */
+  raw: boolean;
+}
+
+/**
+ * readRaw: a platform data type by its native identifier, for data the specification does not model yet. Outside the
+ * specification's guarantees: no canonical units unless you ask for one, no validation, no cross-platform meaning.
+ */
+export interface RawQuery {
+  /** HealthKit: an HKQuantityTypeIdentifier… or HKCategoryTypeIdentifier… string. */
+  identifier: string;
+  start: Instant;
+  end: Instant;
+  /** Quantity types: the unit to report values in, as HealthKit spells it (e.g. "count/min", "dBASPL"). Default: the user's preferred unit. */
+  unit?: string;
+  sources?: SourceFilter;
+  limit?: number;
+  order?: 'asc' | 'desc';
+}
+
+export interface RawRecord {
+  id: string;
+  identifier: string;
+  start: string;
+  end: string;
+  /** Quantity samples. */
+  value?: number;
+  unit?: string;
+  /** Category samples: the platform's raw enum value. */
+  category?: number;
+  source: HealthSource;
+  metadata: Record<string, string>;
 }
 
 /** A record about to be written: the store assigns `id`; the provider completes `source`. */
@@ -153,4 +212,10 @@ export interface Provider {
   revokePermissions?(): Promise<void>;
   /** The user's preferred display unit per type, as a unit symbol (HealthKit only). */
   preferredUnits?(types: HealthType[]): Promise<Partial<Record<HealthType, string>>>;
+  /** Whether requesting these permissions would prompt the user; never prompts itself. */
+  permissionRequestStatus?(request: PermissionRequest): Promise<PermissionRequestStatus>;
+  /** Asks to read native data types by identifier (see RawQuery). */
+  requestRawPermissions?(identifiers: string[]): Promise<void>;
+  /** Reads a native data type by identifier (see RawQuery). */
+  readRaw?(query: RawQuery): Promise<RawRecord[]>;
 }

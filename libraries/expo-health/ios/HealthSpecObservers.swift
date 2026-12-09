@@ -9,6 +9,10 @@ import UIKit
  be set up while the app finishes launching, before JavaScript runs. Identifiers registered for background
  delivery are therefore persisted, and `HealthSpecAppDelegateSubscriber` re-creates their observers at launch.
  A change that arrives while nothing in JavaScript is listening is kept until `takePending()`.
+
+ HealthKit expects its completion handler once the app has handled an update, and stops background delivery for
+ apps that never call it. Each update is a delivery: its completion handler is held, with a background task to
+ keep the app running, until JavaScript reports the subscribers done (`finish`) or `deliveryTimeout` passes.
  */
 final class HealthSpecObservers {
   static let shared = HealthSpecObservers()
@@ -21,7 +25,12 @@ final class HealthSpecObservers {
   private var queries: [String: HKObserverQuery] = [:]
   private var launchQueries: [String: HKObserverQuery] = [:]
   private var pending = Set<String>()
+  private var pendingDeliveries: [String] = []
+  private var completions: [String: () -> Void] = [:]
   private var listening = false
+
+  /// HealthKit allows about 30 seconds for a background update; finish before it gives up on the app.
+  static let deliveryTimeout: TimeInterval = 25
 
   var backgroundIdentifiers: [String] {
     UserDefaults.standard.stringArray(forKey: Self.backgroundKey) ?? []
@@ -41,13 +50,38 @@ final class HealthSpecObservers {
     lock.unlock()
   }
 
-  /// Identifiers that changed while nothing was listening; clears them.
-  func takePending() -> [String] {
+  /// Identifiers that changed while nothing was listening, and the deliveries waiting on them; clears both.
+  func takePending() -> (identifiers: [String], deliveries: [String]) {
     lock.lock()
     defer { lock.unlock() }
-    let out = pending.sorted()
+    let out = (pending.sorted(), pendingDeliveries)
     pending.removeAll()
+    pendingDeliveries.removeAll()
     return out
+  }
+
+  /// Tells HealthKit a delivery has been handled. Safe to call twice; the second call does nothing.
+  func finish(_ delivery: String) {
+    lock.lock()
+    let completion = completions.removeValue(forKey: delivery)
+    lock.unlock()
+    completion?()
+  }
+
+  func finishAll() {
+    lock.lock()
+    let all = Array(completions.values)
+    completions.removeAll()
+    pendingDeliveries.removeAll()
+    lock.unlock()
+    all.forEach { $0() }
+  }
+
+  /// Identifiers registered for background delivery, as `disableAll` forgets them.
+  func clearBackground() {
+    lock.lock()
+    defer { lock.unlock() }
+    UserDefaults.standard.removeObject(forKey: Self.backgroundKey)
   }
 
   /// A foreground observer for a JavaScript subscription. Returns its id.
@@ -95,19 +129,34 @@ final class HealthSpecObservers {
   private func makeQuery(_ type: HKSampleType) -> HKObserverQuery {
     let identifier = type.identifier
     return HKObserverQuery(sampleType: type, predicate: nil) { [weak self] _, completion, error in
-      if error == nil { self?.record(identifier) }
-      // HealthKit only needs to know the update was received; JavaScript fetches the data through changes().
-      completion()
+      guard let self, error == nil else {
+        completion()
+        return
+      }
+      self.record(identifier, completion)
     }
   }
 
-  private func record(_ identifier: String) {
+  private func record(_ identifier: String, _ completion: @escaping HKObserverQueryCompletionHandler) {
+    let delivery = UUID().uuidString
+    // A background task keeps the app running while JavaScript handles the update; it ends with the delivery.
+    var task = UIBackgroundTaskIdentifier.invalid
+    let done = {
+      completion()
+      if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
+    }
+    task = UIApplication.shared.beginBackgroundTask(withName: "dev.healthspec.delivery") { [weak self] in self?.finish(delivery) }
     lock.lock()
+    completions[delivery] = done
     let deliver = listening
-    if !deliver { pending.insert(identifier) }
+    if !deliver {
+      pending.insert(identifier)
+      pendingDeliveries.append(delivery)
+    }
     lock.unlock()
+    DispatchQueue.global().asyncAfter(deadline: .now() + Self.deliveryTimeout) { [weak self] in self?.finish(delivery) }
     if deliver {
-      NotificationCenter.default.post(name: Self.changed, object: nil, userInfo: ["identifier": identifier])
+      NotificationCenter.default.post(name: Self.changed, object: nil, userInfo: ["identifier": identifier, "deliveryId": delivery])
     }
   }
 }

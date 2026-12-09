@@ -214,3 +214,53 @@ test('Personal Health Record types, routes, readById, settings and revocation', 
   assert.deepEqual((await p.getPermissions(['steps'])).read, { steps: 'denied' });
   await assert.rejects(p.requestPermissions({ read: ['steps'], write: ['clinical_immunization'] }), code('NOT_SUPPORTED'));
 });
+
+test("source filters: 'self' becomes this app's package; excludeApps leaves apps out", async () => {
+  const fake = new FakeHealthConnect();
+  fake.add('steps', { start: at(9), end: at(10), value: { count: 1200 }, source: { app: { id: 'com.example.watch' }, recordingMethod: 'automatic' } });
+  fake.add('steps', { start: at(10), end: at(11), value: { count: 50 }, source: { app: { id: 'com.example.app' }, recordingMethod: 'manual' } });
+  const p = new HealthConnectProvider(fake);
+  await p.requestPermissions({ read: ['steps'] });
+  const mine = await p.read('steps', { ...day, sources: { apps: ['self'] } });
+  assert.deepEqual(mine.map((r) => r.value.count), [50]);
+  const others = await p.read('steps', { ...day, sources: { excludeApps: ['self'] } });
+  assert.deepEqual(others.map((r) => r.value.count), [1200]);
+  const opts = fake.calls.filter((c) => c.fn === 'readRecords').map((c) => c.args[1]);
+  assert.deepEqual(opts[0], { start: day.start.toISOString(), end: at(24), ascending: true, apps: ['com.example.app'] });
+  assert.deepEqual((opts[1] as { excludeApps?: string[] }).excludeApps, ['com.example.app']);
+  await p.aggregate('steps', { ...day, fn: 'sum', sources: { excludeApps: ['com.example.watch'] } });
+  const agg = fake.calls.find((c) => c.fn === 'aggregate')!.args[1] as { excludeApps?: string[] };
+  assert.deepEqual(agg.excludeApps, ['com.example.watch']);
+});
+
+test('permissionRequestStatus compares the request with what is granted', async () => {
+  const fake = new FakeHealthConnect();
+  const p = new HealthConnectProvider(fake);
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'] }), 'should_request');
+  assert.equal(fake.calls.filter((c) => c.fn === 'requestPermissions').length, 0);
+  await p.requestPermissions({ read: ['steps'] });
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'] }), 'unnecessary');
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'should_request');
+});
+
+test('planned exercise: gated by the device feature, written and read back in spec shape', async () => {
+  const fake = new FakeHealthConnect();
+  fake.deviceFeatures = { ...fake.deviceFeatures, PLANNED_EXERCISE: false };
+  assert.ok(!new HealthConnectProvider(fake).capabilities().types.includes('planned_exercise_session'));
+  const on = new FakeHealthConnect();
+  const p = new HealthConnectProvider(on);
+  assert.ok(p.capabilities().write.includes('planned_exercise_session'));
+  await p.requestPermissions({ read: ['planned_exercise_session'], write: ['planned_exercise_session'] });
+  const plan = {
+    activity: 'running',
+    title: 'Intervals',
+    blocks: [{ repetitions: 4, steps: [{ activity: 'running', phase: 'active', goal: { type: 'distance', meters: 400 }, targets: [{ type: 'heart_rate', minBpm: 150, maxBpm: 170 }] }] }],
+  } as const;
+  await p.write([{ type: 'planned_exercise_session', start: at(18), end: at(19), value: plan }]);
+  const sent = on.calls.find((c) => c.fn === 'insertRecords')!.args[0] as Array<{ type: string; value: unknown }>;
+  assert.equal(sent[0]!.type, 'planned_exercise_session');
+  assert.deepEqual(sent[0]!.value, plan);
+  await assert.rejects(p.write([{ type: 'planned_exercise_session', start: at(18), end: at(19), value: { activity: 'running', blocks: [{ repetitions: 0, steps: [] }] } as never }]), code('INVALID_ARGUMENT'));
+  const asked = on.calls.find((c) => c.fn === 'requestPermissions')!.args[0] as string[];
+  assert.deepEqual([...asked].sort(), ['android.permission.health.READ_PLANNED_EXERCISE', 'android.permission.health.WRITE_PLANNED_EXERCISE']);
+});

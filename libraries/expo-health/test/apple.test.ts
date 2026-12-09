@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { HealthStore, decodeCursor, encodeCursor, isHealthError } from '@healthspec/core';
+import { validateRecord } from '@healthspec/schema';
 import { AppleHealthProvider, deriveSleepSessions } from '../src/AppleHealthProvider.js';
 import type { HKSaveSample } from '../src/native.js';
 import { FakeApple } from './fakes.js';
@@ -341,6 +342,20 @@ test('series types are excluded from generic operations and capabilities', async
   await assert.rejects(p.read('exercise_route', day), code('NOT_SUPPORTED'));
 });
 
+test('audiograms: per-ear thresholds by frequency, one ear may be missing; read-only', async () => {
+  const fake = new FakeApple();
+  fake.add('HKDataTypeIdentifierAudiogram', { start: at(8), end: at(8, 0.25), audiogram: [{ frequency: 1000, left: 5, right: 10 }, { frequency: 4000, right: 35 }] });
+  const p = new AppleHealthProvider(fake);
+  await p.requestPermissions({ read: ['audiogram'] });
+  const [a] = await p.read('audiogram', day);
+  assert.deepEqual(a!.value, { points: [{ frequencyHz: 1000, leftEarDbHL: 5, rightEarDbHL: 10 }, { frequencyHz: 4000, rightEarDbHL: 35 }] });
+  assert.deepEqual(validateRecord(a!), []);
+  assert.ok(fake.calls.some((c) => c.fn === 'querySamples' && (c.args[0] as { kind?: string }).kind === 'audiogram'));
+  await assert.rejects(p.write([{ type: 'audiogram', start: at(0), end: at(1), value: { points: [] } }]), code('NOT_SUPPORTED'));
+  const changes = await p.changes('audiogram');
+  assert.equal(changes.upserts.length, 1);
+});
+
 test('special HealthKit data: ECG, state of mind, heartbeat series, clinical records', async () => {
   const fake = new FakeApple();
   fake.add('HKDataTypeIdentifierElectrocardiogram', { start: at(8), end: at(8, 0.5), ecg: { classification: 1, symptomsStatus: 1, averageHeartRate: 64, samplingFrequency: 512, voltageCount: 15360 } });
@@ -455,6 +470,59 @@ test('changes observed before JavaScript listened are delivered to the first sub
   assert.deepEqual(events, [['steps']]);
 });
 
+test('a delivery stays open until async handlers settle, then HealthKit is told', async () => {
+  const fake = new FakeApple();
+  fake.pending = [STEPS];
+  fake.pendingDeliveries = ['launch-1'];
+  const p = new AppleHealthProvider(fake);
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  const off = p.subscribe(['steps'], () => gate);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(fake.finished, [], 'held while the handler runs');
+  release();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(fake.finished, ['launch-1']);
+  fake.emit(STEPS, 'live-1');
+  fake.emit('HKQuantityTypeIdentifierBodyMass', 'live-2');
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual([...fake.finished].sort(), ['launch-1', 'live-1', 'live-2'], 'deliveries nobody handles finish too');
+  off();
+});
+
+test('a failing handler does not keep the delivery open or stop other handlers', async () => {
+  const fake = new FakeApple();
+  const p = new AppleHealthProvider(fake);
+  const seen: string[] = [];
+  const warn = console.warn;
+  console.warn = () => undefined;
+  try {
+    const a = p.subscribe(['steps'], () => Promise.reject(new Error('boom')));
+    const b = p.subscribe(['steps'], () => void seen.push('b'));
+    fake.emit(STEPS, 'd-1');
+    await new Promise((r) => setTimeout(r, 5));
+    assert.deepEqual(seen, ['b']);
+    assert.deepEqual(fake.finished, ['d-1']);
+    a();
+    b();
+  } finally {
+    console.warn = warn;
+  }
+});
+
+test('background delivery: weekly frequency, the registered types, and disabling all', async () => {
+  const fake = new FakeApple();
+  const p = new AppleHealthProvider(fake, { backgroundFrequency: 'weekly' });
+  await p.requestPermissions({ read: ['steps', 'heart_rate'], background: true });
+  const off = p.subscribe(['steps', 'heart_rate'], () => undefined);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(fake.calls.filter((c) => c.fn === 'enableBackgroundDelivery').every((c) => c.args[2] === 'weekly'));
+  assert.deepEqual(p.backgroundDeliveryTypes(), ['heart_rate', 'steps']);
+  await p.disableAllBackgroundDelivery();
+  assert.deepEqual(p.backgroundDeliveryTypes(), []);
+  off();
+});
+
 test('reading workouts also asks for their routes', async () => {
   const fake = new FakeApple();
   const p = new AppleHealthProvider(fake);
@@ -462,6 +530,30 @@ test('reading workouts also asks for their routes', async () => {
   const read = fake.calls.find((c) => c.fn === 'requestAuthorization')!.args[0] as string[];
   assert.ok(read.includes('HKWorkoutRouteTypeIdentifier'));
   assert.ok(!read.includes('HKDataTypeIdentifierMedicationDoseEvent'), 'dose events use per-object authorization');
+});
+
+test('permissionRequestStatus says whether the sheet would show, without showing it', async () => {
+  const fake = new FakeApple();
+  const p = new AppleHealthProvider(fake);
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'should_request');
+  assert.equal(fake.calls.filter((c) => c.fn === 'requestAuthorization').length, 0);
+  await p.requestPermissions({ read: ['steps'], write: ['weight'] });
+  assert.equal(await p.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'unnecessary');
+  assert.equal(await p.permissionRequestStatus({ read: ['steps', 'heart_rate'] }), 'should_request');
+});
+
+test("excludeApps reaches HealthKit, with 'self' left for the native side to resolve", async () => {
+  const fake = new FakeApple();
+  fake.add(STEPS, { start: at(9), end: at(10), value: 1200 });
+  fake.add(STEPS, { start: at(10), end: at(11), value: 50, sourceBundleId: fake.bundleIdentifier() });
+  const p = new AppleHealthProvider(fake);
+  await p.requestPermissions({ read: ['steps'] });
+  const others = await p.read('steps', { ...day, sources: { excludeApps: ['self'] } });
+  assert.deepEqual(others.map((r) => r.value.count), [1200]);
+  const opts = fake.calls.find((c) => c.fn === 'querySamples')!.args[0] as { excludeSourceBundleIds?: string[] };
+  assert.deepEqual(opts.excludeSourceBundleIds, ['self']);
+  const sum = await p.aggregate('steps', { ...day, fn: 'sum', sources: { excludeApps: ['self'] } });
+  assert.equal(sum[0]!.value, 1200);
 });
 
 test('aggregate passes the app filter to HealthKit statistics', async () => {
@@ -472,4 +564,28 @@ test('aggregate passes the app filter to HealthKit statistics', async () => {
   const opts = fake.calls.find((c) => c.fn === 'statistics')!.args[0] as { sourceBundleIds?: string[] };
   assert.deepEqual(opts.sourceBundleIds, ['com.example.watch']);
   await assert.rejects(p.aggregate('steps', { ...day, fn: 'sum', field: 'kilometers' }), code('INVALID_ARGUMENT'));
+});
+
+test('readRaw: HealthKit identifiers outside the spec, in the unit asked for or the preferred one', async () => {
+  const fake = new FakeApple();
+  const ID = 'HKQuantityTypeIdentifierSomethingNew';
+  fake.add(ID, { start: at(8), end: at(8), value: 3.5 });
+  fake.add('HKCategoryTypeIdentifierSomethingElse', { start: at(9), end: at(10), category: 2 });
+  const store = new HealthStore(new AppleHealthProvider(fake));
+  await store.requestRawPermissions([ID]);
+  assert.deepEqual(fake.calls.find((c) => c.fn === 'requestAuthorization')!.args, [[ID], []]);
+  const [q] = await store.readRaw({ identifier: ID, ...day, unit: 'count/min' });
+  assert.deepEqual({ id: q!.id, value: q!.value, unit: q!.unit, identifier: q!.identifier }, { id: q!.id, value: 3.5, unit: 'count/min', identifier: ID });
+  const opts = fake.calls.filter((c) => c.fn === 'querySamples').at(-1)!.args[0] as { kind: string; unit?: string };
+  assert.deepEqual([opts.kind, opts.unit], ['quantity', 'count/min']);
+  const [c] = await store.readRaw({ identifier: 'HKCategoryTypeIdentifierSomethingElse', ...day });
+  assert.equal(c!.category, 2);
+  assert.equal(c!.value, undefined);
+  await assert.rejects(store.readRaw({ identifier: 'HKWorkoutTypeIdentifier', ...day }), code('INVALID_ARGUMENT'));
+});
+
+test('readRaw is NOT_SUPPORTED where every type is modelled (mock)', async () => {
+  const { MockProvider } = await import('@healthspec/core');
+  const store = new HealthStore(new MockProvider({ seed: false }));
+  await assert.rejects(store.readRaw({ identifier: 'HKQuantityTypeIdentifierStepCount', ...day }), code('NOT_SUPPORTED'));
 });

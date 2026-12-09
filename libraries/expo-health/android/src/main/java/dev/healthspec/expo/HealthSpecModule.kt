@@ -154,6 +154,7 @@ class HealthSpecModule : Module() {
           options["ascending"] as? Boolean ?: true,
           limit,
           options["excludeManual"] as? Boolean ?: false,
+          excluded(options),
         )
         if (limit != null) records.take(limit) else records
       }
@@ -163,7 +164,7 @@ class HealthSpecModule : Module() {
       guarded {
         val spec = HealthSpecTypes.require(type)
         Aggregation.aggregate(client, type, spec, options) { start, end, origins, excludeManual ->
-          readAll(spec, start, end, origins, true, null, excludeManual)
+          readAll(spec, start, end, origins, true, null, excludeManual, excluded(options))
         }
       }
     }
@@ -299,7 +300,7 @@ class HealthSpecModule : Module() {
         out += Serialization.medicalResourceToJson(resource)
         if (limit != null && out.size >= limit) return out
       }
-      val next = response.nextPageToken ?: break
+      val next = response.nextPageToken.takeUnless { it.isNullOrEmpty() } ?: break
       response = client.readMedicalResources(ReadMedicalResourcesPageRequest(next))
     }
     return out
@@ -318,6 +319,7 @@ class HealthSpecModule : Module() {
   private fun features(): Map<String, Boolean> {
     val names = mapOf(
       "MINDFULNESS_SESSION" to HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION,
+      "PLANNED_EXERCISE" to HealthConnectFeatures.FEATURE_PLANNED_EXERCISE,
       "SKIN_TEMPERATURE" to HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE,
       "PERSONAL_HEALTH_RECORD" to HealthConnectFeatures.FEATURE_PERSONAL_HEALTH_RECORD,
       "READ_HEALTH_DATA_IN_BACKGROUND" to HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND,
@@ -331,6 +333,10 @@ class HealthSpecModule : Module() {
 
   private fun origins(options: Map<String, Any?>): Set<DataOrigin> =
     (options["apps"] as? List<*>)?.map { DataOrigin(it.toString()) }?.toSet() ?: emptySet()
+
+  /** Packages whose records are left out. Health Connect filters only by inclusion, so this applies after reading. */
+  private fun excluded(options: Map<String, Any?>): Set<String> =
+    (options["excludeApps"] as? List<*>)?.map { it.toString() }?.toSet() ?: emptySet()
 
   @Suppress("UNCHECKED_CAST")
   private suspend fun readOne(spec: TypeSpec, id: String): Record? = try {
@@ -372,6 +378,7 @@ class HealthSpecModule : Module() {
     ascending: Boolean,
     limit: Int?,
     excludeManual: Boolean,
+    excludedApps: Set<String> = emptySet(),
   ): List<Map<String, Any?>> {
     val recordType = spec.recordClass as KClass<Record>
     val window = Serialization.Window(start, end)
@@ -390,9 +397,11 @@ class HealthSpecModule : Module() {
       )
       for (record in response.records) {
         if (excludeManual && record.metadata.recordingMethod == Metadata.RECORDING_METHOD_MANUAL_ENTRY) continue
+        if (record.metadata.dataOrigin.packageName in excludedApps) continue
         out += Serialization.toJson(record, if (spec.series) window else null, ascending)
       }
-      pageToken = response.pageToken
+      // The last page may carry "" rather than null (Health Connect read-data guide).
+      pageToken = response.pageToken.takeUnless { it.isNullOrEmpty() }
     } while (pageToken != null && (limit == null || out.size < limit))
     return out
   }

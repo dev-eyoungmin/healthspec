@@ -5,7 +5,7 @@
 
 // ---------------------------------------------------------------- Apple HealthKit (thin bridge)
 
-export type HKKind = 'quantity' | 'category' | 'correlation' | 'workout' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'clinical' | 'medicationDose';
+export type HKKind = 'quantity' | 'category' | 'correlation' | 'workout' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'clinical' | 'medicationDose' | 'audiogram';
 
 export interface HKSample {
   uuid: string;
@@ -24,6 +24,8 @@ export interface HKSample {
   objects?: HKSample[];
   /** electrocardiograms */
   ecg?: { classification: number; symptomsStatus: number; averageHeartRate?: number; samplingFrequency?: number; voltageCount: number };
+  /** HKAudiogramSample sensitivity points: Hz and dB HL per ear */
+  audiogram?: Array<{ frequency: number; left?: number; right?: number }>;
   /** heartbeat series: number of beats (beats themselves come from heartbeatSeries(uuid)) */
   heartbeatCount?: number;
   /** state of mind (iOS 18) */
@@ -53,6 +55,8 @@ export interface HKQueryOptions {
   ascending: boolean;
   excludeUserEntered?: boolean;
   sourceBundleIds?: string[];
+  /** omit samples from these apps; `self` is this app */
+  excludeSourceBundleIds?: string[];
   /** restrict to these object UUIDs (readById) */
   uuids?: string[];
 }
@@ -70,6 +74,8 @@ export interface HKStatisticsOptions {
   excludeUserEntered?: boolean;
   /** only samples from these apps; HealthKit still de-duplicates among them */
   sourceBundleIds?: string[];
+  /** omit samples from these apps; `self` is this app */
+  excludeSourceBundleIds?: string[];
 }
 
 export interface HKStatistic {
@@ -165,6 +171,8 @@ export interface AppleHealthNative {
   /** Rejects (instead of crashing) when a type may not be shared or a usage description is missing. */
   requestAuthorization(read: string[], write: string[]): Promise<void>;
   authorizationStatus(identifiers: string[]): Promise<Record<string, HKAuthorizationStatus>>;
+  /** HKHealthStore.getRequestStatusForAuthorization: whether requestAuthorization would show the sheet. */
+  authorizationRequestStatus(read: string[], write: string[]): Promise<'should_request' | 'unnecessary' | 'unknown'>;
   querySamples(options: HKQueryOptions): Promise<HKSample[]>;
   statistics(options: HKStatisticsOptions): Promise<HKStatistic[]>;
   anchoredQuery(options: HKAnchoredOptions): Promise<HKAnchoredResult>;
@@ -172,12 +180,20 @@ export interface AppleHealthNative {
   save(samples: HKSaveSample[]): Promise<string[]>;
   deleteObjects(identifier: string, kind: HKKind, uuids: string[]): Promise<number>;
   deleteByRange(identifier: string, kind: HKKind, start: string, end: string): Promise<number>;
-  enableBackgroundDelivery(identifier: string, kind: HKKind, frequency: 'immediate' | 'hourly' | 'daily'): Promise<boolean>;
+  enableBackgroundDelivery(identifier: string, kind: HKKind, frequency: 'immediate' | 'hourly' | 'daily' | 'weekly'): Promise<boolean>;
   disableBackgroundDelivery(identifier: string, kind: HKKind): Promise<boolean>;
+  disableAllBackgroundDelivery(): Promise<boolean>;
+  /** Identifiers registered for background delivery, persisted across launches. */
+  backgroundDeliveryIdentifiers(): string[];
+  /** The subscribers have handled a delivery: HealthKit's completion handler runs now. */
+  finishDelivery(deliveryId: string): void;
   startObserving(identifier: string, kind: HKKind): Promise<string>;
   stopObserving(observerId: string): Promise<void>;
-  /** Identifiers whose observers fired while no JavaScript listener was attached (e.g. a background launch). Clears them. */
-  pendingChanges(): string[];
+  /**
+   * Identifiers whose observers fired while no JavaScript listener was attached (e.g. a background launch), and the
+   * deliveries waiting on them. Clears both.
+   */
+  pendingChanges(): { identifiers: string[]; deliveries: string[] };
   // ---- non-sample data
   characteristics(): Promise<HKCharacteristics>;
   preferredUnits(identifiers: string[]): Promise<Record<string, string>>;
@@ -188,7 +204,7 @@ export interface AppleHealthNative {
   requestMedicationsAuthorization(): Promise<void>;
   medications(): Promise<HKMedication[]>;
   openHealthApp(): Promise<void>;
-  addListener(event: 'onChange', listener: (event: { identifier: string }) => void): { remove(): void };
+  addListener(event: 'onChange', listener: (event: { identifier: string; deliveryId?: string }) => void): { remove(): void };
 }
 
 // ---------------------------------------------------------------- Android Health Connect (records arrive spec-shaped)
@@ -216,6 +232,8 @@ export interface HCReadOptions {
   ascending: boolean;
   excludeManual?: boolean;
   apps?: string[];
+  /** omit records from these packages */
+  excludeApps?: string[];
 }
 
 export interface HCAggregateOptions {
@@ -227,6 +245,8 @@ export interface HCAggregateOptions {
   zone: string;
   excludeManual?: boolean;
   apps?: string[];
+  /** omit records from these packages */
+  excludeApps?: string[];
 }
 
 export interface HCAggregateBucket {
@@ -249,7 +269,7 @@ export interface HCInsertRecord {
 }
 
 /** HealthConnectFeatures.FEATURE_* this module reports on. */
-export type HCFeature = 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD' | 'READ_HEALTH_DATA_IN_BACKGROUND' | 'READ_HEALTH_DATA_HISTORY';
+export type HCFeature = 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD' | 'PLANNED_EXERCISE' | 'READ_HEALTH_DATA_IN_BACKGROUND' | 'READ_HEALTH_DATA_HISTORY';
 
 /** A Personal Health Record resource as Health Connect stores it: timestamps and names live inside `fhir`. */
 export interface HCMedicalResource {

@@ -15,10 +15,10 @@ export interface Counterpart {
 
 /** Types both platforms persist (38). */
 export type CrossPlatformType = "active_energy" | "basal_body_temperature" | "blood_glucose" | "blood_pressure" | "body_fat" | "body_temperature" | "cervical_mucus" | "clinical_allergy" | "clinical_condition" | "clinical_immunization" | "clinical_lab_result" | "clinical_medication" | "clinical_procedure" | "clinical_vital_sign" | "cycling_cadence" | "distance" | "exercise_route" | "exercise_session" | "floors_climbed" | "heart_rate" | "height" | "hydration" | "intermenstrual_bleeding" | "lean_body_mass" | "menstruation_flow" | "mindfulness_session" | "nutrition" | "ovulation_test" | "oxygen_saturation" | "respiratory_rate" | "resting_heart_rate" | "sexual_activity" | "sleep_session" | "steps" | "total_energy" | "vo2_max" | "weight" | "wheelchair_pushes";
-/** Types only Apple HealthKit persists (129). */
-export type IosOnlyType = "activity_summary" | "apple_exercise_time" | "apple_move_time" | "apple_sleeping_breathing_disturbances" | "apple_sleeping_wrist_temperature" | "apple_stand_hour" | "apple_stand_time" | "apple_walking_steadiness" | "apple_walking_steadiness_event" | "atrial_fibrillation_burden" | "basal_energy" | "bleeding_after_pregnancy" | "bleeding_during_pregnancy" | "blood_alcohol_content" | "body_mass_index" | "clinical_coverage" | "clinical_note" | "contraceptive" | "cross_country_skiing_speed" | "cycling_functional_threshold_power" | "cycling_power" | "cycling_speed" | "distance_cross_country_skiing" | "distance_cycling" | "distance_downhill_snow_sports" | "distance_paddle_sports" | "distance_rowing" | "distance_skating_sports" | "distance_swimming" | "distance_wheelchair" | "electrocardiogram" | "electrodermal_activity" | "environmental_audio_exposure" | "environmental_audio_exposure_event" | "environmental_sound_reduction" | "estimated_workout_effort_score" | "forced_expiratory_volume_1" | "forced_vital_capacity" | "handwashing_event" | "headphone_audio_exposure" | "headphone_audio_exposure_event" | "heart_rate_recovery_one_minute" | "heartbeat_series" | "high_heart_rate_event" | "hrv_sdnn" | "infrequent_menstrual_cycles" | "inhaler_usage" | "insulin_delivery" | "irregular_heart_rhythm_event" | "irregular_menstrual_cycles" | "lactation" | "low_cardio_fitness_event" | "low_heart_rate_event" | "medication_dose" | "nike_fuel" | "number_of_alcoholic_beverages" | "number_of_times_fallen" | "paddle_sports_speed" | "peak_expiratory_flow_rate" | "peripheral_perfusion_index" | "persistent_intermenstrual_bleeding" | "physical_effort" | "pregnancy" | "pregnancy_test" | "progesterone_test" | "prolonged_menstrual_periods" | "rowing_speed" | "running_ground_contact_time" | "running_power" | "running_speed" | "running_stride_length" | "running_vertical_oscillation" | "six_minute_walk_distance" | "sleep_apnea_event" | "stair_ascent_speed" | "stair_descent_speed" | "state_of_mind" | "swimming_stroke_count" | "symptom_abdominal_cramps" | "symptom_acne" | "symptom_appetite_changes" | "symptom_bladder_incontinence" | "symptom_bloating" | "symptom_breast_pain" | "symptom_chest_tightness_or_pain" | "symptom_chills" | "symptom_constipation" | "symptom_coughing" | "symptom_diarrhea" | "symptom_dizziness" | "symptom_dry_skin" | "symptom_fainting" | "symptom_fatigue" | "symptom_fever" | "symptom_generalized_body_ache" | "symptom_hair_loss" | "symptom_headache" | "symptom_heartburn" | "symptom_hot_flashes" | "symptom_loss_of_smell" | "symptom_loss_of_taste" | "symptom_lower_back_pain" | "symptom_memory_lapse" | "symptom_mood_changes" | "symptom_nausea" | "symptom_night_sweats" | "symptom_pelvic_pain" | "symptom_rapid_pounding_or_fluttering_heartbeat" | "symptom_runny_nose" | "symptom_shortness_of_breath" | "symptom_sinus_congestion" | "symptom_skipped_heartbeat" | "symptom_sleep_changes" | "symptom_sore_throat" | "symptom_vaginal_dryness" | "symptom_vomiting" | "symptom_wheezing" | "time_in_daylight" | "toothbrushing_event" | "underwater_depth" | "uv_exposure" | "waist_circumference" | "walking_asymmetry" | "walking_double_support" | "walking_heart_rate_average" | "walking_speed" | "walking_step_length" | "water_temperature" | "workout_effort_score";
-/** Types only Android Health Connect persists (15). */
-export type AndroidOnlyType = "basal_metabolic_rate" | "body_water_mass" | "bone_mass" | "clinical_personal_details" | "clinical_practitioner_details" | "clinical_pregnancy" | "clinical_social_history" | "clinical_visit" | "elevation_gained" | "hrv_rmssd" | "menstruation_period" | "power" | "skin_temperature" | "speed" | "steps_cadence";
+/** Types only Apple HealthKit persists (130). */
+export type IosOnlyType = "activity_summary" | "apple_exercise_time" | "apple_move_time" | "apple_sleeping_breathing_disturbances" | "apple_sleeping_wrist_temperature" | "apple_stand_hour" | "apple_stand_time" | "apple_walking_steadiness" | "apple_walking_steadiness_event" | "atrial_fibrillation_burden" | "audiogram" | "basal_energy" | "bleeding_after_pregnancy" | "bleeding_during_pregnancy" | "blood_alcohol_content" | "body_mass_index" | "clinical_coverage" | "clinical_note" | "contraceptive" | "cross_country_skiing_speed" | "cycling_functional_threshold_power" | "cycling_power" | "cycling_speed" | "distance_cross_country_skiing" | "distance_cycling" | "distance_downhill_snow_sports" | "distance_paddle_sports" | "distance_rowing" | "distance_skating_sports" | "distance_swimming" | "distance_wheelchair" | "electrocardiogram" | "electrodermal_activity" | "environmental_audio_exposure" | "environmental_audio_exposure_event" | "environmental_sound_reduction" | "estimated_workout_effort_score" | "forced_expiratory_volume_1" | "forced_vital_capacity" | "handwashing_event" | "headphone_audio_exposure" | "headphone_audio_exposure_event" | "heart_rate_recovery_one_minute" | "heartbeat_series" | "high_heart_rate_event" | "hrv_sdnn" | "infrequent_menstrual_cycles" | "inhaler_usage" | "insulin_delivery" | "irregular_heart_rhythm_event" | "irregular_menstrual_cycles" | "lactation" | "low_cardio_fitness_event" | "low_heart_rate_event" | "medication_dose" | "nike_fuel" | "number_of_alcoholic_beverages" | "number_of_times_fallen" | "paddle_sports_speed" | "peak_expiratory_flow_rate" | "peripheral_perfusion_index" | "persistent_intermenstrual_bleeding" | "physical_effort" | "pregnancy" | "pregnancy_test" | "progesterone_test" | "prolonged_menstrual_periods" | "rowing_speed" | "running_ground_contact_time" | "running_power" | "running_speed" | "running_stride_length" | "running_vertical_oscillation" | "six_minute_walk_distance" | "sleep_apnea_event" | "stair_ascent_speed" | "stair_descent_speed" | "state_of_mind" | "swimming_stroke_count" | "symptom_abdominal_cramps" | "symptom_acne" | "symptom_appetite_changes" | "symptom_bladder_incontinence" | "symptom_bloating" | "symptom_breast_pain" | "symptom_chest_tightness_or_pain" | "symptom_chills" | "symptom_constipation" | "symptom_coughing" | "symptom_diarrhea" | "symptom_dizziness" | "symptom_dry_skin" | "symptom_fainting" | "symptom_fatigue" | "symptom_fever" | "symptom_generalized_body_ache" | "symptom_hair_loss" | "symptom_headache" | "symptom_heartburn" | "symptom_hot_flashes" | "symptom_loss_of_smell" | "symptom_loss_of_taste" | "symptom_lower_back_pain" | "symptom_memory_lapse" | "symptom_mood_changes" | "symptom_nausea" | "symptom_night_sweats" | "symptom_pelvic_pain" | "symptom_rapid_pounding_or_fluttering_heartbeat" | "symptom_runny_nose" | "symptom_shortness_of_breath" | "symptom_sinus_congestion" | "symptom_skipped_heartbeat" | "symptom_sleep_changes" | "symptom_sore_throat" | "symptom_vaginal_dryness" | "symptom_vomiting" | "symptom_wheezing" | "time_in_daylight" | "toothbrushing_event" | "underwater_depth" | "uv_exposure" | "waist_circumference" | "walking_asymmetry" | "walking_double_support" | "walking_heart_rate_average" | "walking_speed" | "walking_step_length" | "water_temperature" | "workout_effort_score";
+/** Types only Android Health Connect persists (16). */
+export type AndroidOnlyType = "basal_metabolic_rate" | "body_water_mass" | "bone_mass" | "clinical_personal_details" | "clinical_practitioner_details" | "clinical_pregnancy" | "clinical_social_history" | "clinical_visit" | "elevation_gained" | "hrv_rmssd" | "menstruation_period" | "planned_exercise_session" | "power" | "skin_temperature" | "speed" | "steps_cadence";
 
 /** Value fields only one platform persists. Everything absent here follows the type's platform support. */
 export const FIELD_PLATFORMS: Partial<Record<HealthType, Record<string, { ios: boolean; android: boolean }>>> = {
@@ -114,6 +114,12 @@ export const FIELD_PLATFORMS: Partial<Record<HealthType, Record<string, { ios: b
   },
   "atrial_fibrillation_burden": {
     "percent": {
+      "ios": true,
+      "android": false
+    }
+  },
+  "audiogram": {
+    "points": {
       "ios": true,
       "android": false
     }
@@ -490,6 +496,10 @@ export const FIELD_PLATFORMS: Partial<Record<HealthType, Record<string, { ios: b
     "notes": {
       "ios": false,
       "android": true
+    },
+    "plannedSessionId": {
+      "ios": false,
+      "android": true
     }
   },
   "forced_expiratory_volume_1": {
@@ -662,6 +672,32 @@ export const FIELD_PLATFORMS: Partial<Record<HealthType, Record<string, { ios: b
     "metsEquivalent": {
       "ios": true,
       "android": false
+    }
+  },
+  "planned_exercise_session": {
+    "activity": {
+      "ios": false,
+      "android": true
+    },
+    "title": {
+      "ios": false,
+      "android": true
+    },
+    "notes": {
+      "ios": false,
+      "android": true
+    },
+    "hasExplicitTime": {
+      "ios": false,
+      "android": true
+    },
+    "completedSessionId": {
+      "ios": false,
+      "android": true
+    },
+    "blocks": {
+      "ios": false,
+      "android": true
     }
   },
   "power": {

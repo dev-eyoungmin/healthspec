@@ -4,6 +4,8 @@ import { counterpartHint, describeType, type SupportReport, type TypeSupport } f
 import { invalidArgument, isHealthError, notSupported } from './errors.js';
 import { assertRange } from './time.js';
 import type {
+  AggregateManyQuery,
+  AggregateManyResult,
   AggregateQuery,
   AggregateResult,
   Capabilities,
@@ -14,7 +16,10 @@ import type {
   Instant,
   NewRecord,
   PermissionRequest,
+  PermissionRequestStatus,
   PermissionResult,
+  RawQuery,
+  RawRecord,
   Provider,
   ReadQuery,
   Unsubscribe,
@@ -29,6 +34,8 @@ import type {
  * synchronous and throw directly.
  */
 export class HealthStore {
+  private readonly subscriptions = new Map<symbol, { types: HealthType[]; unsubscribe: Unsubscribe }>();
+
   constructor(readonly provider: Provider) {}
 
   get id(): string {
@@ -83,6 +90,23 @@ export class HealthStore {
     return this.provider.aggregate(type, query);
   }
 
+  /**
+   * Several aggregate functions over the same range and buckets in one call — e.g. min, max and avg heart rate per
+   * day. Each function is computed as `aggregate` computes it; every function must be supported for the type.
+   */
+  async aggregateMany(type: HealthType, query: AggregateManyQuery): Promise<AggregateManyResult[]> {
+    const { fns, ...rest } = query;
+    const unique = [...new Set(fns)];
+    if (unique.length === 0) throw invalidArgument('fns must name at least one aggregate function');
+    for (const fn of unique) assertAggregateSupported(type, fn);
+    const results = await Promise.all(unique.map((fn) => this.aggregate(type, { ...rest, fn })));
+    return results[0]!.map((bucket, i) => ({
+      start: bucket.start,
+      end: bucket.end,
+      values: Object.fromEntries(unique.map((fn, j) => [fn, results[j]![i]?.value ?? null])),
+    }));
+  }
+
   async write(records: NewRecord[]): Promise<HealthRecord[]> {
     if (records.length === 0) return [];
     const writable = new Set(this.capabilities().write);
@@ -121,7 +145,23 @@ export class HealthStore {
   subscribe(types: HealthType[], handler: ChangeHandler): Unsubscribe {
     for (const t of types) this.assertType(t);
     if (!this.capabilities().subscribe) throw notSupported(`provider "${this.id}" cannot subscribe`);
-    return this.provider.subscribe(types, handler);
+    const key = Symbol('subscription');
+    const off = this.provider.subscribe(types, handler);
+    const unsubscribe = () => {
+      if (this.subscriptions.delete(key)) off();
+    };
+    this.subscriptions.set(key, { types: [...types], unsubscribe });
+    return unsubscribe;
+  }
+
+  /** Types with at least one subscription through this store, sorted. */
+  subscribedTypes(): HealthType[] {
+    return [...new Set([...this.subscriptions.values()].flatMap((s) => s.types))].sort();
+  }
+
+  /** Ends every subscription made through this store. */
+  unsubscribeAll(): void {
+    for (const s of [...this.subscriptions.values()]) s.unsubscribe();
   }
 
   // ---- platform differences (SPEC §2.1)
@@ -201,6 +241,37 @@ export class HealthStore {
   async revokePermissions(): Promise<void> {
     if (!this.capabilities().revokePermissions || !this.provider.revokePermissions) throw notSupported(`provider "${this.id}" cannot revoke permissions`);
     await this.provider.revokePermissions();
+  }
+
+  /**
+   * Whether `requestPermissions(request)` would show the permission UI, without showing it — to decide whether to
+   * explain the request first. `unknown` when the provider cannot tell.
+   */
+  async permissionRequestStatus(request: PermissionRequest): Promise<PermissionRequestStatus> {
+    for (const t of [...(request.read ?? []), ...(request.write ?? [])]) this.assertType(t);
+    if (!this.capabilities().requestStatus || !this.provider.permissionRequestStatus) return 'unknown';
+    return this.provider.permissionRequestStatus(request);
+  }
+
+  /**
+   * Asks to read native data types the specification does not model, by platform identifier. HealthKit only;
+   * NOT_SUPPORTED elsewhere. See `readRaw`.
+   */
+  async requestRawPermissions(identifiers: string[]): Promise<void> {
+    if (!this.capabilities().raw || !this.provider.requestRawPermissions) throw notSupported(`provider "${this.id}" has no raw access`);
+    if (identifiers.length === 0) return;
+    await this.provider.requestRawPermissions(identifiers);
+  }
+
+  /**
+   * Reads a native data type by platform identifier — an escape hatch for data the specification does not model
+   * yet. Records carry the platform's own values and units; nothing here is validated or portable.
+   */
+  async readRaw(query: RawQuery): Promise<RawRecord[]> {
+    if (!this.capabilities().raw || !this.provider.readRaw) throw notSupported(`provider "${this.id}" has no raw access`);
+    if (!query.identifier) throw invalidArgument('identifier is required');
+    assertRange(query.start, query.end);
+    return this.provider.readRaw(query);
   }
 
   async preferredUnits(types: HealthType[]): Promise<Partial<Record<HealthType, string>>> {

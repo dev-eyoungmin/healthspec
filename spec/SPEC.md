@@ -113,6 +113,10 @@ Requesting a type the provider does not support MUST reject with `NOT_SUPPORTED`
 
 Native manifests/entitlements MUST declare exactly the permissions implied by the types an app requests. `HEALTH_CONNECT_PERMISSIONS` and `HEALTHKIT_IDENTIFIERS` in `@healthspec/schema` are the authoritative mapping; the reference config plugin derives declarations from them.
 
+### 3.4 Request status
+
+`permissionRequestStatus({ read, write, background?, history?, profile? })` reports whether `requestPermissions` with the same request would show the platform's permission UI — `should_request`, `unnecessary` or `unknown` — and MUST NOT prompt. Apps use it to explain a request before making it. HealthKit: `getRequestStatusForAuthorization`. Health Connect: `should_request` exactly when a requested permission is not granted. It says nothing about the answer the user gave: on HealthKit a denied read is `unnecessary` too (§3.1).
+
 ---
 
 ## 4. Availability
@@ -135,6 +139,8 @@ read(type, { start, end, sources?, limit?, order?, zone? })
 
 - The range is `[start, end)`. Interval records overlapping the range are returned whole (not clipped). An interval that ends exactly at `start` does not overlap; an instantaneous record at `start` is inside, one at `end` is not.
 - `sources.excludeManual` omits `recordingMethod = manual`. `sources.apps` / `sources.devices` filter by source when the platform can.
+- `sources.excludeApps` omits records written by the listed apps, after `sources.apps` is applied. In both lists the id `self` names the calling app, so an app can ask for "only mine" or "everything but mine" without knowing its own bundle id or package name.
+- Source filters apply before `limit`: a query with `limit: n` returns up to `n` matching records.
 - Results are ordered by `start` ascending unless `order: 'desc'`.
 - `limit` caps the result count; providers MUST NOT silently truncate without `limit`.
 
@@ -270,7 +276,9 @@ Capabilities describe the running device, not the platform in general: a type th
 
 ### 9.1 Optional operations
 
-Beyond the operations above, a provider MAY implement `getProfile`, `readRoute`, `readById`, `openSettings`, `revokePermissions` and `preferredUnits`. Each is announced by the matching `capabilities()` flag and MUST reject with `NOT_SUPPORTED` where that flag is false. Not every platform can offer them: Health Connect has no user characteristics, so an Android provider declares `profile: false`; HealthKit has no permission-revocation API, so an Apple provider declares `revokePermissions: false`.
+Beyond the operations above, a provider MAY implement `getProfile`, `readRoute`, `readById`, `openSettings`, `revokePermissions`, `preferredUnits`, `permissionRequestStatus` (flag `requestStatus`) and `readRaw` / `requestRawPermissions` (flag `raw`). Each is announced by the matching `capabilities()` flag and MUST reject with `NOT_SUPPORTED` where that flag is false. Not every platform can offer them: Health Connect has no user characteristics, so an Android provider declares `profile: false`; HealthKit has no permission-revocation API, so an Apple provider declares `revokePermissions: false`.
+
+`readRaw` reads a platform data type by its native identifier, for data the specification does not model yet. Its records carry the platform's own values and units and are outside every guarantee in this document: no canonical units, no validation, no meaning on the other platform. A provider whose platform types are all modelled (Health Connect) declares `raw: false`.
 
 ### 9.2 Conformance
 

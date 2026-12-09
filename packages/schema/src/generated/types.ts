@@ -24,8 +24,8 @@ export const SLEEP_STAGE_VALUES = ["awake","awake_in_bed","in_bed","out_of_bed",
 
 // ---------------------------------------------------------------- health types
 
-export type HealthType = "active_energy" | "activity_summary" | "apple_exercise_time" | "apple_move_time" | "apple_sleeping_breathing_disturbances" | "apple_sleeping_wrist_temperature" | "apple_stand_hour" | "apple_stand_time" | "apple_walking_steadiness" | "apple_walking_steadiness_event" | "atrial_fibrillation_burden" | "basal_body_temperature" | "basal_energy" | "basal_metabolic_rate" | "bleeding_after_pregnancy" | "bleeding_during_pregnancy" | "blood_alcohol_content" | "blood_glucose" | "blood_pressure" | "body_fat" | "body_mass_index" | "body_temperature" | "body_water_mass" | "bone_mass" | "cervical_mucus" | "clinical_allergy" | "clinical_condition" | "clinical_coverage" | "clinical_immunization" | "clinical_lab_result" | "clinical_medication" | "clinical_note" | "clinical_personal_details" | "clinical_practitioner_details" | "clinical_pregnancy" | "clinical_procedure" | "clinical_social_history" | "clinical_visit" | "clinical_vital_sign" | "contraceptive" | "cross_country_skiing_speed" | "cycling_cadence" | "cycling_functional_threshold_power" | "cycling_power" | "cycling_speed" | "distance" | "distance_cross_country_skiing" | "distance_cycling" | "distance_downhill_snow_sports" | "distance_paddle_sports" | "distance_rowing" | "distance_skating_sports" | "distance_swimming" | "distance_wheelchair" | "electrocardiogram" | "electrodermal_activity" | "elevation_gained" | "environmental_audio_exposure" | "environmental_audio_exposure_event" | "environmental_sound_reduction" | "estimated_workout_effort_score" | "exercise_route" | "exercise_session" | "floors_climbed" | "forced_expiratory_volume_1" | "forced_vital_capacity" | "handwashing_event" | "headphone_audio_exposure" | "headphone_audio_exposure_event" | "heart_rate" | "heart_rate_recovery_one_minute" | "heartbeat_series" | "height" | "high_heart_rate_event" | "hrv_rmssd" | "hrv_sdnn" | "hydration" | "infrequent_menstrual_cycles" | "inhaler_usage" | "insulin_delivery" | "intermenstrual_bleeding" | "irregular_heart_rhythm_event" | "irregular_menstrual_cycles" | "lactation" | "lean_body_mass" | "low_cardio_fitness_event" | "low_heart_rate_event" | "medication_dose" | "menstruation_flow" | "menstruation_period" | "mindfulness_session" | "nike_fuel" | "number_of_alcoholic_beverages" | "number_of_times_fallen" | "nutrition" | "ovulation_test" | "oxygen_saturation" | "paddle_sports_speed" | "peak_expiratory_flow_rate" | "peripheral_perfusion_index" | "persistent_intermenstrual_bleeding" | "physical_effort" | "power" | "pregnancy" | "pregnancy_test" | "progesterone_test" | "prolonged_menstrual_periods" | "respiratory_rate" | "resting_heart_rate" | "rowing_speed" | "running_ground_contact_time" | "running_power" | "running_speed" | "running_stride_length" | "running_vertical_oscillation" | "sexual_activity" | "six_minute_walk_distance" | "skin_temperature" | "sleep_apnea_event" | "sleep_session" | "speed" | "stair_ascent_speed" | "stair_descent_speed" | "state_of_mind" | "steps" | "steps_cadence" | "swimming_stroke_count" | "symptom_abdominal_cramps" | "symptom_acne" | "symptom_appetite_changes" | "symptom_bladder_incontinence" | "symptom_bloating" | "symptom_breast_pain" | "symptom_chest_tightness_or_pain" | "symptom_chills" | "symptom_constipation" | "symptom_coughing" | "symptom_diarrhea" | "symptom_dizziness" | "symptom_dry_skin" | "symptom_fainting" | "symptom_fatigue" | "symptom_fever" | "symptom_generalized_body_ache" | "symptom_hair_loss" | "symptom_headache" | "symptom_heartburn" | "symptom_hot_flashes" | "symptom_loss_of_smell" | "symptom_loss_of_taste" | "symptom_lower_back_pain" | "symptom_memory_lapse" | "symptom_mood_changes" | "symptom_nausea" | "symptom_night_sweats" | "symptom_pelvic_pain" | "symptom_rapid_pounding_or_fluttering_heartbeat" | "symptom_runny_nose" | "symptom_shortness_of_breath" | "symptom_sinus_congestion" | "symptom_skipped_heartbeat" | "symptom_sleep_changes" | "symptom_sore_throat" | "symptom_vaginal_dryness" | "symptom_vomiting" | "symptom_wheezing" | "time_in_daylight" | "toothbrushing_event" | "total_energy" | "underwater_depth" | "uv_exposure" | "vo2_max" | "waist_circumference" | "walking_asymmetry" | "walking_double_support" | "walking_heart_rate_average" | "walking_speed" | "walking_step_length" | "water_temperature" | "weight" | "wheelchair_pushes" | "workout_effort_score";
-export const HEALTH_TYPES = ["active_energy","activity_summary","apple_exercise_time","apple_move_time","apple_sleeping_breathing_disturbances","apple_sleeping_wrist_temperature","apple_stand_hour","apple_stand_time","apple_walking_steadiness","apple_walking_steadiness_event","atrial_fibrillation_burden","basal_body_temperature","basal_energy","basal_metabolic_rate","bleeding_after_pregnancy","bleeding_during_pregnancy","blood_alcohol_content","blood_glucose","blood_pressure","body_fat","body_mass_index","body_temperature","body_water_mass","bone_mass","cervical_mucus","clinical_allergy","clinical_condition","clinical_coverage","clinical_immunization","clinical_lab_result","clinical_medication","clinical_note","clinical_personal_details","clinical_practitioner_details","clinical_pregnancy","clinical_procedure","clinical_social_history","clinical_visit","clinical_vital_sign","contraceptive","cross_country_skiing_speed","cycling_cadence","cycling_functional_threshold_power","cycling_power","cycling_speed","distance","distance_cross_country_skiing","distance_cycling","distance_downhill_snow_sports","distance_paddle_sports","distance_rowing","distance_skating_sports","distance_swimming","distance_wheelchair","electrocardiogram","electrodermal_activity","elevation_gained","environmental_audio_exposure","environmental_audio_exposure_event","environmental_sound_reduction","estimated_workout_effort_score","exercise_route","exercise_session","floors_climbed","forced_expiratory_volume_1","forced_vital_capacity","handwashing_event","headphone_audio_exposure","headphone_audio_exposure_event","heart_rate","heart_rate_recovery_one_minute","heartbeat_series","height","high_heart_rate_event","hrv_rmssd","hrv_sdnn","hydration","infrequent_menstrual_cycles","inhaler_usage","insulin_delivery","intermenstrual_bleeding","irregular_heart_rhythm_event","irregular_menstrual_cycles","lactation","lean_body_mass","low_cardio_fitness_event","low_heart_rate_event","medication_dose","menstruation_flow","menstruation_period","mindfulness_session","nike_fuel","number_of_alcoholic_beverages","number_of_times_fallen","nutrition","ovulation_test","oxygen_saturation","paddle_sports_speed","peak_expiratory_flow_rate","peripheral_perfusion_index","persistent_intermenstrual_bleeding","physical_effort","power","pregnancy","pregnancy_test","progesterone_test","prolonged_menstrual_periods","respiratory_rate","resting_heart_rate","rowing_speed","running_ground_contact_time","running_power","running_speed","running_stride_length","running_vertical_oscillation","sexual_activity","six_minute_walk_distance","skin_temperature","sleep_apnea_event","sleep_session","speed","stair_ascent_speed","stair_descent_speed","state_of_mind","steps","steps_cadence","swimming_stroke_count","symptom_abdominal_cramps","symptom_acne","symptom_appetite_changes","symptom_bladder_incontinence","symptom_bloating","symptom_breast_pain","symptom_chest_tightness_or_pain","symptom_chills","symptom_constipation","symptom_coughing","symptom_diarrhea","symptom_dizziness","symptom_dry_skin","symptom_fainting","symptom_fatigue","symptom_fever","symptom_generalized_body_ache","symptom_hair_loss","symptom_headache","symptom_heartburn","symptom_hot_flashes","symptom_loss_of_smell","symptom_loss_of_taste","symptom_lower_back_pain","symptom_memory_lapse","symptom_mood_changes","symptom_nausea","symptom_night_sweats","symptom_pelvic_pain","symptom_rapid_pounding_or_fluttering_heartbeat","symptom_runny_nose","symptom_shortness_of_breath","symptom_sinus_congestion","symptom_skipped_heartbeat","symptom_sleep_changes","symptom_sore_throat","symptom_vaginal_dryness","symptom_vomiting","symptom_wheezing","time_in_daylight","toothbrushing_event","total_energy","underwater_depth","uv_exposure","vo2_max","waist_circumference","walking_asymmetry","walking_double_support","walking_heart_rate_average","walking_speed","walking_step_length","water_temperature","weight","wheelchair_pushes","workout_effort_score"] as const;
+export type HealthType = "active_energy" | "activity_summary" | "apple_exercise_time" | "apple_move_time" | "apple_sleeping_breathing_disturbances" | "apple_sleeping_wrist_temperature" | "apple_stand_hour" | "apple_stand_time" | "apple_walking_steadiness" | "apple_walking_steadiness_event" | "atrial_fibrillation_burden" | "audiogram" | "basal_body_temperature" | "basal_energy" | "basal_metabolic_rate" | "bleeding_after_pregnancy" | "bleeding_during_pregnancy" | "blood_alcohol_content" | "blood_glucose" | "blood_pressure" | "body_fat" | "body_mass_index" | "body_temperature" | "body_water_mass" | "bone_mass" | "cervical_mucus" | "clinical_allergy" | "clinical_condition" | "clinical_coverage" | "clinical_immunization" | "clinical_lab_result" | "clinical_medication" | "clinical_note" | "clinical_personal_details" | "clinical_practitioner_details" | "clinical_pregnancy" | "clinical_procedure" | "clinical_social_history" | "clinical_visit" | "clinical_vital_sign" | "contraceptive" | "cross_country_skiing_speed" | "cycling_cadence" | "cycling_functional_threshold_power" | "cycling_power" | "cycling_speed" | "distance" | "distance_cross_country_skiing" | "distance_cycling" | "distance_downhill_snow_sports" | "distance_paddle_sports" | "distance_rowing" | "distance_skating_sports" | "distance_swimming" | "distance_wheelchair" | "electrocardiogram" | "electrodermal_activity" | "elevation_gained" | "environmental_audio_exposure" | "environmental_audio_exposure_event" | "environmental_sound_reduction" | "estimated_workout_effort_score" | "exercise_route" | "exercise_session" | "floors_climbed" | "forced_expiratory_volume_1" | "forced_vital_capacity" | "handwashing_event" | "headphone_audio_exposure" | "headphone_audio_exposure_event" | "heart_rate" | "heart_rate_recovery_one_minute" | "heartbeat_series" | "height" | "high_heart_rate_event" | "hrv_rmssd" | "hrv_sdnn" | "hydration" | "infrequent_menstrual_cycles" | "inhaler_usage" | "insulin_delivery" | "intermenstrual_bleeding" | "irregular_heart_rhythm_event" | "irregular_menstrual_cycles" | "lactation" | "lean_body_mass" | "low_cardio_fitness_event" | "low_heart_rate_event" | "medication_dose" | "menstruation_flow" | "menstruation_period" | "mindfulness_session" | "nike_fuel" | "number_of_alcoholic_beverages" | "number_of_times_fallen" | "nutrition" | "ovulation_test" | "oxygen_saturation" | "paddle_sports_speed" | "peak_expiratory_flow_rate" | "peripheral_perfusion_index" | "persistent_intermenstrual_bleeding" | "physical_effort" | "planned_exercise_session" | "power" | "pregnancy" | "pregnancy_test" | "progesterone_test" | "prolonged_menstrual_periods" | "respiratory_rate" | "resting_heart_rate" | "rowing_speed" | "running_ground_contact_time" | "running_power" | "running_speed" | "running_stride_length" | "running_vertical_oscillation" | "sexual_activity" | "six_minute_walk_distance" | "skin_temperature" | "sleep_apnea_event" | "sleep_session" | "speed" | "stair_ascent_speed" | "stair_descent_speed" | "state_of_mind" | "steps" | "steps_cadence" | "swimming_stroke_count" | "symptom_abdominal_cramps" | "symptom_acne" | "symptom_appetite_changes" | "symptom_bladder_incontinence" | "symptom_bloating" | "symptom_breast_pain" | "symptom_chest_tightness_or_pain" | "symptom_chills" | "symptom_constipation" | "symptom_coughing" | "symptom_diarrhea" | "symptom_dizziness" | "symptom_dry_skin" | "symptom_fainting" | "symptom_fatigue" | "symptom_fever" | "symptom_generalized_body_ache" | "symptom_hair_loss" | "symptom_headache" | "symptom_heartburn" | "symptom_hot_flashes" | "symptom_loss_of_smell" | "symptom_loss_of_taste" | "symptom_lower_back_pain" | "symptom_memory_lapse" | "symptom_mood_changes" | "symptom_nausea" | "symptom_night_sweats" | "symptom_pelvic_pain" | "symptom_rapid_pounding_or_fluttering_heartbeat" | "symptom_runny_nose" | "symptom_shortness_of_breath" | "symptom_sinus_congestion" | "symptom_skipped_heartbeat" | "symptom_sleep_changes" | "symptom_sore_throat" | "symptom_vaginal_dryness" | "symptom_vomiting" | "symptom_wheezing" | "time_in_daylight" | "toothbrushing_event" | "total_energy" | "underwater_depth" | "uv_exposure" | "vo2_max" | "waist_circumference" | "walking_asymmetry" | "walking_double_support" | "walking_heart_rate_average" | "walking_speed" | "walking_step_length" | "water_temperature" | "weight" | "wheelchair_pushes" | "workout_effort_score";
+export const HEALTH_TYPES = ["active_energy","activity_summary","apple_exercise_time","apple_move_time","apple_sleeping_breathing_disturbances","apple_sleeping_wrist_temperature","apple_stand_hour","apple_stand_time","apple_walking_steadiness","apple_walking_steadiness_event","atrial_fibrillation_burden","audiogram","basal_body_temperature","basal_energy","basal_metabolic_rate","bleeding_after_pregnancy","bleeding_during_pregnancy","blood_alcohol_content","blood_glucose","blood_pressure","body_fat","body_mass_index","body_temperature","body_water_mass","bone_mass","cervical_mucus","clinical_allergy","clinical_condition","clinical_coverage","clinical_immunization","clinical_lab_result","clinical_medication","clinical_note","clinical_personal_details","clinical_practitioner_details","clinical_pregnancy","clinical_procedure","clinical_social_history","clinical_visit","clinical_vital_sign","contraceptive","cross_country_skiing_speed","cycling_cadence","cycling_functional_threshold_power","cycling_power","cycling_speed","distance","distance_cross_country_skiing","distance_cycling","distance_downhill_snow_sports","distance_paddle_sports","distance_rowing","distance_skating_sports","distance_swimming","distance_wheelchair","electrocardiogram","electrodermal_activity","elevation_gained","environmental_audio_exposure","environmental_audio_exposure_event","environmental_sound_reduction","estimated_workout_effort_score","exercise_route","exercise_session","floors_climbed","forced_expiratory_volume_1","forced_vital_capacity","handwashing_event","headphone_audio_exposure","headphone_audio_exposure_event","heart_rate","heart_rate_recovery_one_minute","heartbeat_series","height","high_heart_rate_event","hrv_rmssd","hrv_sdnn","hydration","infrequent_menstrual_cycles","inhaler_usage","insulin_delivery","intermenstrual_bleeding","irregular_heart_rhythm_event","irregular_menstrual_cycles","lactation","lean_body_mass","low_cardio_fitness_event","low_heart_rate_event","medication_dose","menstruation_flow","menstruation_period","mindfulness_session","nike_fuel","number_of_alcoholic_beverages","number_of_times_fallen","nutrition","ovulation_test","oxygen_saturation","paddle_sports_speed","peak_expiratory_flow_rate","peripheral_perfusion_index","persistent_intermenstrual_bleeding","physical_effort","planned_exercise_session","power","pregnancy","pregnancy_test","progesterone_test","prolonged_menstrual_periods","respiratory_rate","resting_heart_rate","rowing_speed","running_ground_contact_time","running_power","running_speed","running_stride_length","running_vertical_oscillation","sexual_activity","six_minute_walk_distance","skin_temperature","sleep_apnea_event","sleep_session","speed","stair_ascent_speed","stair_descent_speed","state_of_mind","steps","steps_cadence","swimming_stroke_count","symptom_abdominal_cramps","symptom_acne","symptom_appetite_changes","symptom_bladder_incontinence","symptom_bloating","symptom_breast_pain","symptom_chest_tightness_or_pain","symptom_chills","symptom_constipation","symptom_coughing","symptom_diarrhea","symptom_dizziness","symptom_dry_skin","symptom_fainting","symptom_fatigue","symptom_fever","symptom_generalized_body_ache","symptom_hair_loss","symptom_headache","symptom_heartburn","symptom_hot_flashes","symptom_loss_of_smell","symptom_loss_of_taste","symptom_lower_back_pain","symptom_memory_lapse","symptom_mood_changes","symptom_nausea","symptom_night_sweats","symptom_pelvic_pain","symptom_rapid_pounding_or_fluttering_heartbeat","symptom_runny_nose","symptom_shortness_of_breath","symptom_sinus_congestion","symptom_skipped_heartbeat","symptom_sleep_changes","symptom_sore_throat","symptom_vaginal_dryness","symptom_vomiting","symptom_wheezing","time_in_daylight","toothbrushing_event","total_energy","underwater_depth","uv_exposure","vo2_max","waist_circumference","walking_asymmetry","walking_double_support","walking_heart_rate_average","walking_speed","walking_step_length","water_temperature","weight","wheelchair_pushes","workout_effort_score"] as const;
 
 export type HealthCategory = "activity" | "body" | "clinical" | "cycle" | "environment" | "mind" | "mobility" | "nutrition" | "respiratory" | "sleep" | "symptom" | "vitals" | "wellness";
 export const HEALTH_CATEGORIES = ["activity","body","clinical","cycle","environment","mind","mobility","nutrition","respiratory","sleep","symptom","vitals","wellness"] as const;
@@ -159,6 +159,18 @@ export interface AppleWalkingSteadinessEventValue {
 export interface AtrialFibrillationBurdenValue {
   /** Unit: %. Range: 0–100 */
   percent: number;
+}
+
+/** Hearing test result: the quietest tone heard at each frequency, per ear, in decibels hearing level (dB HL; 0 is typical hearing, higher is worse). */
+export interface AudiogramValue {
+  points: Array<{
+    /** Unit: Hz. Range: 0–40000 */
+    frequencyHz: number;
+    /** Unit: dB(HL). Range: -20–150 */
+    leftEarDbHL?: number;
+    /** Unit: dB(HL). Range: -20–150 */
+    rightEarDbHL?: number;
+  }>;
 }
 
 /** Basal body temperature (measured at rest, typically on waking). */
@@ -580,6 +592,8 @@ export interface ExerciseSessionValue {
   activity: ExerciseType;
   title?: string;
   notes?: string;
+  /** the planned_exercise_session this session carried out */
+  plannedSessionId?: string;
 }
 
 /** Floors (flights of stairs) climbed during the interval. */
@@ -902,6 +916,62 @@ export interface PersistentIntermenstrualBleedingValue {
 export interface PhysicalEffortValue {
   /** Unit: kcal/(kg·h). Range: 0–… */
   metsEquivalent: number;
+}
+
+/** A planned workout (training plan): blocks of steps, each with a goal and optional intensity targets. When the user does it, the resulting exercise_session names this plan in plannedSessionId, and the plan names that session in completedSessionId. */
+export interface PlannedExerciseSessionValue {
+  activity: ExerciseType;
+  title?: string;
+  notes?: string;
+  /** false when the plan is for a day rather than a time */
+  hasExplicitTime?: boolean;
+  /** the exercise_session that carried the plan out; set by the platform */
+  completedSessionId?: string;
+  blocks: Array<{
+    /** Unit: count. Range: 1–… */
+    repetitions: number;
+    description?: string;
+    steps: Array<{
+      activity: ExerciseType;
+      phase: "warmup" | "active" | "cooldown" | "recovery" | "rest" | "unknown";
+      description?: string;
+      /** When the step is done. `manual`: the user ends it; `unknown`: the platform reported a goal this version does not know. */
+      goal: {
+        type: "distance" | "distance_and_duration" | "steps" | "duration" | "repetitions" | "total_energy" | "active_energy" | "manual" | "unknown";
+        /** Unit: m. Range: 0–… */
+        meters?: number;
+        /** Unit: s. Range: 0–… */
+        seconds?: number;
+        /** Unit: count. Range: 0–… */
+        count?: number;
+        /** Unit: kcal. Range: 0–… */
+        kilocalories?: number;
+      };
+      targets?: Array<{
+        type: "power" | "speed" | "cadence" | "heart_rate" | "weight" | "rpe" | "amrap" | "unknown";
+        /** Unit: W. Range: 0–… */
+        minWatts?: number;
+        /** Unit: W. Range: 0–… */
+        maxWatts?: number;
+        /** Unit: m/s. Range: 0–… */
+        minMetersPerSecond?: number;
+        /** Unit: m/s. Range: 0–… */
+        maxMetersPerSecond?: number;
+        /** Unit: 1/min. Range: 0–… */
+        minPerMinute?: number;
+        /** Unit: 1/min. Range: 0–… */
+        maxPerMinute?: number;
+        /** Unit: beats/min. Range: 0–… */
+        minBpm?: number;
+        /** Unit: beats/min. Range: 0–… */
+        maxBpm?: number;
+        /** Unit: kg. Range: 0–… */
+        kilograms?: number;
+        /** Unit: count. Range: 0–10 */
+        rpe?: number;
+      }>;
+    }>;
+  }>;
 }
 
 /** Power output sample, activity-agnostic (Health Connect). HealthKit splits power by activity — see cycling_power and running_power. */
@@ -1397,6 +1467,10 @@ export interface AtrialFibrillationBurdenRecord extends HealthRecordBase {
   type: "atrial_fibrillation_burden";
   value: AtrialFibrillationBurdenValue;
 }
+export interface AudiogramRecord extends HealthRecordBase {
+  type: "audiogram";
+  value: AudiogramValue;
+}
 export interface BasalBodyTemperatureRecord extends HealthRecordBase {
   type: "basal_body_temperature";
   value: BasalBodyTemperatureValue;
@@ -1761,6 +1835,10 @@ export interface PhysicalEffortRecord extends HealthRecordBase {
   type: "physical_effort";
   value: PhysicalEffortValue;
 }
+export interface PlannedExerciseSessionRecord extends HealthRecordBase {
+  type: "planned_exercise_session";
+  value: PlannedExerciseSessionValue;
+}
 export interface PowerRecord extends HealthRecordBase {
   type: "power";
   value: PowerValue;
@@ -2094,6 +2172,7 @@ export interface HealthValueMap {
   "apple_walking_steadiness": AppleWalkingSteadinessValue;
   "apple_walking_steadiness_event": AppleWalkingSteadinessEventValue;
   "atrial_fibrillation_burden": AtrialFibrillationBurdenValue;
+  "audiogram": AudiogramValue;
   "basal_body_temperature": BasalBodyTemperatureValue;
   "basal_energy": BasalEnergyValue;
   "basal_metabolic_rate": BasalMetabolicRateValue;
@@ -2185,6 +2264,7 @@ export interface HealthValueMap {
   "peripheral_perfusion_index": PeripheralPerfusionIndexValue;
   "persistent_intermenstrual_bleeding": PersistentIntermenstrualBleedingValue;
   "physical_effort": PhysicalEffortValue;
+  "planned_exercise_session": PlannedExerciseSessionValue;
   "power": PowerValue;
   "pregnancy": PregnancyValue;
   "pregnancy_test": PregnancyTestValue;
@@ -2278,6 +2358,7 @@ export interface HealthRecordMap {
   "apple_walking_steadiness": AppleWalkingSteadinessRecord;
   "apple_walking_steadiness_event": AppleWalkingSteadinessEventRecord;
   "atrial_fibrillation_burden": AtrialFibrillationBurdenRecord;
+  "audiogram": AudiogramRecord;
   "basal_body_temperature": BasalBodyTemperatureRecord;
   "basal_energy": BasalEnergyRecord;
   "basal_metabolic_rate": BasalMetabolicRateRecord;
@@ -2369,6 +2450,7 @@ export interface HealthRecordMap {
   "peripheral_perfusion_index": PeripheralPerfusionIndexRecord;
   "persistent_intermenstrual_bleeding": PersistentIntermenstrualBleedingRecord;
   "physical_effort": PhysicalEffortRecord;
+  "planned_exercise_session": PlannedExerciseSessionRecord;
   "power": PowerRecord;
   "pregnancy": PregnancyRecord;
   "pregnancy_test": PregnancyTestRecord;

@@ -9,7 +9,7 @@
 [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](LICENSE)
 
-[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Install](#install) · [Quick start](#quick-start) · [Type reference](https://dev-eyoungmin.github.io/healthspec/types/) · [Example app](example)
+[Documentation](https://dev-eyoungmin.github.io/healthspec/) · [Install](#install) · [Quick start](#quick-start) · [Type reference](https://dev-eyoungmin.github.io/healthspec/types/) · [vs. other libraries](docs/guides/comparison.md) · [Agent skill](docs/guides/ai-agents.md) · [Example app](example)
 
 [English](README.md) · [한국어](README.ko.md)
 
@@ -92,7 +92,7 @@ would reject.
 
 ## Overview
 
-HealthSpec describes Apple HealthKit and Android Health Connect in one place: 182 health types, the identifier
+HealthSpec describes Apple HealthKit and Android Health Connect in one place: 184 health types, the identifier
 and unit each platform uses for every one of them, and the behaviour a client must implement — permissions,
 availability, incremental sync, aggregation and de-duplication.
 
@@ -107,7 +107,7 @@ concept.
 
 | Package | Language | Contents |
 |---|---|---|
-| [`spec`](spec) | — | [`SPEC.md`](spec/SPEC.md) and 182 JSON Schemas |
+| [`spec`](spec) | — | [`SPEC.md`](spec/SPEC.md) and 184 JSON Schemas |
 | [`@healthspec/schema`](packages/schema) | TypeScript | types, validators, platform tables |
 | [`@healthspec/core`](packages/core) | TypeScript | `Provider` contract, `HealthStore`, `MockProvider` |
 | [`@healthspec/conformance`](packages/conformance) | TypeScript | conformance suite |
@@ -130,7 +130,7 @@ specification directly.
 
 ## Health types
 
-182 types — **38** on both platforms, **129** Apple only, **15** Android only.
+184 types — **38** on both platforms, **130** Apple only, **16** Android only.
 See the generated [mapping table](docs/mapping/README.md).
 
 Differences are declared rather than discovered:

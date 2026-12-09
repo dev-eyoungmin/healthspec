@@ -53,6 +53,7 @@ object HealthSpecTypes {
     "nutrition" to TypeSpec(NutritionRecord::class, "NUTRITION", true, true, false, "kilocalories", null),
     "ovulation_test" to TypeSpec(OvulationTestRecord::class, "OVULATION_TEST", true, true, false, null, null),
     "oxygen_saturation" to TypeSpec(OxygenSaturationRecord::class, "OXYGEN_SATURATION", true, true, false, "percent", null),
+    "planned_exercise_session" to TypeSpec(PlannedExerciseSessionRecord::class, "PLANNED_EXERCISE", true, true, false, null, HealthConnectFeatures.FEATURE_PLANNED_EXERCISE),
     "power" to TypeSpec(PowerRecord::class, "POWER", true, true, true, "watts", null),
     "respiratory_rate" to TypeSpec(RespiratoryRateRecord::class, "RESPIRATORY_RATE", true, true, false, "breathsPerMinute", null),
     "resting_heart_rate" to TypeSpec(RestingHeartRateRecord::class, "RESTING_HEART_RATE", true, true, false, "bpm", null),

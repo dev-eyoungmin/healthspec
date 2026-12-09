@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { HEALTH_TYPES } from '@healthspec/schema';
 import { HealthStore, MockProvider, aggregateRecords, isHealthError, type NewRecord } from '../src/index.js';
 
 const NOW = Date.parse('2026-08-21T10:00:00Z');
@@ -97,6 +98,21 @@ test('aggregate sums per day bucket and respects source filters', async () => {
   await assert.rejects(m.aggregate('steps', { start: new Date(NOW - DAY), end: new Date(NOW), fn: 'avg' }), code('NOT_SUPPORTED'));
 });
 
+test("source filters: 'self' names this app, excludeApps leaves apps out", async () => {
+  const m = mock({ seed: 1, days: 1 });
+  await m.requestPermissions({ read: ['weight'], write: ['weight'] });
+  const [own] = await m.write([{ type: 'weight', start: new Date(NOW - 3_600_000).toISOString(), end: new Date(NOW - 3_600_000).toISOString(), value: { kilograms: 70 } }]);
+  const window = { start: new Date(NOW - DAY), end: new Date(NOW) };
+  const all = await m.read('weight', window);
+  const mine = await m.read('weight', { ...window, sources: { apps: ['self'] } });
+  const others = await m.read('weight', { ...window, sources: { excludeApps: ['self'] } });
+  assert.ok(mine.some((r) => r.id === own!.id) && mine.every((r) => r.source.app?.id === 'dev.healthspec.mock'));
+  assert.ok(!others.some((r) => r.id === own!.id));
+  assert.equal(mine.length + others.length, all.length);
+  const none = await m.read('weight', { ...window, sources: { apps: ['self'], excludeApps: ['self'] } });
+  assert.equal(none.length, 0);
+});
+
 test('subscribe fires for affected types only', async () => {
   const m = mock({ seed: false });
   await m.requestPermissions({ write: ['steps', 'weight'] });
@@ -190,7 +206,7 @@ test('support() and describe() report platform differences and point at counterp
   assert.deepEqual(ios.support('steps').missingFields, []);
 
   const report = ios.describe();
-  assert.equal(report.types.length, 182);
+  assert.equal(report.types.length, HEALTH_TYPES.length);
   assert.ok(report.supportedCount > 100 && report.unsupportedCount > 0);
 
   // A provider limited to one type reports everything else as unsupported without throwing.
@@ -241,4 +257,40 @@ test('aggregation assigns unsorted records to DST-aware buckets with an empty da
   });
   assert.deepEqual(result.map(({ value, count }) => [value, count]), [[null, 0], [10, 2], [11, 1]]);
   assert.equal(Date.parse(result[1]!.end) - Date.parse(result[1]!.start), 23 * 3_600_000);
+});
+
+test('permissionRequestStatus: should_request until asked, then unnecessary; unknown without provider support', async () => {
+  const store = new HealthStore(mock({ seed: false }));
+  assert.equal(await store.permissionRequestStatus({ read: ['steps'] }), 'should_request');
+  await store.requestPermissions({ read: ['steps'] });
+  assert.equal(await store.permissionRequestStatus({ read: ['steps'] }), 'unnecessary');
+  assert.equal(await store.permissionRequestStatus({ read: ['steps'], write: ['weight'] }), 'should_request');
+  const bare = mock({ seed: false });
+  const legacy = new HealthStore(Object.assign(Object.create(bare), { capabilities: () => ({ ...bare.capabilities(), requestStatus: false }) }));
+  assert.equal(await legacy.permissionRequestStatus({ read: ['steps'] }), 'unknown');
+});
+
+test('the store tracks its subscriptions: subscribedTypes and unsubscribeAll', async () => {
+  const store = new HealthStore(mock({ seed: false }));
+  const off = store.subscribe(['steps', 'weight'], () => undefined);
+  store.subscribe(['heart_rate', 'steps'], () => undefined);
+  assert.deepEqual(store.subscribedTypes(), ['heart_rate', 'steps', 'weight']);
+  off();
+  off();
+  assert.deepEqual(store.subscribedTypes(), ['heart_rate', 'steps']);
+  store.unsubscribeAll();
+  assert.deepEqual(store.subscribedTypes(), []);
+});
+
+test('aggregateMany returns every requested function per bucket', async () => {
+  const store = new HealthStore(mock({ seed: 1, days: 2 }));
+  await store.requestPermissions({ read: ['heart_rate'] });
+  const range = { start: new Date(NOW - 2 * DAY), end: new Date(NOW), bucket: 'day' as const, zone: 'UTC' };
+  const many = await store.aggregateMany('heart_rate', { ...range, fns: ['min', 'max', 'avg', 'min'] });
+  const max = await store.aggregate('heart_rate', { ...range, fn: 'max' });
+  assert.deepEqual(many.map((b) => b.values.max), max.map((b) => b.value));
+  assert.deepEqual(Object.keys(many[0]!.values), ['min', 'max', 'avg']);
+  for (const b of many) if (b.values.min != null) assert.ok(b.values.min <= b.values.avg! && b.values.avg! <= b.values.max!);
+  await assert.rejects(store.aggregateMany('heart_rate', { ...range, fns: [] }), code('INVALID_ARGUMENT'));
+  await assert.rejects(store.aggregateMany('steps', { ...range, fns: ['sum', 'avg'] }), code('NOT_SUPPORTED'));
 });

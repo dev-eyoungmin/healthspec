@@ -51,7 +51,7 @@ export function emitSwift(b: SpecBundle): string {
   out.push(`/// How a HealthKit object backs a spec type.
 public enum HealthKitKind: String, Sendable {
   case quantity, category, correlation, workout, derived, multi, series, special
-  case electrocardiogram, heartbeatSeries, stateOfMind, activitySummary, clinical, medicationDose
+  case electrocardiogram, heartbeatSeries, stateOfMind, activitySummary, clinical, medicationDose, audiogram
 }
 
 public struct HealthKitMapping: Sendable {

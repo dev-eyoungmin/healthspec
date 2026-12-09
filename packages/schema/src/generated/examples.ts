@@ -65,6 +65,32 @@ export const TYPE_EXAMPLES: { [T in HealthType]: HealthValueOf<T>[] } = {
       "percent": 2
     }
   ],
+  "audiogram": [
+    {
+      "points": [
+        {
+          "frequencyHz": 500,
+          "leftEarDbHL": 10,
+          "rightEarDbHL": 15
+        },
+        {
+          "frequencyHz": 1000,
+          "leftEarDbHL": 5,
+          "rightEarDbHL": 10
+        },
+        {
+          "frequencyHz": 2000,
+          "leftEarDbHL": 15,
+          "rightEarDbHL": 20
+        },
+        {
+          "frequencyHz": 4000,
+          "leftEarDbHL": 30,
+          "rightEarDbHL": 35
+        }
+      ]
+    }
+  ],
   "basal_body_temperature": [
     {
       "celsius": 36.4
@@ -621,6 +647,76 @@ export const TYPE_EXAMPLES: { [T in HealthType]: HealthValueOf<T>[] } = {
   "physical_effort": [
     {
       "metsEquivalent": 6.2
+    }
+  ],
+  "planned_exercise_session": [
+    {
+      "activity": "running",
+      "title": "Intervals",
+      "hasExplicitTime": true,
+      "blocks": [
+        {
+          "repetitions": 1,
+          "steps": [
+            {
+              "activity": "running",
+              "phase": "warmup",
+              "goal": {
+                "type": "duration",
+                "seconds": 600
+              }
+            }
+          ]
+        },
+        {
+          "repetitions": 4,
+          "description": "fast and easy",
+          "steps": [
+            {
+              "activity": "running",
+              "phase": "active",
+              "goal": {
+                "type": "distance",
+                "meters": 400
+              },
+              "targets": [
+                {
+                  "type": "speed",
+                  "minMetersPerSecond": 4.2,
+                  "maxMetersPerSecond": 4.6
+                }
+              ]
+            },
+            {
+              "activity": "running",
+              "phase": "recovery",
+              "goal": {
+                "type": "duration",
+                "seconds": 90
+              },
+              "targets": [
+                {
+                  "type": "heart_rate",
+                  "minBpm": 110,
+                  "maxBpm": 140
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repetitions": 1,
+          "steps": [
+            {
+              "activity": "running",
+              "phase": "cooldown",
+              "goal": {
+                "type": "manual"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "power": [

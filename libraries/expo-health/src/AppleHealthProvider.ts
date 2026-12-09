@@ -46,8 +46,11 @@ import {
   type DeleteSelector,
   type NewRecord,
   type PermissionRequest,
+  type PermissionRequestStatus,
   type PermissionResult,
   type Provider,
+  type RawQuery,
+  type RawRecord,
   type ReadQuery,
   type Unsubscribe,
 } from '@healthspec/core';
@@ -98,7 +101,7 @@ const METADATA_KEYS: Record<string, string> = {
 const METADATA_VALUES: Record<string, string> = { true: 'true', pool: '1', openWater: '2' };
 
 /** Mapping kinds whose native objects are HKSampleTypes: queryable, anchorable, observable, deletable. */
-const SAMPLE_KINDS: ReadonlySet<HealthKitMapping['kind']> = new Set(['quantity', 'category', 'correlation', 'workout', 'electrocardiogram', 'heartbeatSeries', 'stateOfMind', 'clinical', 'medicationDose']);
+const SAMPLE_KINDS: ReadonlySet<HealthKitMapping['kind']> = new Set(['quantity', 'category', 'correlation', 'workout', 'electrocardiogram', 'heartbeatSeries', 'stateOfMind', 'clinical', 'medicationDose', 'audiogram']);
 
 // HKCategoryValueSleepAnalysis raw values by case name.
 const SLEEP_VALUE_BY_CASE: Record<string, number> = { inBed: 0, asleepUnspecified: 1, awake: 2, asleepCore: 3, asleepDeep: 4, asleepREM: 5 };
@@ -272,6 +275,13 @@ function baseOf(s: HKSample, extra: Record<string, string> = {}): RecordBase {
 
 const record = (type: HealthType, base: RecordBase, value: unknown): HealthRecord => ({ type, ...base, value }) as HealthRecord;
 
+/** readRaw covers HealthKit's quantity and category types; the others have dedicated shapes in the spec. */
+function rawKind(identifier: string): 'quantity' | 'category' {
+  if (identifier.startsWith('HKQuantityTypeIdentifier')) return 'quantity';
+  if (identifier.startsWith('HKCategoryTypeIdentifier')) return 'category';
+  throw invalidArgument(`readRaw takes HKQuantityTypeIdentifier… or HKCategoryTypeIdentifier… identifiers, not "${identifier}"`);
+}
+
 type Sortable = { start: string; id?: string; uuid?: string };
 const byStart = (a: Sortable, b: Sortable) => Date.parse(a.start) - Date.parse(b.start) || (a.id ?? a.uuid ?? '').localeCompare(b.id ?? b.uuid ?? '');
 
@@ -331,7 +341,7 @@ interface AnchorTarget {
 
 export interface AppleHealthProviderOptions {
   /** Background delivery frequency applied to subscriptions once `background` has been requested. Default 'immediate'. */
-  backgroundFrequency?: 'immediate' | 'hourly' | 'daily';
+  backgroundFrequency?: 'immediate' | 'hourly' | 'daily' | 'weekly';
   /**
    * Register background delivery for subscriptions without calling `requestPermissions({ background: true })` in
    * this launch. Background delivery also needs the config plugin's `background: true`.
@@ -400,6 +410,8 @@ export class AppleHealthProvider implements Provider {
       openSettings: true,
       revokePermissions: false,
       preferredUnits: true,
+      requestStatus: true,
+      raw: true,
     };
   }
 
@@ -416,14 +428,31 @@ export class AppleHealthProvider implements Provider {
     if (request.background && !this.nativeModule.backgroundDeliveryConfigured()) {
       throw notSupported('background delivery is not configured — set background: true in the @healthspec/expo config plugin');
     }
-    // Reading a workout's route needs its own authorization; readRoute is only useful with it.
-    const routeIds = read.some((t) => this.mapping(t).kind === 'workout') ? [ROUTE_IDENTIFIER] : [];
-    const readIds = unique([...read.flatMap((t) => this.authorizationIdentifiers(t)), ...routeIds, ...(request.profile ? CHARACTERISTIC_IDENTIFIERS : [])]);
-    const writeIds = unique(write.flatMap((t) => this.authorizationIdentifiers(t)));
+    const { readIds, writeIds } = this.authorizationRequest(request);
     if (readIds.length || writeIds.length) await native(() => this.nativeModule.requestAuthorization(readIds, writeIds));
     if (read.some((t) => this.mapping(t).kind === 'medicationDose')) await native(() => this.nativeModule.requestMedicationsAuthorization());
     if (request.background) this.backgroundRequested = true;
     return this.permissionResult(read, write, request);
+  }
+
+  /** HealthKit's getRequestStatusForAuthorization: whether the sheet would show. */
+  async permissionRequestStatus(request: PermissionRequest): Promise<PermissionRequestStatus> {
+    this.assertAvailable();
+    for (const t of [...(request.read ?? []), ...(request.write ?? [])]) this.assertType(t);
+    const { readIds, writeIds } = this.authorizationRequest(request);
+    if (!readIds.length && !writeIds.length) return 'unnecessary';
+    return native(() => this.nativeModule.authorizationRequestStatus(readIds, writeIds));
+  }
+
+  /** The HealthKit identifiers a request asks to read and to share. */
+  private authorizationRequest(request: PermissionRequest): { readIds: string[]; writeIds: string[] } {
+    const read = request.read ?? [];
+    // Reading a workout's route needs its own authorization; readRoute is only useful with it.
+    const routeIds = read.some((t) => this.mapping(t).kind === 'workout') ? [ROUTE_IDENTIFIER] : [];
+    return {
+      readIds: unique([...read.flatMap((t) => this.authorizationIdentifiers(t)), ...routeIds, ...(request.profile ? CHARACTERISTIC_IDENTIFIERS : [])]),
+      writeIds: unique((request.write ?? []).flatMap((t) => this.authorizationIdentifiers(t))),
+    };
   }
 
   async getPermissions(types: HealthType[]): Promise<PermissionResult> {
@@ -475,6 +504,7 @@ export class AppleHealthProvider implements Provider {
           ...(query.bucket ? { interval: { unit: query.bucket, count: 1 }, anchor: toIso(startOfBucket(startMs, query.bucket, zone)) } : {}),
           ...(query.sources?.excludeManual ? { excludeUserEntered: true } : {}),
           ...(query.sources?.apps ? { sourceBundleIds: query.sources.apps } : {}),
+          ...(query.sources?.excludeApps ? { excludeSourceBundleIds: query.sources.excludeApps } : {}),
         }),
       );
     const results = await Promise.all(identifiers.map(run));
@@ -705,8 +735,54 @@ export class AppleHealthProvider implements Provider {
     );
   }
 
+  /** Stop background delivery for every type, including ones registered in earlier launches. HealthKit only. */
+  async disableAllBackgroundDelivery(): Promise<void> {
+    this.assertAvailable();
+    await native(() => this.nativeModule.disableAllBackgroundDelivery());
+  }
+
+  /** Types registered for background delivery, which survives app restarts until disabled. HealthKit only. */
+  backgroundDeliveryTypes(): HealthType[] {
+    const ids = this.nativeModule.backgroundDeliveryIdentifiers();
+    return unique(ids.flatMap((id) => this.typesByIdentifier.get(id) ?? [])).sort();
+  }
+
   async openSettings(): Promise<void> {
     await native(() => this.nativeModule.openHealthApp());
+  }
+
+  async requestRawPermissions(identifiers: string[]): Promise<void> {
+    this.assertAvailable();
+    for (const id of identifiers) rawKind(id);
+    await native(() => this.nativeModule.requestAuthorization(unique(identifiers), []));
+  }
+
+  /** Quantity and category samples by HealthKit identifier, outside the specification (SPEC §9.1). */
+  async readRaw(query: RawQuery): Promise<RawRecord[]> {
+    this.assertAvailable();
+    const kind = rawKind(query.identifier);
+    const { startMs, endMs } = assertRange(query.start, query.end);
+    let unit = query.unit;
+    if (kind === 'quantity' && unit === undefined) {
+      unit = (await native(() => this.nativeModule.preferredUnits([query.identifier])))[query.identifier];
+      if (!unit) throw invalidArgument(`no preferred unit for ${query.identifier}; pass one`);
+    }
+    const samples = await native(() =>
+      this.nativeModule.querySamples({ identifier: query.identifier, kind, ...(unit ? { unit } : {}), ...this.queryOptions({ start: query.start, end: query.end, ...(query.limit !== undefined ? { limit: query.limit } : {}), ...(query.order ? { order: query.order } : {}), ...(query.sources ? { sources: query.sources } : {}) }, startMs, endMs) }),
+    );
+    return samples.map((s) => {
+      const base = baseOf(s);
+      return {
+        id: s.uuid,
+        identifier: s.identifier,
+        start: s.start,
+        end: s.end,
+        ...(s.value !== undefined ? { value: s.value, unit } : {}),
+        ...(s.category !== undefined ? { category: s.category } : {}),
+        source: base.source,
+        metadata: s.metadata,
+      };
+    });
   }
 
   async preferredUnits(types: HealthType[]): Promise<Partial<Record<HealthType, string>>> {
@@ -811,6 +887,7 @@ export class AppleHealthProvider implements Provider {
     if (query.limit !== undefined) o.limit = query.limit;
     if (query.sources?.excludeManual) o.excludeUserEntered = true;
     if (query.sources?.apps) o.sourceBundleIds = query.sources.apps;
+    if (query.sources?.excludeApps) o.excludeSourceBundleIds = query.sources.excludeApps;
     return o;
   }
 
@@ -834,6 +911,7 @@ export class AppleHealthProvider implements Provider {
         return [{ identifier: FOOD_CORRELATION, kind: 'correlation' as const, units }, ...quantities];
       }
       case 'electrocardiogram':
+      case 'audiogram':
       case 'heartbeatSeries':
       case 'stateOfMind':
       case 'clinical':
@@ -913,6 +991,7 @@ export class AppleHealthProvider implements Provider {
         return [...meals, ...nutrients.flat()];
       }
       case 'electrocardiogram':
+      case 'audiogram':
       case 'heartbeatSeries':
       case 'stateOfMind':
       case 'clinical':
@@ -1006,6 +1085,12 @@ export class AppleHealthProvider implements Provider {
             }),
           ),
         );
+      case 'audiogram':
+        return samples.map((s) =>
+          record(type, baseOf(s), {
+            points: (s.audiogram ?? []).map((p) => defined({ frequencyHz: p.frequency, leftEarDbHL: p.left, rightEarDbHL: p.right })),
+          }),
+        );
       case 'heartbeatSeries':
         return samples.map((s) => record(type, baseOf(s), defined({ count: s.heartbeatCount, beats: [] })));
       case 'stateOfMind':
@@ -1085,6 +1170,7 @@ export class AppleHealthProvider implements Provider {
     const opts: HKQueryOptions = { identifier: SLEEP_IDENTIFIER, kind: 'category', start: toIso(from), end: toIso(to), ascending: true };
     if (query.sources?.excludeManual) opts.excludeUserEntered = true;
     if (query.sources?.apps) opts.sourceBundleIds = query.sources.apps;
+    if (query.sources?.excludeApps) opts.excludeSourceBundleIds = query.sources.excludeApps;
     for (;;) {
       const samples = await native(() => this.nativeModule.querySamples(opts));
       const sessions = deriveSleepSessions(samples).filter((r) => Date.parse(r.end) > startMs && Date.parse(r.start) < endMs);
@@ -1222,6 +1308,7 @@ export class AppleHealthProvider implements Provider {
       case 'derived':
         throw notSupported(`"${r.type}" is derived on HealthKit and cannot be written`);
       case 'electrocardiogram':
+      case 'audiogram':
       case 'heartbeatSeries':
       case 'clinical':
       case 'medicationDose':
@@ -1235,18 +1322,35 @@ export class AppleHealthProvider implements Provider {
 
   private ensureListener(): void {
     if (this.listener) return;
-    this.listener = this.nativeModule.addListener('onChange', ({ identifier }) => this.dispatch([identifier]));
+    this.listener = this.nativeModule.addListener('onChange', ({ identifier, deliveryId }) => void this.deliver([identifier], deliveryId ? [deliveryId] : []));
     // Changes observed before anything listened — typically the launch HealthKit woke the app for.
     const pending = this.nativeModule.pendingChanges();
-    if (pending.length) queueMicrotask(() => this.dispatch(pending));
+    if (pending.identifiers.length || pending.deliveries.length) queueMicrotask(() => void this.deliver(pending.identifiers, pending.deliveries));
   }
 
-  private dispatch(identifiers: string[]): void {
+  /** Runs the handlers, then tells HealthKit the deliveries are handled — not before, or the app may be suspended. */
+  private async deliver(identifiers: string[], deliveries: string[]): Promise<void> {
+    try {
+      await this.dispatch(identifiers);
+    } finally {
+      for (const id of deliveries) this.nativeModule.finishDelivery(id);
+    }
+  }
+
+  private async dispatch(identifiers: string[]): Promise<void> {
     const affected = unique(identifiers.flatMap((id) => this.typesByIdentifier.get(id) ?? []));
+    const running: Array<Promise<unknown>> = [];
     for (const sub of this.subscriptions.values()) {
       const hit = affected.filter((t) => sub.types.has(t));
-      if (hit.length) sub.handler({ types: hit });
+      if (!hit.length) continue;
+      try {
+        running.push(Promise.resolve(sub.handler({ types: hit })));
+      } catch (e) {
+        console.warn('[healthspec] a change handler threw', e);
+      }
     }
+    const results = await Promise.allSettled(running);
+    for (const r of results) if (r.status === 'rejected') console.warn('[healthspec] a change handler failed', r.reason);
   }
 
   /** Ids to delete: a sleep session or a meal stands for the samples it was derived from. */

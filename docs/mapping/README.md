@@ -2,7 +2,7 @@
 
 <!-- GENERATED from spec/schema by `pnpm codegen` — edit the JSON, not this file. -->
 
-182 health types. ◐ marks a type available on only one platform; the other platform reports it as unsupported via `capabilities()`.
+184 health types. ◐ marks a type available on only one platform; the other platform reports it as unsupported via `capabilities()`.
 
 ## Platform differences
 
@@ -13,17 +13,17 @@ Every type below is part of the spec; what differs is which platform persists it
 | Availability | Types |
 |---|---:|
 | Both platforms | 38 |
-| Apple HealthKit only | 129 |
-| Android Health Connect only | 15 |
-| **Total** | **182** |
+| Apple HealthKit only | 130 |
+| Android Health Connect only | 16 |
+| **Total** | **184** |
 
-### Apple HealthKit only (129)
+### Apple HealthKit only (130)
 
-`activity_summary`, `apple_exercise_time`, `apple_move_time`, `apple_sleeping_breathing_disturbances`, `apple_sleeping_wrist_temperature`, `apple_stand_hour`, `apple_stand_time`, `apple_walking_steadiness`, `apple_walking_steadiness_event`, `atrial_fibrillation_burden`, `basal_energy`, `bleeding_after_pregnancy`, `bleeding_during_pregnancy`, `blood_alcohol_content`, `body_mass_index`, `clinical_coverage`, `clinical_note`, `contraceptive`, `cross_country_skiing_speed`, `cycling_functional_threshold_power`, `cycling_power`, `cycling_speed`, `distance_cross_country_skiing`, `distance_cycling`, `distance_downhill_snow_sports`, `distance_paddle_sports`, `distance_rowing`, `distance_skating_sports`, `distance_swimming`, `distance_wheelchair`, `electrocardiogram`, `electrodermal_activity`, `environmental_audio_exposure`, `environmental_audio_exposure_event`, `environmental_sound_reduction`, `estimated_workout_effort_score`, `forced_expiratory_volume_1`, `forced_vital_capacity`, `handwashing_event`, `headphone_audio_exposure`, `headphone_audio_exposure_event`, `heart_rate_recovery_one_minute`, `heartbeat_series`, `high_heart_rate_event`, `hrv_sdnn`, `infrequent_menstrual_cycles`, `inhaler_usage`, `insulin_delivery`, `irregular_heart_rhythm_event`, `irregular_menstrual_cycles`, `lactation`, `low_cardio_fitness_event`, `low_heart_rate_event`, `medication_dose`, `nike_fuel`, `number_of_alcoholic_beverages`, `number_of_times_fallen`, `paddle_sports_speed`, `peak_expiratory_flow_rate`, `peripheral_perfusion_index`, `persistent_intermenstrual_bleeding`, `physical_effort`, `pregnancy`, `pregnancy_test`, `progesterone_test`, `prolonged_menstrual_periods`, `rowing_speed`, `running_ground_contact_time`, `running_power`, `running_speed`, `running_stride_length`, `running_vertical_oscillation`, `six_minute_walk_distance`, `sleep_apnea_event`, `stair_ascent_speed`, `stair_descent_speed`, `state_of_mind`, `swimming_stroke_count`, `symptom_abdominal_cramps`, `symptom_acne`, `symptom_appetite_changes`, `symptom_bladder_incontinence`, `symptom_bloating`, `symptom_breast_pain`, `symptom_chest_tightness_or_pain`, `symptom_chills`, `symptom_constipation`, `symptom_coughing`, `symptom_diarrhea`, `symptom_dizziness`, `symptom_dry_skin`, `symptom_fainting`, `symptom_fatigue`, `symptom_fever`, `symptom_generalized_body_ache`, `symptom_hair_loss`, `symptom_headache`, `symptom_heartburn`, `symptom_hot_flashes`, `symptom_loss_of_smell`, `symptom_loss_of_taste`, `symptom_lower_back_pain`, `symptom_memory_lapse`, `symptom_mood_changes`, `symptom_nausea`, `symptom_night_sweats`, `symptom_pelvic_pain`, `symptom_rapid_pounding_or_fluttering_heartbeat`, `symptom_runny_nose`, `symptom_shortness_of_breath`, `symptom_sinus_congestion`, `symptom_skipped_heartbeat`, `symptom_sleep_changes`, `symptom_sore_throat`, `symptom_vaginal_dryness`, `symptom_vomiting`, `symptom_wheezing`, `time_in_daylight`, `toothbrushing_event`, `underwater_depth`, `uv_exposure`, `waist_circumference`, `walking_asymmetry`, `walking_double_support`, `walking_heart_rate_average`, `walking_speed`, `walking_step_length`, `water_temperature`, `workout_effort_score`
+`activity_summary`, `apple_exercise_time`, `apple_move_time`, `apple_sleeping_breathing_disturbances`, `apple_sleeping_wrist_temperature`, `apple_stand_hour`, `apple_stand_time`, `apple_walking_steadiness`, `apple_walking_steadiness_event`, `atrial_fibrillation_burden`, `audiogram`, `basal_energy`, `bleeding_after_pregnancy`, `bleeding_during_pregnancy`, `blood_alcohol_content`, `body_mass_index`, `clinical_coverage`, `clinical_note`, `contraceptive`, `cross_country_skiing_speed`, `cycling_functional_threshold_power`, `cycling_power`, `cycling_speed`, `distance_cross_country_skiing`, `distance_cycling`, `distance_downhill_snow_sports`, `distance_paddle_sports`, `distance_rowing`, `distance_skating_sports`, `distance_swimming`, `distance_wheelchair`, `electrocardiogram`, `electrodermal_activity`, `environmental_audio_exposure`, `environmental_audio_exposure_event`, `environmental_sound_reduction`, `estimated_workout_effort_score`, `forced_expiratory_volume_1`, `forced_vital_capacity`, `handwashing_event`, `headphone_audio_exposure`, `headphone_audio_exposure_event`, `heart_rate_recovery_one_minute`, `heartbeat_series`, `high_heart_rate_event`, `hrv_sdnn`, `infrequent_menstrual_cycles`, `inhaler_usage`, `insulin_delivery`, `irregular_heart_rhythm_event`, `irregular_menstrual_cycles`, `lactation`, `low_cardio_fitness_event`, `low_heart_rate_event`, `medication_dose`, `nike_fuel`, `number_of_alcoholic_beverages`, `number_of_times_fallen`, `paddle_sports_speed`, `peak_expiratory_flow_rate`, `peripheral_perfusion_index`, `persistent_intermenstrual_bleeding`, `physical_effort`, `pregnancy`, `pregnancy_test`, `progesterone_test`, `prolonged_menstrual_periods`, `rowing_speed`, `running_ground_contact_time`, `running_power`, `running_speed`, `running_stride_length`, `running_vertical_oscillation`, `six_minute_walk_distance`, `sleep_apnea_event`, `stair_ascent_speed`, `stair_descent_speed`, `state_of_mind`, `swimming_stroke_count`, `symptom_abdominal_cramps`, `symptom_acne`, `symptom_appetite_changes`, `symptom_bladder_incontinence`, `symptom_bloating`, `symptom_breast_pain`, `symptom_chest_tightness_or_pain`, `symptom_chills`, `symptom_constipation`, `symptom_coughing`, `symptom_diarrhea`, `symptom_dizziness`, `symptom_dry_skin`, `symptom_fainting`, `symptom_fatigue`, `symptom_fever`, `symptom_generalized_body_ache`, `symptom_hair_loss`, `symptom_headache`, `symptom_heartburn`, `symptom_hot_flashes`, `symptom_loss_of_smell`, `symptom_loss_of_taste`, `symptom_lower_back_pain`, `symptom_memory_lapse`, `symptom_mood_changes`, `symptom_nausea`, `symptom_night_sweats`, `symptom_pelvic_pain`, `symptom_rapid_pounding_or_fluttering_heartbeat`, `symptom_runny_nose`, `symptom_shortness_of_breath`, `symptom_sinus_congestion`, `symptom_skipped_heartbeat`, `symptom_sleep_changes`, `symptom_sore_throat`, `symptom_vaginal_dryness`, `symptom_vomiting`, `symptom_wheezing`, `time_in_daylight`, `toothbrushing_event`, `underwater_depth`, `uv_exposure`, `waist_circumference`, `walking_asymmetry`, `walking_double_support`, `walking_heart_rate_average`, `walking_speed`, `walking_step_length`, `water_temperature`, `workout_effort_score`
 
-### Android Health Connect only (15)
+### Android Health Connect only (16)
 
-`basal_metabolic_rate`, `body_water_mass`, `bone_mass`, `clinical_personal_details`, `clinical_practitioner_details`, `clinical_pregnancy`, `clinical_social_history`, `clinical_visit`, `elevation_gained`, `hrv_rmssd`, `menstruation_period`, `power`, `skin_temperature`, `speed`, `steps_cadence`
+`basal_metabolic_rate`, `body_water_mass`, `bone_mass`, `clinical_personal_details`, `clinical_practitioner_details`, `clinical_pregnancy`, `clinical_social_history`, `clinical_visit`, `elevation_gained`, `hrv_rmssd`, `menstruation_period`, `planned_exercise_session`, `power`, `skin_temperature`, `speed`, `steps_cadence`
 
 ### Fields absent on one platform
 
@@ -36,7 +36,7 @@ These types exist on both platforms, but the listed value fields are never popul
 | `blood_pressure` | `bodyPosition`, `measurementLocation` | — |
 | `body_temperature` | `measurementLocation` | — |
 | `cervical_mucus` | `sensation` | — |
-| `exercise_session` | `title`, `notes` | — |
+| `exercise_session` | `title`, `notes`, `plannedSessionId` | — |
 | `menstruation_flow` | — | `cycleStart` |
 | `mindfulness_session` | `title`, `notes` | — |
 | `nutrition` | `energyFromFatKilocalories`, `transFatGrams`, `unsaturatedFatGrams`, `folicAcidMicrograms` | — |
@@ -93,6 +93,7 @@ counterpart, and `store.support(type).counterparts` returns this table at runtim
 | `apple_walking_steadiness` ◐ | mobility | sample | `AppleWalkingSteadiness` · `%` · read-only | — | percent: % | HK: HealthKit computes this type; apps can read it but never write it. |
 | `apple_walking_steadiness_event` ◐ | mobility | interval | `AppleWalkingSteadinessEvent` · read-only | — | — | HK: HealthKit reserves this type for Apple: apps may read it but not write it (checked by healthspec-check). |
 | `atrial_fibrillation_burden` ◐ | vitals | sample | `AtrialFibrillationBurden` · `%` · read-only | — | percent: % | HK: HealthKit computes this type; apps can read it but never write it. |
+| `audiogram` ◐ | environment | interval | `HKDataTypeIdentifierAudiogram` · read-only | — | — | A point may lack one ear: a test can measure only the left or only the right side. |
 | `basal_body_temperature` | cycle | sample | `BasalBodyTemperature` · `degC` | `BasalBodyTemperatureRecord` · temperature · `celsius` | celsius: °C |  |
 | `basal_energy` ◐ | activity | interval | `BasalEnergyBurned` · `kcal` | — | kilocalories: kcal |  |
 | `basal_metabolic_rate` ◐ | body | sample | — | `BasalMetabolicRateRecord` · basalMetabolicRate · `kilocaloriesPerDay` | kilocaloriesPerDay: kcal/day |  |
@@ -184,6 +185,7 @@ counterpart, and `store.support(type).counterparts` returns this table at runtim
 | `peripheral_perfusion_index` ◐ | vitals | sample | `PeripheralPerfusionIndex` · `%` | — | percent: % |  |
 | `persistent_intermenstrual_bleeding` ◐ | cycle | interval | `PersistentIntermenstrualBleeding` · read-only | — | — | HK: HealthKit reserves this type for Apple: apps may read it but not write it (checked by healthspec-check). |
 | `physical_effort` ◐ | activity | sample | `PhysicalEffort` · `kcal/(kg*hr)` | — | metsEquivalent: kcal/(kg·h) |  |
+| `planned_exercise_session` ◐ | activity | session | — | `PlannedExerciseSessionRecord` | — | A plan for a day without a set time (hasExplicitTime false) spans that local day's start plus its duration; write one by setting hasExplicitTime to false. Health Connect only; HealthKit's workout plans (WorkoutKit) are not health data. |
 | `power` ◐ | activity | sample | — | `PowerRecord` · samples[].power · `watts` · series | watts: W |  |
 | `pregnancy` ◐ | cycle | interval | `Pregnancy` | — | — |  |
 | `pregnancy_test` ◐ | cycle | sample | `PregnancyTestResult` | — | — |  |

@@ -6,6 +6,7 @@ import { emitPlatform } from './emit-platform.js';
 import { emitKotlinEnums, emitKotlinMedicalTypes, emitKotlinNutrition, emitKotlinTypes } from './emit-kotlin.js';
 import { emitPluginPermissions } from './emit-plugin.js';
 import { emitDart } from './emit-dart.js';
+import { emitSkillTypes } from './emit-skill.js';
 import { emitSwift } from './emit-swift.js';
 import { emitBundle, emitExamples, emitMapping, emitTypes } from './emit-ts.js';
 import { emitValidators } from './emit-validators.js';
@@ -38,7 +39,12 @@ const outputs: Record<string, string> = {
   'packages/apple/Sources/HealthSpec/Generated/HealthSpec.swift': emitSwift(bundle),
   'packages/dart/lib/src/generated/healthspec.dart': emitDart(bundle),
   'docs/mapping/README.md': emitMappingDocs(bundle),
+  'skills/healthspec/types.md': emitSkillTypes(bundle),
 };
+
+// The agent skill ships inside the npm package too, so `node_modules/@healthspec/expo/skills` matches the version.
+outputs['libraries/expo-health/skills/healthspec/SKILL.md'] = await readFile(path.join(ROOT, 'skills/healthspec/SKILL.md'), 'utf8');
+outputs['libraries/expo-health/skills/healthspec/types.md'] = outputs['skills/healthspec/types.md']!;
 
 // Native sources the Expo module compiles, copied from the platform packages (see vendor.ts).
 const vendored = await vendorNativeSources(ROOT, outputs);

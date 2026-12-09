@@ -1,6 +1,7 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import { Platform } from 'react-native';
-import { HealthStore as CoreHealthStore, MockProvider, type MockProviderOptions, type Provider } from '@healthspec/core';
+import { HealthStore as CoreHealthStore, MockProvider, notSupported, type MockProviderOptions, type Provider } from '@healthspec/core';
+import type { HealthType } from '@healthspec/schema';
 import { AppleHealthProvider, type AppleHealthProviderOptions } from './AppleHealthProvider.js';
 import { setDefaultStore } from './default-store.js';
 import { HealthConnectProvider, type HealthConnectProviderOptions } from './HealthConnectProvider.js';
@@ -47,6 +48,23 @@ export class HealthStore extends CoreHealthStore {
 
   static reset(): void {
     HealthStore.instance = undefined;
+  }
+
+  /** Types registered for HealthKit background delivery, which survives restarts. Empty on other platforms. */
+  backgroundDeliveryTypes(): HealthType[] {
+    return this.provider instanceof AppleHealthProvider ? this.provider.backgroundDeliveryTypes() : [];
+  }
+
+  /** Stops HealthKit background delivery for these types. NOT_SUPPORTED elsewhere: Health Connect has none. */
+  async disableBackgroundDelivery(types: HealthType[]): Promise<void> {
+    if (!(this.provider instanceof AppleHealthProvider)) throw notSupported('background delivery is a HealthKit feature');
+    await this.provider.disableBackgroundDelivery(types);
+  }
+
+  /** Stops HealthKit background delivery for every type, including ones registered in earlier launches. */
+  async disableAllBackgroundDelivery(): Promise<void> {
+    if (!(this.provider instanceof AppleHealthProvider)) throw notSupported('background delivery is a HealthKit feature');
+    await this.provider.disableAllBackgroundDelivery();
   }
 }
 

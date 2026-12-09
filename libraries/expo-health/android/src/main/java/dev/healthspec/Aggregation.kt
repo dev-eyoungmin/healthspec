@@ -222,12 +222,14 @@ object Aggregation {
     val zone = (options["zone"] as? String)?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
     val origins = (options["apps"] as? List<*>)?.map { DataOrigin(it.toString()) }?.toSet() ?: emptySet()
     val excludeManual = options["excludeManual"] as? Boolean ?: false
+    val excludesApps = (options["excludeApps"] as? List<*>)?.isNotEmpty() == true
     val buckets = buckets(start, end, bucket, zone)
     val metric = metric(type, fn, field)
     val numericField = field ?: spec.primaryField
 
-    // Health Connect aggregates cannot filter by recording method, so excludeManual needs the record path.
-    if (metric != null && !excludeManual) {
+    // Health Connect aggregates filter only by including origins: excluding manual entries or apps needs the record
+    // path (the reader applies both).
+    if (metric != null && !excludeManual && !excludesApps) {
       nativeAggregate(client, metric, numericField, buckets, start, end, bucket, zone, origins)
     } else {
       reduceRecords(type, fn, numericField, buckets, reader.read(start, end, origins, excludeManual), start, end)

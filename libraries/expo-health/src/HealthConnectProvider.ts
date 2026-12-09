@@ -11,6 +11,7 @@ import {
   notAvailable,
   notSupported,
   primaryField,
+  SELF_APP,
   toIso,
   type AggregateQuery,
   type AggregateResult,
@@ -21,9 +22,11 @@ import {
   type DeleteSelector,
   type NewRecord,
   type PermissionRequest,
+  type PermissionRequestStatus,
   type PermissionResult,
   type Provider,
   type ReadQuery,
+  type SourceFilter,
   type Unsubscribe,
 } from '@healthspec/core';
 import { native } from './errors.js';
@@ -84,6 +87,9 @@ export class HealthConnectProvider implements Provider {
       openSettings: true,
       revokePermissions: true,
       preferredUnits: false,
+      requestStatus: true,
+      // Every Health Connect record type is modelled by the specification.
+      raw: false,
     };
   }
 
@@ -99,10 +105,28 @@ export class HealthConnectProvider implements Provider {
     this.assertAvailable();
     const read = request.read ?? [];
     const write = request.write ?? [];
+    const wanted = this.wantedPermissions(request);
+    // Ask only for what is missing; with everything granted, show no dialog (it would open and close at once).
+    const before = new Set(await native(() => this.nativeModule.getGrantedPermissions()));
+    const missing = unique(wanted).filter((p) => !before.has(p));
+    const granted = missing.length === 0 ? before : new Set(await native(() => this.nativeModule.requestPermissions(missing)));
+    return this.permissionResult(read, write, request, granted);
+  }
+
+  /** Health Connect shows the dialog exactly when a requested permission is not granted yet. */
+  async permissionRequestStatus(request: PermissionRequest): Promise<PermissionRequestStatus> {
+    this.assertAvailable();
+    const wanted = this.wantedPermissions(request);
+    const granted = new Set(await native(() => this.nativeModule.getGrantedPermissions()));
+    return wanted.every((p) => granted.has(p)) ? 'unnecessary' : 'should_request';
+  }
+
+  /** The Health Connect permission strings a request needs. */
+  private wantedPermissions(request: PermissionRequest): string[] {
     const caps = this.capabilities();
     const wanted: string[] = [];
-    for (const t of read) wanted.push(this.permission(t, 'read'));
-    for (const t of write) wanted.push(this.permission(t, 'write'));
+    for (const t of request.read ?? []) wanted.push(this.permission(t, 'read'));
+    for (const t of request.write ?? []) wanted.push(this.permission(t, 'write'));
     if (request.background) {
       if (!caps.background) throw notSupported('this device cannot grant background reads');
       wanted.push(HC_BACKGROUND_PERMISSION);
@@ -111,11 +135,7 @@ export class HealthConnectProvider implements Provider {
       if (!caps.history) throw notSupported('this device cannot grant reads beyond 30 days');
       wanted.push(HC_HISTORY_PERMISSION);
     }
-    // Ask only for what is missing; with everything granted, show no dialog (it would open and close at once).
-    const before = new Set(await native(() => this.nativeModule.getGrantedPermissions()));
-    const missing = unique(wanted).filter((p) => !before.has(p));
-    const granted = missing.length === 0 ? before : new Set(await native(() => this.nativeModule.requestPermissions(missing)));
-    return this.permissionResult(read, write, request, granted);
+    return unique(wanted);
   }
 
   async getPermissions(types: HealthType[]): Promise<PermissionResult> {
@@ -136,7 +156,7 @@ export class HealthConnectProvider implements Provider {
       ascending: query.order !== 'desc',
       ...(query.limit !== undefined ? { limit: query.limit } : {}),
       ...(query.sources?.excludeManual ? { excludeManual: true } : {}),
-      ...(query.sources?.apps ? { apps: query.sources.apps } : {}),
+      ...this.appFilter(query.sources),
     };
     if (this.mapping(type).medicalResourceType) return this.readMedical(type, query, startMs, endMs);
     const records = await native(() => this.nativeModule.readRecords(type, options));
@@ -165,7 +185,7 @@ export class HealthConnectProvider implements Provider {
         ...(field !== undefined ? { field } : {}),
         ...(query.bucket !== undefined ? { bucket: query.bucket } : {}),
         ...(query.sources?.excludeManual ? { excludeManual: true } : {}),
-        ...(query.sources?.apps ? { apps: query.sources.apps } : {}),
+        ...this.appFilter(query.sources),
       }),
     );
     return buckets.map((b) => ({ start: b.start, end: b.end, value: b.value }));
@@ -321,11 +341,20 @@ export class HealthConnectProvider implements Provider {
     try {
       features = this.nativeModule.features();
     } catch {
-      features = { MINDFULNESS_SESSION: false, SKIN_TEMPERATURE: false, PERSONAL_HEALTH_RECORD: false, READ_HEALTH_DATA_IN_BACKGROUND: false, READ_HEALTH_DATA_HISTORY: false };
+      features = { MINDFULNESS_SESSION: false, SKIN_TEMPERATURE: false, PERSONAL_HEALTH_RECORD: false, PLANNED_EXERCISE: false, READ_HEALTH_DATA_IN_BACKGROUND: false, READ_HEALTH_DATA_HISTORY: false };
     }
     // Features do not change while the app runs, except that none are known until Health Connect is available.
     if (this.nativeModule.getSdkStatus() === 'available') this.featureCache = features;
     return features;
+  }
+
+  /** The source filter's app lists, with `self` replaced by this app's package name. */
+  private appFilter(sources: SourceFilter | undefined): { apps?: string[]; excludeApps?: string[] } {
+    const resolve = (ids: string[]) => ids.map((id) => (id === SELF_APP ? this.nativeModule.packageName() : id));
+    return {
+      ...(sources?.apps ? { apps: resolve(sources.apps) } : {}),
+      ...(sources?.excludeApps ? { excludeApps: resolve(sources.excludeApps) } : {}),
+    };
   }
 
   /** Clinical records carry their dates inside the FHIR resource, so range, order and limit apply here. */
@@ -337,7 +366,11 @@ export class HealthConnectProvider implements Provider {
         const s = Date.parse(r.start);
         return s >= startMs && s < endMs;
       })
-      .filter((r) => !query.sources?.apps || query.sources.apps.includes(r.source.app?.id ?? ''))
+      .filter((r) => {
+        const { apps, excludeApps } = this.appFilter(query.sources);
+        const app = r.source.app?.id ?? '';
+        return (!apps || apps.includes(app)) && !excludeApps?.includes(app);
+      })
       .sort((a, b) => Date.parse(a.start) - Date.parse(b.start) || a.id.localeCompare(b.id));
     if (query.order === 'desc') records.reverse();
     return (query.limit !== undefined ? records.slice(0, query.limit) : records) as HealthRecordOf<T>[];

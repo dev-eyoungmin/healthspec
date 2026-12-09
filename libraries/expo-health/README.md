@@ -60,6 +60,7 @@ derived from the spec, so nothing can be forgotten:
 | `background` | HealthKit background-delivery entitlement · `READ_HEALTH_DATA_IN_BACKGROUND` |
 | `history` | `READ_HEALTH_DATA_HISTORY` (Health Connect limits reads to 30 days before the first grant without it) |
 | `clinicalRecords` | HealthKit health-records entitlement and its usage description |
+| `privacyPolicyUrl` | an `https://` page Health Connect opens when the user asks why the app wants health data. Android 16 revokes health permissions from apps with nothing to show there; without it, your main activity receives the rationale intent and must show the policy itself |
 | `healthShareUsageDescription`, `healthUpdateUsageDescription`, `healthClinicalRecordsUsageDescription` | Info.plist strings — App Review expects them to say what *your* app does |
 
 The plugin also raises Android's `minSdkVersion` to 26, adds the permission-rationale intent filter, the
@@ -77,6 +78,17 @@ reject, plus the checklist of what only the store consoles can check.
 In Expo Go the native module is absent and `HealthStore.default()` falls back to `MockProvider` with seed data.
 The mock mirrors the platform it runs on — its types and optional operations — so a screen that works in Expo Go
 works on a device.
+
+## With AI coding agents
+
+The package ships an agent skill — rules, an example per operation, and every type id with its fields and units.
+Copy it into the project so Claude Code and other agents use this API instead of guessing:
+
+```sh
+mkdir -p .claude/skills && cp -R node_modules/@healthspec/expo/skills/healthspec .claude/skills/
+```
+
+See the [guide](https://dev-eyoungmin.github.io/healthspec/guides/ai-agents.html).
 
 ## Keeping a copy in sync
 
@@ -120,7 +132,7 @@ hook's type, store or supplied cursor starts a new sync context; without a suppl
 The API is identical; these behaviours are specified (see [SPEC.md](https://dev-eyoungmin.github.io/healthspec/spec.html)) rather than hidden.
 
 - **Types.** `store.capabilities().types` lists what *this device* supports — HealthKit types newer than the OS,
-  and Health Connect features the device lacks (skin temperature, mindfulness, Personal Health Record), are
+  and Health Connect features the device lacks (skin temperature, mindfulness, planned exercise, Personal Health Record), are
   absent and reject with `NOT_SUPPORTED`. `store.support(type)` names the counterpart on the other platform.
 - **Read permission.** HealthKit never reveals it: every read status on iOS is `'unknown'`.
 - **Units.** Always canonical (`kilograms`, `meters`, `percent` 0–100). Convert with `units` from `@healthspec/schema`.
@@ -135,17 +147,37 @@ The API is identical; these behaviours are specified (see [SPEC.md](https://dev-
   records.
 - **Zones.** HealthKit aggregates in the device zone only; another `zone` rejects with `NOT_SUPPORTED`.
 - **Background.**
-  - *iOS:* with `background: true`, subscriptions register background delivery and observers are re-created
-    at launch; changes observed while the app was not running reach the first `subscribe` handler. Unsubscribing
-    keeps background delivery on — call `(store.provider as AppleHealthProvider).disableBackgroundDelivery(types)`
-    to stop it.
+  - *iOS:* with `background: true`, subscriptions register background delivery (`backgroundFrequency`:
+    `immediate`, `hourly`, `daily` or `weekly`) and observers are re-created at launch; changes observed while the
+    app was not running reach the first `subscribe` handler. HealthKit is told a delivery is handled only after
+    every handler's promise settles (at most 25 seconds), so it does not suspend the app mid-sync. Unsubscribing
+    keeps background delivery on — `store.backgroundDeliveryTypes()`, `store.disableBackgroundDelivery(types)` and
+    `store.disableAllBackgroundDelivery()` manage it.
   - *Android:* Health Connect has no push. `subscribe` polls while the app runs. For background reads, grant
     `background` and call `store.sync(type, cursor)` from periodic work such as `expo-background-task`.
 
+## Sources, permissions and several statistics at once
+
+```ts
+// Everything but your own writes, or only them ('self' is your bundle id / package name).
+await store.read('steps', { start, end, sources: { excludeApps: ['self'] } });
+
+// Would requestPermissions show a prompt? Never prompts itself.
+if ((await store.permissionRequestStatus({ read: ['steps'] })) === 'should_request') showExplainer();
+
+// Average, minimum and maximum over the same buckets in one call.
+const days = await store.aggregateMany('heart_rate', { start, end, bucket: 'day', fns: ['avg', 'min', 'max'] });
+days[0].values.max;
+```
+
 ## Platform-specific extras
 
-`AppleHealthProvider` also offers `listMedications()` (iOS 26), `readEcgVoltages(id)` and
-`disableBackgroundDelivery(types)`.
+`AppleHealthProvider` also offers `listMedications()` (iOS 26) and `readEcgVoltages(id)`.
+
+For a HealthKit quantity or category type the specification does not model yet, `store.readRaw({ identifier,
+start, end, unit? })` (after `store.requestRawPermissions([identifier])`) returns the platform's own values and
+units — outside every guarantee of the spec. Health Connect needs no escape hatch: all its records are modelled,
+so `readRaw` rejects with `NOT_SUPPORTED` there.
 
 ## Size and module formats
 

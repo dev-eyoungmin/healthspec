@@ -1421,6 +1421,99 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
       }
     },
     {
+      "file": "spec/schema/types/audiogram.json",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://healthspec.dev/schema/types/audiogram.json",
+        "title": "audiogram",
+        "description": "Hearing test result: the quietest tone heard at each frequency, per ear, in decibels hearing level (dB HL; 0 is typical hearing, higher is worse).",
+        "x-healthspec": {
+          "category": "environment",
+          "kind": "interval",
+          "since": "1.1",
+          "aggregate": [
+            "count"
+          ],
+          "platforms": {
+            "healthkit": {
+              "read": true,
+              "write": false,
+              "kind": "audiogram",
+              "identifier": "HKDataTypeIdentifierAudiogram",
+              "since": "iOS 13"
+            }
+          },
+          "notes": [
+            "A point may lack one ear: a test can measure only the left or only the right side."
+          ],
+          "verified": false
+        },
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "frequencyHz": {
+                  "type": "number",
+                  "x-unit": "Hz",
+                  "exclusiveMinimum": 0,
+                  "maximum": 40000
+                },
+                "leftEarDbHL": {
+                  "type": "number",
+                  "x-unit": "dB(HL)",
+                  "minimum": -20,
+                  "maximum": 150
+                },
+                "rightEarDbHL": {
+                  "type": "number",
+                  "x-unit": "dB(HL)",
+                  "minimum": -20,
+                  "maximum": 150
+                }
+              },
+              "required": [
+                "frequencyHz"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "points": [
+              {
+                "frequencyHz": 500,
+                "leftEarDbHL": 10,
+                "rightEarDbHL": 15
+              },
+              {
+                "frequencyHz": 1000,
+                "leftEarDbHL": 5,
+                "rightEarDbHL": 10
+              },
+              {
+                "frequencyHz": 2000,
+                "leftEarDbHL": 15,
+                "rightEarDbHL": 20
+              },
+              {
+                "frequencyHz": 4000,
+                "leftEarDbHL": 30,
+                "rightEarDbHL": 35
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "file": "spec/schema/types/basal_body_temperature.json",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4883,6 +4976,11 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
           "notes": {
             "type": "string",
             "x-platform": "healthconnect"
+          },
+          "plannedSessionId": {
+            "type": "string",
+            "x-platform": "healthconnect",
+            "description": "the planned_exercise_session this session carried out"
           }
         },
         "required": [
@@ -7394,6 +7492,306 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "examples": [
           {
             "metsEquivalent": 6.2
+          }
+        ]
+      }
+    },
+    {
+      "file": "spec/schema/types/planned_exercise_session.json",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://healthspec.dev/schema/types/planned_exercise_session.json",
+        "title": "planned_exercise_session",
+        "description": "A planned workout (training plan): blocks of steps, each with a goal and optional intensity targets. When the user does it, the resulting exercise_session names this plan in plannedSessionId, and the plan names that session in completedSessionId.",
+        "x-healthspec": {
+          "category": "activity",
+          "kind": "session",
+          "since": "1.1",
+          "aggregate": [
+            "count"
+          ],
+          "platforms": {
+            "healthconnect": {
+              "record": "PlannedExerciseSessionRecord",
+              "permission": "PLANNED_EXERCISE",
+              "read": true,
+              "write": true,
+              "feature": "PLANNED_EXERCISE"
+            }
+          },
+          "notes": [
+            "A plan for a day without a set time (hasExplicitTime false) spans that local day's start plus its duration; write one by setting hasExplicitTime to false.",
+            "Health Connect only; HealthKit's workout plans (WorkoutKit) are not health data."
+          ],
+          "verified": false
+        },
+        "type": "object",
+        "properties": {
+          "activity": {
+            "$ref": "../enums/exercise_type.json"
+          },
+          "title": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "hasExplicitTime": {
+            "type": "boolean",
+            "description": "false when the plan is for a day rather than a time"
+          },
+          "completedSessionId": {
+            "type": "string",
+            "description": "the exercise_session that carried the plan out; set by the platform"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repetitions": {
+                  "type": "integer",
+                  "x-unit": "count",
+                  "minimum": 1
+                },
+                "description": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "activity": {
+                        "$ref": "../enums/exercise_type.json"
+                      },
+                      "phase": {
+                        "type": "string",
+                        "enum": [
+                          "warmup",
+                          "active",
+                          "cooldown",
+                          "recovery",
+                          "rest",
+                          "unknown"
+                        ]
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "goal": {
+                        "type": "object",
+                        "description": "When the step is done. `manual`: the user ends it; `unknown`: the platform reported a goal this version does not know.",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "distance",
+                              "distance_and_duration",
+                              "steps",
+                              "duration",
+                              "repetitions",
+                              "total_energy",
+                              "active_energy",
+                              "manual",
+                              "unknown"
+                            ]
+                          },
+                          "meters": {
+                            "type": "number",
+                            "x-unit": "m",
+                            "minimum": 0
+                          },
+                          "seconds": {
+                            "type": "number",
+                            "x-unit": "s",
+                            "minimum": 0
+                          },
+                          "count": {
+                            "type": "integer",
+                            "x-unit": "count",
+                            "minimum": 0
+                          },
+                          "kilocalories": {
+                            "type": "number",
+                            "x-unit": "kcal",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "targets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "description": "How hard to work during the step: a range for power, speed, cadence and heart rate; a load for weight; a 0–10 effort for rpe; as many rounds as possible for amrap.",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "power",
+                                "speed",
+                                "cadence",
+                                "heart_rate",
+                                "weight",
+                                "rpe",
+                                "amrap",
+                                "unknown"
+                              ]
+                            },
+                            "minWatts": {
+                              "type": "number",
+                              "x-unit": "W",
+                              "minimum": 0
+                            },
+                            "maxWatts": {
+                              "type": "number",
+                              "x-unit": "W",
+                              "minimum": 0
+                            },
+                            "minMetersPerSecond": {
+                              "type": "number",
+                              "x-unit": "m/s",
+                              "minimum": 0
+                            },
+                            "maxMetersPerSecond": {
+                              "type": "number",
+                              "x-unit": "m/s",
+                              "minimum": 0
+                            },
+                            "minPerMinute": {
+                              "type": "number",
+                              "x-unit": "1/min",
+                              "minimum": 0
+                            },
+                            "maxPerMinute": {
+                              "type": "number",
+                              "x-unit": "1/min",
+                              "minimum": 0
+                            },
+                            "minBpm": {
+                              "type": "number",
+                              "x-unit": "beats/min",
+                              "minimum": 0
+                            },
+                            "maxBpm": {
+                              "type": "number",
+                              "x-unit": "beats/min",
+                              "minimum": 0
+                            },
+                            "kilograms": {
+                              "type": "number",
+                              "x-unit": "kg",
+                              "minimum": 0
+                            },
+                            "rpe": {
+                              "type": "integer",
+                              "x-unit": "count",
+                              "minimum": 0,
+                              "maximum": 10
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "activity",
+                      "phase",
+                      "goal"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "repetitions",
+                "steps"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "activity",
+          "blocks"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "activity": "running",
+            "title": "Intervals",
+            "hasExplicitTime": true,
+            "blocks": [
+              {
+                "repetitions": 1,
+                "steps": [
+                  {
+                    "activity": "running",
+                    "phase": "warmup",
+                    "goal": {
+                      "type": "duration",
+                      "seconds": 600
+                    }
+                  }
+                ]
+              },
+              {
+                "repetitions": 4,
+                "description": "fast and easy",
+                "steps": [
+                  {
+                    "activity": "running",
+                    "phase": "active",
+                    "goal": {
+                      "type": "distance",
+                      "meters": 400
+                    },
+                    "targets": [
+                      {
+                        "type": "speed",
+                        "minMetersPerSecond": 4.2,
+                        "maxMetersPerSecond": 4.6
+                      }
+                    ]
+                  },
+                  {
+                    "activity": "running",
+                    "phase": "recovery",
+                    "goal": {
+                      "type": "duration",
+                      "seconds": 90
+                    },
+                    "targets": [
+                      {
+                        "type": "heart_rate",
+                        "minBpm": 110,
+                        "maxBpm": 140
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "repetitions": 1,
+                "steps": [
+                  {
+                    "activity": "running",
+                    "phase": "cooldown",
+                    "goal": {
+                      "type": "manual"
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

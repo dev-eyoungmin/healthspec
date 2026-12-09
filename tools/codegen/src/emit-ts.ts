@@ -121,7 +121,7 @@ export function emitMapping(b: SpecBundle): string {
   out.push(`import type { AggregateFn, HealthCategory, HealthType, RecordKind${enumTitles.map((t) => `, ${t}`).join('')} } from './types.js';\n`);
   out.push(`export interface HealthKitMapping {
   /** quantity | category | correlation | workout · derived: computed from several identifiers · multi: one identifier per value field · series: HKSeriesType read through a dedicated operation · special: non-sample HealthKit API */
-  kind: 'quantity' | 'category' | 'correlation' | 'workout' | 'derived' | 'multi' | 'series' | 'special' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'activitySummary' | 'clinical' | 'medicationDose';
+  kind: 'quantity' | 'category' | 'correlation' | 'workout' | 'derived' | 'multi' | 'series' | 'special' | 'electrocardiogram' | 'heartbeatSeries' | 'stateOfMind' | 'activitySummary' | 'clinical' | 'medicationDose' | 'audiogram';
   identifier?: string;
   identifiers?: string[];
   /** value field → HK identifier (kind: multi) */
@@ -167,7 +167,7 @@ export interface HealthConnectMapping {
   /** Personal Health Record (FHIR) resource type — read through readMedicalResources */
   medicalResourceType?: string;
   /** HealthConnectFeatures.FEATURE_* the device must report available; the type is unsupported otherwise */
-  feature?: 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD';
+  feature?: 'MINDFULNESS_SESSION' | 'SKIN_TEMPERATURE' | 'PERSONAL_HEALTH_RECORD' | 'PLANNED_EXERCISE';
   read: boolean;
   write: boolean;
   notes?: string[];
