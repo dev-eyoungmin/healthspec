@@ -134,7 +134,9 @@ The API is identical; these behaviours are specified (see [SPEC.md](https://dev-
 - **Types.** `store.capabilities().types` lists what *this device* supports — HealthKit types newer than the OS,
   and Health Connect features the device lacks (skin temperature, mindfulness, planned exercise, Personal Health Record), are
   absent and reject with `NOT_SUPPORTED`. `store.support(type)` names the counterpart on the other platform.
-- **Read permission.** HealthKit never reveals it: every read status on iOS is `'unknown'`.
+- **Read permission.** HealthKit never reveals it: every read status on iOS is `'unknown'`, permanently. Use
+  `permissionRequestStatus` to ask only once, and treat an empty read as "no data or no access" — see
+  [iOS read permission](https://dev-eyoungmin.github.io/healthspec/guides/errors.html#two-cases-that-are-not-errors).
 - **Units.** Always canonical (`kilograms`, `meters`, `percent` 0–100). Convert with `units` from `@healthspec/schema`.
 - **Series.** Health Connect heart rate, cadence, power, speed and skin temperature records are flattened: one
   record per sample, id `<recordId>#<index>`.

@@ -15,9 +15,9 @@
 
 </div>
 
-> **Preview.** The npm packages are at 0.2.0; nothing is on Maven, CocoaPods or pub.dev yet. The Expo module has
-> passed the conformance suite on an iPhone and on the Android 15 emulator; Android 13 and below and a phone with
-> other apps' data are still open — see [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
+> **Preview.** The npm packages are at 0.3.0; nothing is on Maven, CocoaPods or pub.dev yet. The Expo module has
+> passed the conformance suite on an iPhone and on the Android 15 emulator (0.2.0); 0.3.0's additions are tested in
+> CI but not yet on devices, and Android 13 and below and a phone with other apps' data are still open — see [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
 
 ## Verification status
 
@@ -123,7 +123,7 @@ specification directly.
 
 | Framework | Platforms | Package | Status |
 |---|---|---|---|
-| [Expo · React Native](libraries/expo-health) (bare React Native too, [with Expo modules](docs/guides/installation.md#bare-react-native)) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | preview (0.2.x) |
+| [Expo · React Native](libraries/expo-health) (bare React Native too, [with Expo modules](docs/guides/installation.md#bare-react-native)) | iOS, Android | [`@healthspec/expo`](https://www.npmjs.com/package/@healthspec/expo) | preview (0.3.x) |
 | Flutter | iOS, Android | — | planned |
 | Kotlin Multiplatform | iOS, Android | — | planned |
 | .NET MAUI | iOS, Android | — | planned |

@@ -18,8 +18,10 @@ Docs: https://dev-eyoungmin.github.io/healthspec/ · Type ids with fields and un
    usage strings and Health Connect permissions. A type missing there cannot be granted on Android.
 3. **Values are already in canonical units** — kilograms, meters, kilocalories, percent 0–100, seconds for
    durations. Do not convert from pounds or fractions. Convert for display with `units` from `@healthspec/schema`.
-4. **iOS never reveals read permission.** Every read status on iOS is `'unknown'`; a denied read just returns no
-   data. Do not treat `'unknown'` as an error or loop on `requestPermissions`.
+4. **iOS never reveals read permission.** Every read status on iOS is `'unknown'`, permanently (Apple's privacy
+   rule); a denied read just returns no data. Do not treat `'unknown'` as an error, loop on `requestPermissions`,
+   or tell the user access was denied. Ask once (`permissionRequestStatus` is `'should_request'` only before the
+   first prompt) and show an empty state with a button calling `store.openSettings()`.
 5. **Check support instead of `Platform.OS`.** `store.supportedTypes(types)`, `store.support(type)` and
    `store.capabilities()` say what this device can do. Unsupported types reject with `NOT_SUPPORTED`.
 6. **It needs a development build.** In Expo Go the native module is absent and `HealthStore.default()` uses
