@@ -6,7 +6,7 @@
   "x-healthspec": {
     "category": "mobility",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],

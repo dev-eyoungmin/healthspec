@@ -1,6 +1,6 @@
 # HealthSpec — Specification
 
-**Version 0.1 (draft) · 2026-08-23**
+**Version 0.2 (draft) · 2026-12-10**
 
 HealthSpec defines a platform-neutral data model and provider contract for on-device health data. The JSON Schemas in `schema/` are normative for *data*; this document is normative for *behaviour*. The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as in RFC 2119.
 

@@ -1,6 +1,16 @@
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormatsModule, { type FormatsPlugin } from 'ajv-formats';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { basename, type SpecBundle } from './load.js';
+
+/** The released spec version (major.minor) from healthspec-versions.json: no type may claim a later one. */
+const SPEC_VERSION = (() => {
+  const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../healthspec-versions.json');
+  const [major, minor] = (JSON.parse(readFileSync(file, 'utf8')).spec as string).split('.').map(Number);
+  return [major!, minor!] as const;
+})();
 
 // ajv-formats ships CJS (`module.exports = plugin`, `.default = plugin`); under NodeNext the default import is
 // typed as the module object, so unwrap it once here.
@@ -50,6 +60,13 @@ export function lintSpec(bundle: SpecBundle): Issue[] {
       continue;
     }
     for (const k of REQUIRED_X) if (x[k] === undefined) push(t.file, `x-healthspec.${k} required`);
+    if (typeof x.since === 'string') {
+      const m = /^(\d+)\.(\d+)$/.exec(x.since);
+      const [major, minor] = SPEC_VERSION;
+      if (!m) push(t.file, `x-healthspec.since "${x.since}" must be a spec version like "0.2"`);
+      else if (+m[1]! > major || (+m[1]! === major && +m[2]! > minor))
+        push(t.file, `x-healthspec.since "${x.since}" is later than the spec version ${major}.${minor} (healthspec-versions.json)`);
+    }
     if (!KINDS.has(x.kind)) push(t.file, `x-healthspec.kind "${x.kind}" must be sample | interval | session`);
     for (const a of x.aggregate ?? []) if (!AGGREGATES.has(a)) push(t.file, `aggregate "${a}" unknown`);
     const p = x.platforms ?? {};

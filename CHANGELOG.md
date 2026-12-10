@@ -13,6 +13,17 @@ Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2
 native code (audiograms, planned exercise, held background deliveries) is built and tested in CI but has not yet
 run on a device.
 
+### Specification 0.2
+
+The specification moves from 0.1 to 0.2 (minor: new types and clauses, nothing removed or changed
+incompatibly — §10).
+
+- New types `audiogram` and `planned_exercise_session`; new optional field `exercise_session.plannedSessionId`.
+- New clauses: source exclusion and `'self'` (§5.1), request status (§3.4), raw access outside the spec (§9.1).
+- `x-healthspec.since` now names real spec versions: `0.1` for the original 182 types (they said `1.0`, a version
+  that does not exist yet) and `0.2` for the new ones. Codegen rejects a `since` later than the spec version in
+  `healthspec-versions.json`.
+
 ### Added
 
 - **`sources.excludeApps`** and the app id **`'self'`** on reads, aggregates and changes, on both platforms: drop

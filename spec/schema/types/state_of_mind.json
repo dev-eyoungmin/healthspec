@@ -6,7 +6,7 @@
   "x-healthspec": {
     "category": "mind",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "avg",
