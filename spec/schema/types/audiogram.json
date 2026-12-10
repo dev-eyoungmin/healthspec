@@ -6,7 +6,7 @@
   "x-healthspec": {
     "category": "environment",
     "kind": "interval",
-    "since": "1.1",
+    "since": "0.2",
     "aggregate": [
       "count"
     ],

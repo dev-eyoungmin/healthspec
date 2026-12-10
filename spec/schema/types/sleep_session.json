@@ -6,7 +6,7 @@
   "x-healthspec": {
     "category": "sleep",
     "kind": "session",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "duration",
       "count"

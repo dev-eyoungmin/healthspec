@@ -1,9 +1,9 @@
 {
-  "spec": "0.1.0",
+  "spec": "0.2.0",
   "apple": "0.0.0",
   "google": "0.0.0",
   "libraries": {
-    "expo-health": "0.2.0"
+    "expo-health": "0.3.0"
   },
   "dart": "0.1.0"
 }

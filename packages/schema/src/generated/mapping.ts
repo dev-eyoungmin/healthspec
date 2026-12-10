@@ -74,7 +74,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "active_energy",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -105,7 +105,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "activity_summary",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -131,7 +131,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_exercise_time",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -154,7 +154,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_move_time",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -177,7 +177,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_sleeping_breathing_disturbances",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -203,7 +203,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_sleeping_wrist_temperature",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -229,7 +229,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_stand_hour",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -255,7 +255,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_stand_time",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -278,7 +278,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_walking_steadiness",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -303,7 +303,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "apple_walking_steadiness_event",
     "category": "mobility",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -331,7 +331,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "atrial_fibrillation_burden",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -357,7 +357,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "audiogram",
     "category": "environment",
     "kind": "interval",
-    "since": "1.1",
+    "since": "0.2",
     "aggregate": [
       "count"
     ],
@@ -377,7 +377,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "basal_body_temperature",
     "category": "cycle",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -410,7 +410,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "basal_energy",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -430,7 +430,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "basal_metabolic_rate",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -453,7 +453,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "bleeding_after_pregnancy",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -480,7 +480,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "bleeding_during_pregnancy",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -507,7 +507,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "blood_alcohol_content",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -529,7 +529,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "blood_glucose",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -565,7 +565,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "blood_pressure",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -609,7 +609,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "body_fat",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -645,7 +645,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "body_mass_index",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -667,7 +667,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "body_temperature",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -703,7 +703,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "body_water_mass",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -726,7 +726,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "bone_mass",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -749,7 +749,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "cervical_mucus",
     "category": "cycle",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -787,7 +787,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_allergy",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -812,7 +812,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_condition",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -837,7 +837,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_coverage",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -854,7 +854,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_immunization",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -879,7 +879,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_lab_result",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -904,7 +904,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_medication",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -929,7 +929,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_note",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -950,7 +950,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_personal_details",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -969,7 +969,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_practitioner_details",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -988,7 +988,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_pregnancy",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1007,7 +1007,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_procedure",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1032,7 +1032,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_social_history",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1051,7 +1051,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_visit",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1070,7 +1070,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "clinical_vital_sign",
     "category": "clinical",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1095,7 +1095,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "contraceptive",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -1123,7 +1123,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "cross_country_skiing_speed",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1146,7 +1146,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "cycling_cadence",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1178,7 +1178,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "cycling_functional_threshold_power",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1201,7 +1201,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "cycling_power",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1224,7 +1224,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "cycling_speed",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1247,7 +1247,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1280,7 +1280,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_cross_country_skiing",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1301,7 +1301,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_cycling",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1321,7 +1321,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_downhill_snow_sports",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1341,7 +1341,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_paddle_sports",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1362,7 +1362,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_rowing",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1383,7 +1383,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_skating_sports",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1404,7 +1404,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_swimming",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1424,7 +1424,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "distance_wheelchair",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1444,7 +1444,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "electrocardiogram",
     "category": "vitals",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1466,7 +1466,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "electrodermal_activity",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1488,7 +1488,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "elevation_gained",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1509,7 +1509,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "environmental_audio_exposure",
     "category": "environment",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1531,7 +1531,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "environmental_audio_exposure_event",
     "category": "environment",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -1554,7 +1554,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "environmental_sound_reduction",
     "category": "environment",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1577,7 +1577,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "estimated_workout_effort_score",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1600,7 +1600,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "exercise_route",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1630,7 +1630,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "exercise_session",
     "category": "activity",
     "kind": "session",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -1661,7 +1661,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "floors_climbed",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -1689,7 +1689,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "forced_expiratory_volume_1",
     "category": "respiratory",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1711,7 +1711,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "forced_vital_capacity",
     "category": "respiratory",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1733,7 +1733,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "handwashing_event",
     "category": "wellness",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -1752,7 +1752,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "headphone_audio_exposure",
     "category": "environment",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1774,7 +1774,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "headphone_audio_exposure_event",
     "category": "environment",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -1796,7 +1796,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "heart_rate",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1833,7 +1833,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "heart_rate_recovery_one_minute",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1856,7 +1856,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "heartbeat_series",
     "category": "vitals",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -1876,7 +1876,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "height",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1909,7 +1909,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "high_heart_rate_event",
     "category": "vitals",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -1931,7 +1931,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "hrv_rmssd",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1956,7 +1956,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "hrv_sdnn",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -1980,7 +1980,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "hydration",
     "category": "nutrition",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -2008,7 +2008,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "infrequent_menstrual_cycles",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2030,7 +2030,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "inhaler_usage",
     "category": "respiratory",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -2050,7 +2050,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "insulin_delivery",
     "category": "vitals",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -2081,7 +2081,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "intermenstrual_bleeding",
     "category": "cycle",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -2105,7 +2105,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "irregular_heart_rhythm_event",
     "category": "vitals",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2127,7 +2127,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "irregular_menstrual_cycles",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2149,7 +2149,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "lactation",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2168,7 +2168,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "lean_body_mass",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2198,7 +2198,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "low_cardio_fitness_event",
     "category": "vitals",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2220,7 +2220,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "low_heart_rate_event",
     "category": "vitals",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2242,7 +2242,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "medication_dose",
     "category": "clinical",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -2263,7 +2263,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "menstruation_flow",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -2306,7 +2306,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "menstruation_period",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2324,7 +2324,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "mindfulness_session",
     "category": "wellness",
     "kind": "session",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "duration",
       "count"
@@ -2350,7 +2350,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "nike_fuel",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -2370,7 +2370,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "number_of_alcoholic_beverages",
     "category": "nutrition",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -2391,7 +2391,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "number_of_times_fallen",
     "category": "mobility",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -2411,7 +2411,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "nutrition",
     "category": "nutrition",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -2566,7 +2566,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "ovulation_test",
     "category": "cycle",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -2600,7 +2600,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "oxygen_saturation",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2636,7 +2636,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "paddle_sports_speed",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2659,7 +2659,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "peak_expiratory_flow_rate",
     "category": "respiratory",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2681,7 +2681,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "peripheral_perfusion_index",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2703,7 +2703,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "persistent_intermenstrual_bleeding",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2725,7 +2725,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "physical_effort",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2748,7 +2748,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "planned_exercise_session",
     "category": "activity",
     "kind": "session",
-    "since": "1.1",
+    "since": "0.2",
     "aggregate": [
       "count"
     ],
@@ -2769,7 +2769,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "power",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2793,7 +2793,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "pregnancy",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2812,7 +2812,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "pregnancy_test",
     "category": "cycle",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -2835,7 +2835,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "progesterone_test",
     "category": "cycle",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -2858,7 +2858,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "prolonged_menstrual_periods",
     "category": "cycle",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -2880,7 +2880,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "respiratory_rate",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2913,7 +2913,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "resting_heart_rate",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2943,7 +2943,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "rowing_speed",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2966,7 +2966,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "running_ground_contact_time",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -2989,7 +2989,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "running_power",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3012,7 +3012,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "running_speed",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3035,7 +3035,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "running_stride_length",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3058,7 +3058,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "running_vertical_oscillation",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3081,7 +3081,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "sexual_activity",
     "category": "cycle",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count"
     ],
@@ -3116,7 +3116,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "six_minute_walk_distance",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3138,7 +3138,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "skin_temperature",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3167,7 +3167,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "sleep_apnea_event",
     "category": "sleep",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3190,7 +3190,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "sleep_session",
     "category": "sleep",
     "kind": "session",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "duration",
       "count"
@@ -3223,7 +3223,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "speed",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3247,7 +3247,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "stair_ascent_speed",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3269,7 +3269,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "stair_descent_speed",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3291,7 +3291,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "state_of_mind",
     "category": "mind",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "avg",
@@ -3314,7 +3314,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "steps",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -3345,7 +3345,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "steps_cadence",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -3369,7 +3369,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "swimming_stroke_count",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -3389,7 +3389,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_abdominal_cramps",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3415,7 +3415,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_acne",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3441,7 +3441,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_appetite_changes",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3466,7 +3466,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_bladder_incontinence",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3492,7 +3492,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_bloating",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3518,7 +3518,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_breast_pain",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3544,7 +3544,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_chest_tightness_or_pain",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3570,7 +3570,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_chills",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3596,7 +3596,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_constipation",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3622,7 +3622,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_coughing",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3648,7 +3648,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_diarrhea",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3674,7 +3674,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_dizziness",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3700,7 +3700,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_dry_skin",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3726,7 +3726,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_fainting",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3752,7 +3752,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_fatigue",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3778,7 +3778,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_fever",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3804,7 +3804,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_generalized_body_ache",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3830,7 +3830,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_hair_loss",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3856,7 +3856,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_headache",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3882,7 +3882,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_heartburn",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3908,7 +3908,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_hot_flashes",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3934,7 +3934,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_loss_of_smell",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3960,7 +3960,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_loss_of_taste",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -3986,7 +3986,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_lower_back_pain",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4012,7 +4012,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_memory_lapse",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4038,7 +4038,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_mood_changes",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4061,7 +4061,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_nausea",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4087,7 +4087,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_night_sweats",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4113,7 +4113,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_pelvic_pain",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4139,7 +4139,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_rapid_pounding_or_fluttering_heartbeat",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4165,7 +4165,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_runny_nose",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4191,7 +4191,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_shortness_of_breath",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4217,7 +4217,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_sinus_congestion",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4243,7 +4243,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_skipped_heartbeat",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4269,7 +4269,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_sleep_changes",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4292,7 +4292,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_sore_throat",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4318,7 +4318,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_vaginal_dryness",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4344,7 +4344,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_vomiting",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4370,7 +4370,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "symptom_wheezing",
     "category": "symptom",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4396,7 +4396,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "time_in_daylight",
     "category": "environment",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -4417,7 +4417,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "toothbrushing_event",
     "category": "wellness",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"
@@ -4436,7 +4436,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "total_energy",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -4472,7 +4472,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "underwater_depth",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4495,7 +4495,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "uv_exposure",
     "category": "environment",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4517,7 +4517,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "vo2_max",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4549,7 +4549,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "waist_circumference",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4571,7 +4571,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "walking_asymmetry",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4596,7 +4596,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "walking_double_support",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4618,7 +4618,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "walking_heart_rate_average",
     "category": "vitals",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4643,7 +4643,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "walking_speed",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4665,7 +4665,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "walking_step_length",
     "category": "mobility",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4687,7 +4687,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "water_temperature",
     "category": "environment",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4710,7 +4710,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "weight",
     "category": "body",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
@@ -4743,7 +4743,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "wheelchair_pushes",
     "category": "activity",
     "kind": "interval",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "sum"
     ],
@@ -4771,7 +4771,7 @@ export const TYPE_MAPPINGS: Record<HealthType, TypeMapping> = {
     "type": "workout_effort_score",
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",

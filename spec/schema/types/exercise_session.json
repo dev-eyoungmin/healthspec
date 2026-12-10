@@ -6,7 +6,7 @@
   "x-healthspec": {
     "category": "activity",
     "kind": "session",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "count",
       "duration"

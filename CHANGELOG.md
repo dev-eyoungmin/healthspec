@@ -7,7 +7,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
-Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2025–2026. 184 types.
+## npm 0.3.0 — 2026-12-10
+
+Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2025–2026. 184 types. The new
+native code (audiograms, planned exercise, held background deliveries) is built and tested in CI but has not yet
+run on a device.
+
+### Specification 0.2
+
+The specification moves from 0.1 to 0.2 (minor: new types and clauses, nothing removed or changed
+incompatibly — §10).
+
+- New types `audiogram` and `planned_exercise_session`; new optional field `exercise_session.plannedSessionId`.
+- New clauses: source exclusion and `'self'` (§5.1), request status (§3.4), raw access outside the spec (§9.1).
+- `x-healthspec.since` now names real spec versions: `0.1` for the original 182 types (they said `1.0`, a version
+  that does not exist yet) and `0.2` for the new ones. Codegen rejects a `since` later than the spec version in
+  `healthspec-versions.json`.
 
 ### Added
 
@@ -31,6 +46,11 @@ Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2
   every type id with its fields, units and platforms, for Claude Code and other coding agents. Its examples are
   typechecked in CI; `types.md` is generated from the spec. See the [guide](docs/guides/ai-agents.md).
 - `llms.txt` on the documentation site.
+
+### Documentation
+
+- [Errors](docs/guides/errors.md#two-cases-that-are-not-errors): why iOS read permission is always `'unknown'`,
+  and the pattern for asking once and handling empty reads.
 
 ### Fixed
 

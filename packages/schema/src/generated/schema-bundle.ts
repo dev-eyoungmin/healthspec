@@ -753,7 +753,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -818,7 +818,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -914,7 +914,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -967,7 +967,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -1020,7 +1020,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -1076,7 +1076,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -1140,7 +1140,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -1200,7 +1200,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -1253,7 +1253,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -1309,7 +1309,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -1373,7 +1373,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -1430,7 +1430,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "interval",
-          "since": "1.1",
+          "since": "0.2",
           "aggregate": [
             "count"
           ],
@@ -1523,7 +1523,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -1607,7 +1607,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -1664,7 +1664,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -1724,7 +1724,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -1788,7 +1788,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -1852,7 +1852,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -1905,7 +1905,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -2005,7 +2005,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -2116,7 +2116,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -2187,7 +2187,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -2240,7 +2240,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -2329,7 +2329,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -2382,7 +2382,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -2435,7 +2435,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -2524,7 +2524,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -2602,7 +2602,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -2680,7 +2680,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -2750,7 +2750,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -2828,7 +2828,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -2906,7 +2906,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -2984,7 +2984,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3053,7 +3053,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3120,7 +3120,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3187,7 +3187,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3254,7 +3254,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3332,7 +3332,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3399,7 +3399,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3466,7 +3466,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -3544,7 +3544,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -3611,7 +3611,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -3664,7 +3664,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -3739,7 +3739,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -3792,7 +3792,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -3853,7 +3853,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -3914,7 +3914,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4001,7 +4001,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4052,7 +4052,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4110,7 +4110,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4160,7 +4160,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4211,7 +4211,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4262,7 +4262,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4313,7 +4313,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4371,7 +4371,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4429,7 +4429,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -4510,7 +4510,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -4562,7 +4562,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -4619,7 +4619,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -4672,7 +4672,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -4711,7 +4711,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -4765,7 +4765,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -4819,7 +4819,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -4931,7 +4931,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "session",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -5005,7 +5005,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -5067,7 +5067,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "respiratory",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5119,7 +5119,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "respiratory",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5171,7 +5171,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "wellness",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -5211,7 +5211,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5264,7 +5264,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -5307,7 +5307,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5379,7 +5379,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5433,7 +5433,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -5509,7 +5509,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5577,7 +5577,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -5620,7 +5620,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5682,7 +5682,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -5743,7 +5743,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "nutrition",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -5805,7 +5805,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -5848,7 +5848,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "respiratory",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -5898,7 +5898,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -5968,7 +5968,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -6017,7 +6017,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -6060,7 +6060,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -6103,7 +6103,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -6143,7 +6143,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -6208,7 +6208,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -6251,7 +6251,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -6294,7 +6294,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "clinical",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -6384,7 +6384,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -6474,7 +6474,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -6520,7 +6520,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "wellness",
           "kind": "session",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "duration",
             "count"
@@ -6594,7 +6594,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -6644,7 +6644,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "nutrition",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -6695,7 +6695,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -6745,7 +6745,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "nutrition",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -7107,7 +7107,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -7181,7 +7181,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -7252,7 +7252,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -7305,7 +7305,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "respiratory",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -7357,7 +7357,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -7410,7 +7410,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -7453,7 +7453,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -7506,7 +7506,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "session",
-          "since": "1.1",
+          "since": "0.2",
           "aggregate": [
             "count"
           ],
@@ -7806,7 +7806,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -7873,7 +7873,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -7913,7 +7913,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -7971,7 +7971,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -8029,7 +8029,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -8072,7 +8072,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8140,7 +8140,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8205,7 +8205,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8258,7 +8258,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8311,7 +8311,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8372,7 +8372,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8433,7 +8433,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8486,7 +8486,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8539,7 +8539,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "cycle",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count"
           ],
@@ -8610,7 +8610,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8662,7 +8662,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8746,7 +8746,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "sleep",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -8790,7 +8790,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "sleep",
           "kind": "session",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "duration",
             "count"
@@ -8898,7 +8898,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -8971,7 +8971,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -9023,7 +9023,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -9075,7 +9075,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mind",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "avg",
@@ -9224,7 +9224,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -9289,7 +9289,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -9351,7 +9351,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -9401,7 +9401,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9464,7 +9464,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9527,7 +9527,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9588,7 +9588,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9651,7 +9651,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9714,7 +9714,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9777,7 +9777,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9840,7 +9840,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9903,7 +9903,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -9966,7 +9966,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10029,7 +10029,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10092,7 +10092,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10155,7 +10155,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10218,7 +10218,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10281,7 +10281,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10344,7 +10344,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10407,7 +10407,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10470,7 +10470,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10533,7 +10533,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10596,7 +10596,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10659,7 +10659,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10722,7 +10722,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10785,7 +10785,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10848,7 +10848,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10911,7 +10911,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -10974,7 +10974,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11031,7 +11031,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11094,7 +11094,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11157,7 +11157,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11220,7 +11220,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11283,7 +11283,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11346,7 +11346,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11409,7 +11409,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11472,7 +11472,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11535,7 +11535,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11592,7 +11592,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11655,7 +11655,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11718,7 +11718,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11781,7 +11781,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "symptom",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11844,7 +11844,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -11895,7 +11895,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "wellness",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "count",
             "duration"
@@ -11935,7 +11935,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -12005,7 +12005,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12058,7 +12058,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12111,7 +12111,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12191,7 +12191,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12244,7 +12244,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12300,7 +12300,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12353,7 +12353,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "vitals",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12409,7 +12409,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12469,7 +12469,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "mobility",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12521,7 +12521,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "environment",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12574,7 +12574,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "body",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",
@@ -12642,7 +12642,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "interval",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "sum"
           ],
@@ -12704,7 +12704,7 @@ export const SCHEMA_BUNDLE: { common: SchemaEntry[]; enums: SchemaEntry[]; types
         "x-healthspec": {
           "category": "activity",
           "kind": "sample",
-          "since": "1.0",
+          "since": "0.1",
           "aggregate": [
             "avg",
             "min",

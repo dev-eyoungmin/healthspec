@@ -26,10 +26,44 @@ try {
 
 ## Two cases that are not errors
 
-**Empty results on iOS.** HealthKit never says whether read access was granted, so a read returns an empty
-array whether the user said no or simply has no data. Permission statuses on iOS are `'unknown'` by design
-(SPEC §3.1). If a screen has nothing to show, say "no data yet" and offer a link to the Health app rather than
-claiming a permission problem.
+**Read permission on iOS is always `'unknown'`.** This is HealthKit's privacy rule, not a missing feature:
+Apple does not let an app learn whether the user allowed it to read health data, because a refusal can itself
+reveal something about the user. A denied read looks exactly like a store with no data — an empty array. So
+every read status from `requestPermissions` and `getPermissions` on iOS is `'unknown'`, and it stays that way
+(SPEC §3.1). Write statuses are real (`'granted'` / `'denied'`), and Health Connect reports real statuses for
+both. Every HealthKit library has the same limit; HealthSpec reports it instead of guessing, and never infers
+`granted` from data being present or `denied` from its absence.
+
+What an app *can* know on iOS is whether it already asked: `permissionRequestStatus` is `'should_request'`
+before the first prompt and `'unnecessary'` after it, whatever the user answered. The pattern that works:
+
+```ts
+import { HealthStore } from '@healthspec/expo';
+
+const store = HealthStore.default();
+const request = { read: ['steps' as const] };
+
+// 1. Ask once. HealthKit shows its sheet only the first time anyway; repeated calls resolve silently.
+if ((await store.permissionRequestStatus(request)) === 'should_request') {
+  await store.requestSupportedPermissions(request);
+}
+
+// 2. Read, and treat an empty result as "no data, or no access" — never as an error.
+const end = new Date();
+const start = new Date(end.getTime() - 7 * 86_400_000);
+const days = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'day' });
+const empty = days.every((d) => d.value === null);
+
+// 3. On an empty screen, explain both possibilities and offer the way to check.
+if (empty) {
+  // "No steps yet. If you turned off access, you can allow it in the Health app."
+  // A button calling store.openSettings() opens the Health app on iOS and Health Connect on Android.
+}
+```
+
+Do not loop on `requestPermissions`, treat `'unknown'` as a failure, or tell the user that access was denied:
+on iOS you cannot know that. On Android, `'denied'` is definite: say so, and `openSettings()` opens Health Connect's settings, where the
+user finds the app's permissions.
 
 **A type that is missing here.** `store.support(type)` reports it before the call, with `counterparts` naming
 the nearest type on the other platform and whether the two are interchangeable. Reaching for a counterpart is

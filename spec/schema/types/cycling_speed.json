@@ -6,7 +6,7 @@
   "x-healthspec": {
     "category": "activity",
     "kind": "sample",
-    "since": "1.0",
+    "since": "0.1",
     "aggregate": [
       "avg",
       "min",
