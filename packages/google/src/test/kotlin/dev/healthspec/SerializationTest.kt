@@ -1,6 +1,7 @@
 package dev.healthspec
 
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Mass
@@ -111,6 +112,34 @@ class SerializationTest {
     val remaining = Serialization.withoutSamples(record, setOf(0, 2)) as HeartRateRecord
     assertEquals(listOf(61L, 63L, 64L), remaining.samples.map { it.beatsPerMinute })
     assertNull(Serialization.withoutSamples(record, (0 until 5).toSet()))
+  }
+
+  @Test
+  fun changeFeedsSerializeEveryRecordKindAndKeepSeriesSamplesDistinct() {
+    // getChanges serializes with no window: every sample of a series record, each with its own id (SPEC §5.3).
+    val t0 = Instant.parse("2026-08-21T10:00:00Z")
+    val hr = HeartRateRecord(
+      startTime = t0, startZoneOffset = null, endTime = t0.plusSeconds(60), endZoneOffset = null,
+      samples = listOf(HeartRateRecord.Sample(t0, 60), HeartRateRecord.Sample(t0.plusSeconds(30), 61)),
+      metadata = Metadata.manualEntry(),
+    )
+    val samples = Serialization.toJson(hr)
+    assertEquals(listOf("#0", "#1"), samples.map { it["id"] })
+    assertEquals(listOf(60L, 61L), samples.map { (it["value"] as Map<*, *>)["bpm"] })
+
+    // A sleep session is one record whose stages stay inside it, so an anchored read never drops it.
+    val sleep = SleepSessionRecord(
+      startTime = t0, startZoneOffset = null, endTime = t0.plusSeconds(7200), endZoneOffset = null,
+      stages = listOf(
+        SleepSessionRecord.Stage(t0, t0.plusSeconds(3600), SleepSessionRecord.STAGE_TYPE_LIGHT),
+        SleepSessionRecord.Stage(t0.plusSeconds(3600), t0.plusSeconds(7200), SleepSessionRecord.STAGE_TYPE_DEEP),
+      ),
+      metadata = Metadata.manualEntry(),
+    )
+    val sessions = Serialization.toJson(sleep)
+    assertEquals(1, sessions.size)
+    val stages = (sessions[0]["value"] as Map<*, *>)["stages"] as List<*>
+    assertEquals(listOf("light", "deep"), stages.map { (it as Map<*, *>)["stage"] })
   }
 
   @Test

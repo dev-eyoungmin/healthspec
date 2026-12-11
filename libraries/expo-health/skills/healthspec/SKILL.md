@@ -165,8 +165,9 @@ await syncTypes({
   store,
   storage: AsyncStorage,
   types: ['steps', 'sleep_session'],
+  limit: 500, // optional budget per batch; keeps background runs short
   onBatch: async ({ type, upserts, deletes, resynced }) => {
-    if (resynced) await db.deleteAllOf(type); // cursor expired: this batch is the whole history again
+    if (resynced) await db.deleteAllOf(type); // first batch of a full snapshot: start the mirror over
     await db.apply(type, upserts, deletes);
   },
 });
@@ -175,6 +176,12 @@ await syncTypes({
 - The cursor is saved only after `onBatch` resolves, so a crash repeats a batch instead of losing it. Make
   `onBatch` idempotent (upsert by `id`).
 - Handle `resynced`. A cursor can expire (`CURSOR_EXPIRED`; Health Connect tokens last about 30 days).
+- Background windows are short: pass `limit` (and `maxBatches` to cap batches per type per run;
+  `report.incomplete` lists types that stopped early and resume next run). `limit` is a budget, not an exact
+  size. Calling `store.changes(type, { cursor, limit })` directly, loop while `hasMore` and save the cursor after
+  each page.
+- Health Connect series ids are `<recordId>#<n>`. A deletion arrives as `<recordId>`: delete it and every
+  `<recordId>#*`. An updated record arrives with all its remaining samples: replace its `<recordId>#*` rows.
 - Live updates: `store.subscribe(types, handler)`. On iOS with `background: true` this also registers background
   delivery; return a promise from the handler and HealthKit waits for it (about 25 s) before suspending the app.
   Health Connect has no push: `subscribe` polls while the app runs; for background work call

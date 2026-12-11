@@ -7,6 +7,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## npm 0.4.0 — 2026-12-11
+
+Bounded sync: a `changes` call, and a `syncTypes` run, can now be held to a budget that fits a short background
+window. Prompted by a review of Android sync gaps in another Expo library
+([appeeky/expo-healthkit#11](https://github.com/appeeky/expo-healthkit/issues/11)). Of the three reported there,
+two do not arise here by design (sleep sessions serialize whole in change feeds; series samples have distinct
+`<id>#<n>` ids with replace and delete rules, SPEC §5.3), and now have tests. The third — one call draining the
+whole Health Connect change journal — did, and is fixed.
+
+### Specification 0.3
+
+Minor (§10): one result field and clarified clauses, nothing removed.
+
+- §8.1 **paging**: `limit` is a work budget counted in native changes read, not changes returned; a provider
+  stops at the first native page boundary at or after it and returns `hasMore: true`. Without `limit` a provider
+  returns everything. The payload may exceed `limit` (pages and series records are never split). Snapshots may
+  be paged; every page has `snapshot: true`, and changes made meanwhile arrive afterwards as deltas.
+- §5.3: a change feed delivers every element of an upserted series record, unclipped and in one call.
+
+### Added
+
+- **`ChangeSet.hasMore`** on every provider.
+- **`changes(type, { limit })` on Health Connect.** The native read stops between change pages once the budget
+  is spent, instead of reading the whole journal into memory. A first snapshot with `limit` reads one native page
+  per call and keeps the changes token taken before the first page.
+- **iOS:** `hasMore` when a `HKAnchoredObjectQuery` page is full, and every page of a paged first import is marked
+  `snapshot: true`.
+- **`syncTypes({ limit, maxBatches })`** — batches of at most about `limit` changes, and a cap on batches per
+  type per run; `report.incomplete` lists types cut off by the cap, which continue from their saved cursor next
+  time. `SyncBatch.hasMore` is new; `resynced` is now true only on the first batch of a snapshot.
+- **`store.sync(type, cursor, { limit })`.**
+
+### Changed
+
+- `store.changes` rejects a `limit` that is not a positive integer with `INVALID_ARGUMENT`.
+- Cursors may carry snapshot-resume state; cursors stored by 0.3.x still resume.
+
 ## npm 0.3.0 — 2026-12-10
 
 Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2025–2026. 184 types. The new

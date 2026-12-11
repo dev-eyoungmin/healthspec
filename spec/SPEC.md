@@ -1,6 +1,6 @@
 # HealthSpec — Specification
 
-**Version 0.2 (draft) · 2026-12-10**
+**Version 0.3 (draft) · 2026-12-11**
 
 HealthSpec defines a platform-neutral data model and provider contract for on-device health data. The JSON Schemas in `schema/` are normative for *data*; this document is normative for *behaviour*. The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as in RFC 2119.
 
@@ -156,7 +156,7 @@ The flattened id is the record's id everywhere:
 
 - `write` resolves a written sample with the id a later `read` returns (`<nativeId>#0` when the provider stores one sample per native record).
 - `readById` and `delete({ ids })` accept flattened ids. Deleting `<nativeId>#<n>` removes that element only; the provider rewrites the native record without it, or deletes the record when nothing remains.
-- A change feed reports the deletion of a whole native record by `<nativeId>`, which stands for every `<nativeId>#<n>`. A rewritten record arrives as upserts of its remaining elements; consumers replace every `<nativeId>#*` they hold with them.
+- A change feed reports the deletion of a whole native record by `<nativeId>`, which stands for every `<nativeId>#<n>`. A change feed delivers every element of an upserted native record, unclipped and in one call (§8.1), so a rewritten record arrives as upserts of its remaining elements; consumers replace every `<nativeId>#*` they hold with them.
 
 ### 5.4 Session derivation
 
@@ -221,12 +221,19 @@ A platform may require a field the schema otherwise treats as optional. Such fie
 ### 8.1 Cursors
 
 ```ts
-changes(type, { cursor? }) → { upserts, deletes, cursor }
+changes(type, { cursor?, limit? }) → { upserts, deletes, cursor, snapshot, hasMore }
 ```
 
 A **cursor** is an opaque string encoding the provider's sync position (HealthKit `HKQueryAnchor`, Health Connect changes token). Calling `changes` without a cursor returns every current record and a cursor; calling with a cursor returns only what changed since. Cursors MUST be safe to persist and MUST be monotonic: replaying a cursor never yields changes older than those already returned for it.
 
 `deletes` is a list of ids. Providers MUST deliver deletions; a consumer that mirrors data needs them.
+
+**Paging.** `limit` (a positive integer) is a budget for the work of one call, so a consumer can fit a sync into a short background window. A provider MAY page: it stops at the first native page boundary at or after `limit` changes, returns the cursor positioned after the last change it read, and sets `hasMore: true`. Without `limit` a provider MUST return everything and `hasMore: false`. Rules for paging providers:
+
+- The budget counts native changes read, not changes returned, so a call whose changes are all filtered out still advances the cursor and still stops.
+- The payload MAY exceed `limit`: a native page is never split, and a series record (§5.3) is delivered with all its samples in one call.
+- A snapshot MAY be paged too. Every page of it has `snapshot: true`; the cursor resumes the same snapshot until a page with `hasMore: false`, and its sync position is the one taken before the first page, so a change made while the snapshot is paged arrives afterwards as a delta (possibly in a snapshot page as well).
+- Deliveries are at least once. A consumer stores a cursor only after applying its page; replaying it repeats the page.
 
 When a cursor can no longer be resumed (Health Connect tokens expire after 30 days; anchors are invalidated by a store reset) the provider MUST reject with `CURSOR_EXPIRED`. The consumer then performs a full resync by calling `changes` without a cursor.
 

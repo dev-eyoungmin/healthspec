@@ -24,8 +24,13 @@ export interface SyncBatch<T extends HealthType = HealthType> {
   type: T;
   upserts: ChangeSet<T>['upserts'];
   deletes: string[];
-  /** The cursor expired (or there was none): `upserts` is the whole history, not a delta. */
+  /**
+   * The first batch of a full snapshot (there was no cursor, or it expired): clear what you hold for this type
+   * before applying it. A paged snapshot continues in later batches with `resynced: false`.
+   */
   resynced: boolean;
+  /** More changes were waiting when this batch was cut by `limit`. */
+  hasMore: boolean;
 }
 
 export interface SyncOptions {
@@ -35,7 +40,17 @@ export interface SyncOptions {
   storage: CursorStorage;
   /** Storage key prefix. Default `healthspec.cursor.`; include a user id when several accounts share a device. */
   keyPrefix?: string;
-  /** Handles one type's changes. Throwing keeps the cursor where it was, so the batch arrives again. */
+  /**
+   * Bounds each `changes` call (SPEC §8.1): providers that page stop near this many changes and the loop continues
+   * with the next batch. Without it each type arrives as one batch, however large.
+   */
+  limit?: number;
+  /**
+   * Stops a type after this many batches even if more is waiting; its cursor is saved, and the next run carries
+   * on (`report.incomplete`). Use it with `limit` to fit a short background window. Default: no cap.
+   */
+  maxBatches?: number;
+  /** Handles one batch. Throwing keeps the cursor where it was, so the batch arrives again. */
   onBatch: (batch: SyncBatch) => Promise<void> | void;
 }
 
@@ -44,6 +59,8 @@ export interface SyncReport {
   /** Types that failed; their cursors were not advanced, so the next run tries again. */
   failures: Array<{ type: HealthType; error: unknown }>;
   skipped: HealthType[];
+  /** Types stopped by `maxBatches` with changes still waiting; the next run continues from their saved cursor. */
+  incomplete: HealthType[];
 }
 
 /**
@@ -54,20 +71,29 @@ export async function syncTypes(options: SyncOptions): Promise<SyncReport> {
   const { store, storage, onBatch } = options;
   const prefix = options.keyPrefix ?? 'healthspec.cursor.';
   const supported = new Set(store.capabilities().changes ? store.supportedTypes(options.types) : []);
-  const report: SyncReport = { batches: [], failures: [], skipped: options.types.filter((t) => !supported.has(t)) };
+  const report: SyncReport = { batches: [], failures: [], skipped: options.types.filter((t) => !supported.has(t)), incomplete: [] };
+  const maxBatches = options.maxBatches ?? Infinity;
+  if (!(maxBatches >= 1)) throw new RangeError('maxBatches must be at least 1');
 
   for (const type of options.types) {
     if (!supported.has(type)) continue;
     const key = prefix + type;
     try {
-      // An empty string means "no cursor" for storages that cannot remove a key.
-      const stored = (await storage.getItem(key)) || undefined;
-      const { changes, resynced } = await store.sync(type, stored);
-      const batch: SyncBatch = { type, upserts: changes.upserts, deletes: changes.deletes, resynced: resynced || changes.snapshot };
-      await onBatch(batch);
-      // Only now: if the handler threw, this type starts from the same cursor next time.
-      await storage.setItem(key, changes.cursor);
-      report.batches.push(batch);
+      for (let n = 1; ; n++) {
+        // An empty string means "no cursor" for storages that cannot remove a key.
+        const stored = (await storage.getItem(key)) || undefined;
+        const { changes, resynced } = await store.sync(type, stored, options.limit !== undefined ? { limit: options.limit } : {});
+        const batch: SyncBatch = { type, upserts: changes.upserts, deletes: changes.deletes, resynced: resynced || stored === undefined, hasMore: changes.hasMore };
+        await onBatch(batch);
+        // Only now: if the handler threw, this type starts from the same cursor next time.
+        await storage.setItem(key, changes.cursor);
+        report.batches.push(batch);
+        if (!changes.hasMore) break;
+        if (n >= maxBatches) {
+          report.incomplete.push(type);
+          break;
+        }
+      }
     } catch (error) {
       report.failures.push({ type, error });
     }

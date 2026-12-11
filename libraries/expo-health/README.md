@@ -101,13 +101,15 @@ const report = await syncTypes({
   storage: AsyncStorage,
   types: ['steps', 'sleep_session'],
   onBatch: async ({ type, upserts, deletes, resynced }) => {
-    if (resynced) await db.deleteAllOf(type); // the cursor expired; this batch is the whole history
+    if (resynced) await db.deleteAllOf(type); // first batch of a full snapshot: start the mirror over
     await db.apply(type, upserts, deletes);
   },
 });
 ```
 
 A type's cursor is stored only after its batch is handled, so a crash repeats a batch rather than losing one.
+For short background windows, pass `limit` (a per-batch budget) and `maxBatches`; a type cut off by the cap is
+listed in `report.incomplete` and continues next run.
 See the [incremental sync guide](https://dev-eyoungmin.github.io/healthspec/guides/incremental-sync.html), including background work on both
 platforms.
 

@@ -10,6 +10,8 @@ export interface CursorPayload {
   t: string;
   /** issued at, epoch ms */
   at: number;
+  /** Provider state for resuming a paged snapshot (SPEC §8.1); absent once the snapshot is complete. */
+  s?: string;
 }
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -82,7 +84,8 @@ export function encodeCursor(payload: Omit<CursorPayload, 'v'>): Cursor {
 }
 
 const isPayload = (x: unknown): x is CursorPayload =>
-  typeof x === 'object' && x !== null && (x as CursorPayload).v === 1 && typeof (x as CursorPayload).p === 'string' && typeof (x as CursorPayload).t === 'string' && typeof (x as CursorPayload).at === 'number';
+  typeof x === 'object' && x !== null && (x as CursorPayload).v === 1 && typeof (x as CursorPayload).p === 'string' && typeof (x as CursorPayload).t === 'string' && typeof (x as CursorPayload).at === 'number' &&
+  ((x as CursorPayload).s === undefined || typeof (x as CursorPayload).s === 'string');
 
 /** Decode a cursor, verifying it belongs to `expectedProvider` when given. Throws INVALID_ARGUMENT, never CURSOR_EXPIRED — expiry is the provider's call. */
 export function decodeCursor(cursor: unknown, expectedProvider?: string): CursorPayload {

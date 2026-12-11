@@ -211,8 +211,28 @@ export const SCENARIOS: Scenario[] = [
       assert(snapshot.snapshot === true, 'a cursorless changes() must be marked as a snapshot');
       assert(typeof snapshot.cursor === 'string' && snapshot.cursor.length > 0, 'changes() must return a cursor');
       assert(Array.isArray(snapshot.deletes), 'changes() must return a deletes array');
+      assert(snapshot.hasMore === false, 'a changes() without limit must return everything (hasMore: false)');
       const delta = await provider.changes(readableType, { cursor: snapshot.cursor });
       assert(delta.snapshot === false, 'a cursored changes() must not be marked as a snapshot');
+      assert(delta.hasMore === false, 'a changes() without limit must return everything (hasMore: false)');
+    },
+  },
+  {
+    id: 'changes-limit-pages-terminate',
+    clause: 'SPEC §8.1',
+    title: 'changes() with limit reports hasMore, and following the cursor ends in a page with hasMore: false',
+    requires: ['changes'],
+    async run({ provider, readableType }) {
+      if (!readableType) return;
+      let page = await provider.changes(readableType, { limit: 1 });
+      for (let i = 0; page.hasMore; i++) {
+        assert(i < 10_000, 'paging with limit: 1 did not finish within 10 000 calls');
+        assert(page.snapshot === true, 'every page of a paged snapshot must be marked as a snapshot');
+        page = await provider.changes(readableType, { cursor: page.cursor, limit: 1 });
+      }
+      assert(typeof page.hasMore === 'boolean', 'changes() must return hasMore');
+      const delta = await provider.changes(readableType, { cursor: page.cursor, limit: 1 });
+      assert(delta.snapshot === false, 'the cursor of a finished snapshot must resume as a delta');
     },
   },
   {

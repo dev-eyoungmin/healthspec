@@ -209,13 +209,18 @@ class HealthSpecModule : Module() {
       }
     }
 
-    AsyncFunction("getChanges") Coroutine { type: String, token: String ->
+    AsyncFunction("getChanges") Coroutine { type: String, token: String, options: Map<String, Any?> ->
       guarded {
         HealthSpecTypes.require(type)
+        // A work budget in native changes, checked between pages: a page is never split, and source filtering
+        // never happens here, so every page counts toward the budget (SPEC §8.1).
+        val limit = (options["limit"] as? Number)?.toInt()
         val upserts = mutableListOf<Map<String, Any?>>()
         val deletes = mutableListOf<String>()
         var next = token
         var expired = false
+        var hasMore = false
+        var consumed = 0
         while (true) {
           val response = client.getChanges(next)
           if (response.changesTokenExpired) {
@@ -224,19 +229,45 @@ class HealthSpecModule : Module() {
           }
           for (change in response.changes) {
             when (change) {
+              // Every sample of a series record, so a consumer can replace the "<id>#*" it holds (SPEC §5.3).
               is UpsertionChange -> upserts += Serialization.toJson(change.record)
               // A deleted series record is reported by its native id, which stands for every "<id>#n" (SPEC §8.1).
               is DeletionChange -> deletes += change.recordId
             }
           }
+          consumed += response.changes.size
           next = response.nextChangesToken
-          if (!response.hasMore) break
+          hasMore = response.hasMore
+          if (!hasMore || (limit != null && consumed >= limit)) break
         }
         if (expired) {
-          mapOf("upserts" to emptyList<Any>(), "deletes" to emptyList<Any>(), "token" to token, "expired" to true)
+          mapOf("upserts" to emptyList<Any>(), "deletes" to emptyList<Any>(), "token" to token, "expired" to true, "hasMore" to false)
         } else {
-          mapOf("upserts" to upserts, "deletes" to deletes, "token" to next, "expired" to false)
+          mapOf("upserts" to upserts, "deletes" to deletes, "token" to next, "expired" to false, "hasMore" to hasMore)
         }
+      }
+    }
+
+    AsyncFunction("readRecordsPage") Coroutine { type: String, options: Map<String, Any?> ->
+      guarded {
+        // One native page of a snapshot, oldest first. The page token resumes exactly after it (SPEC §8.1).
+        val spec = HealthSpecTypes.require(type)
+        @Suppress("UNCHECKED_CAST")
+        val recordType = spec.recordClass as KClass<Record>
+        val start = Serialization.instant(options["start"])
+        val end = Serialization.instant(options["end"])
+        val response = client.readRecords(
+          ReadRecordsRequest(
+            recordType = recordType,
+            timeRangeFilter = TimeRangeFilter.between(start, end),
+            ascendingOrder = true,
+            pageSize = ((options["pageSize"] as? Number)?.toInt() ?: 1000).coerceIn(1, 1000),
+            pageToken = (options["pageToken"] as? String)?.takeUnless { it.isEmpty() },
+          ),
+        )
+        val window = Serialization.Window(start, end)
+        val records = response.records.flatMap { Serialization.toJson(it, if (spec.series) window else null, true) }
+        mapOf("records" to records, "pageToken" to response.pageToken.takeUnless { it.isNullOrEmpty() })
       }
     }
 

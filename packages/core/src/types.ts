@@ -96,7 +96,11 @@ export type DeleteSelector = { type: HealthType; ids: string[] } | { type: Healt
 
 export interface ChangesOptions {
   cursor?: Cursor;
-  /** Providers MAY page; when they do, the returned cursor resumes after the last delivered change. */
+  /**
+   * A work budget, not a payload size (SPEC §8.1). A provider that pages stops at the first native page boundary at
+   * or after `limit` changes and returns `hasMore: true`; the payload MAY exceed `limit` (a native page, or a
+   * series record flattened into many samples, is never split). Without `limit` a call returns everything.
+   */
   limit?: number;
 }
 
@@ -105,8 +109,10 @@ export interface ChangeSet<T extends HealthType = HealthType> {
   upserts: HealthRecordOf<T>[];
   deletes: string[];
   cursor: Cursor;
-  /** true when produced without a cursor — a full snapshot, not a delta. */
+  /** true for every page of a snapshot (no cursor, or a cursor that resumes a snapshot) — not a delta. */
   snapshot: boolean;
+  /** true when the provider stopped early because of `limit`: call again with `cursor` to continue. */
+  hasMore: boolean;
 }
 
 export interface ChangeEvent {
