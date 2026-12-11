@@ -19,6 +19,7 @@ import {
   type ChangeHandler,
   type ChangeSet,
   type ChangesOptions,
+  type CursorPayload,
   type DeleteSelector,
   type NewRecord,
   type PermissionRequest,
@@ -233,23 +234,61 @@ export class HealthConnectProvider implements Provider {
     this.assertAvailable();
     this.assertType(type);
     if (this.mapping(type).medicalResourceType) throw notSupported('Personal Health Record resources have no change tracking');
-    if (options.cursor === undefined) {
-      // SPEC §8.1: no cursor → snapshot plus a cursor for deltas. The token is taken before the read so nothing slips between.
-      const token = await native(() => this.nativeModule.getChangesToken(type));
-      const granted = new Set(await native(() => this.nativeModule.getGrantedPermissions()));
-      const end = Date.now();
-      const start = granted.has(HC_HISTORY_PERMISSION) ? 0 : end - DEFAULT_HISTORY_WINDOW_MS;
-      const upserts = await this.read(type, { start: new Date(start), end: new Date(end) });
-      return { upserts, deletes: [], cursor: encodeCursor({ p: this.id, t: token, at: end }), snapshot: true };
-    }
-    const payload = decodeCursor(options.cursor, this.id);
-    const result = await native(() => this.nativeModule.getChanges(type, payload.t));
+    const payload = options.cursor !== undefined ? decodeCursor(options.cursor, this.id) : undefined;
+    if (payload === undefined || payload.s !== undefined) return this.snapshotChanges(type, options.limit, payload);
+    const result = await native(() => this.nativeModule.getChanges(type, payload.t, options.limit !== undefined ? { limit: options.limit } : {}));
     if (result.expired) throw cursorExpired('Health Connect changes token expired — perform a full resync');
     return {
       upserts: result.upserts.map((r) => this.toRecord(type, r)) as HealthRecordOf<T>[],
       deletes: result.deletes,
       cursor: encodeCursor({ p: this.id, t: result.token, at: Date.now() }),
       snapshot: false,
+      hasMore: result.hasMore,
+    };
+  }
+
+  /**
+   * SPEC §8.1: no cursor → snapshot plus a cursor for deltas. The changes token is taken before the first read, so
+   * nothing written while the snapshot is read (or paged) slips between. With `limit`, each call reads one native
+   * page and the cursor carries the page token in `s` until the last page.
+   */
+  private async snapshotChanges<T extends HealthType>(type: T, limit: number | undefined, resume: CursorPayload | undefined): Promise<ChangeSet<T>> {
+    let token: string;
+    let window: { start: string; end: string; pageToken?: string };
+    if (resume?.s !== undefined) {
+      token = resume.t;
+      try {
+        window = JSON.parse(resume.s) as typeof window;
+      } catch {
+        throw invalidArgument('cursor is malformed');
+      }
+      if (typeof window.start !== 'string' || typeof window.end !== 'string') throw invalidArgument('cursor is malformed');
+    } else {
+      token = await native(() => this.nativeModule.getChangesToken(type));
+      const granted = new Set(await native(() => this.nativeModule.getGrantedPermissions()));
+      const end = Date.now();
+      const start = granted.has(HC_HISTORY_PERMISSION) ? 0 : end - DEFAULT_HISTORY_WINDOW_MS;
+      window = { start: toIso(start), end: toIso(end) };
+      if (limit === undefined) {
+        const upserts = await this.read(type, { start: new Date(start), end: new Date(end) });
+        return { upserts, deletes: [], cursor: encodeCursor({ p: this.id, t: token, at: end }), snapshot: true, hasMore: false };
+      }
+    }
+    const page = await native(() =>
+      this.nativeModule.readRecordsPage(type, {
+        start: window.start,
+        end: window.end,
+        pageSize: Math.min(limit ?? 1000, 1000),
+        ...(window.pageToken ? { pageToken: window.pageToken } : {}),
+      }),
+    );
+    const s = page.pageToken ? JSON.stringify({ start: window.start, end: window.end, pageToken: page.pageToken }) : undefined;
+    return {
+      upserts: page.records.map((r) => this.toRecord(type, r)) as HealthRecordOf<T>[],
+      deletes: [],
+      cursor: encodeCursor({ p: this.id, t: token, at: Date.now(), ...(s !== undefined ? { s } : {}) }),
+      snapshot: true,
+      hasMore: s !== undefined,
     };
   }
 
@@ -272,7 +311,7 @@ export class HealthConnectProvider implements Provider {
             tokens.set(t, await native(() => this.nativeModule.getChangesToken(t)));
             continue;
           }
-          const res = await native(() => this.nativeModule.getChanges(t, token));
+          const res = await native(() => this.nativeModule.getChanges(t, token, {}));
           if (res.expired) {
             tokens.delete(t);
             changed.push(t);

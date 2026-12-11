@@ -264,3 +264,89 @@ test('planned exercise: gated by the device feature, written and read back in sp
   const asked = on.calls.find((c) => c.fn === 'requestPermissions')!.args[0] as string[];
   assert.deepEqual([...asked].sort(), ['android.permission.health.READ_PLANNED_EXERCISE', 'android.permission.health.WRITE_PLANNED_EXERCISE']);
 });
+
+test('changes: limit bounds the native pages one call reads, and resuming skips nothing', async (t) => {
+  t.mock.method(Date, 'now', () => T0 + 12 * 3_600_000);
+  const fake = new FakeHealthConnect();
+  fake.pageSize = 2;
+  const p = new HealthConnectProvider(fake);
+  let cursor = (await p.changes('weight')).cursor;
+  for (let h = 0; h < 7; h++) fake.add('weight', { start: at(h), end: at(h), value: { kilograms: 60 + h } });
+  fake.remove('weight', 'hc-3');
+
+  const ids: string[] = [];
+  const deletes: string[] = [];
+  const sizes: number[] = [];
+  for (;;) {
+    const page = await p.changes('weight', { cursor, limit: 1 });
+    sizes.push(page.upserts.length + page.deletes.length);
+    ids.push(...page.upserts.map((r) => r.id));
+    deletes.push(...page.deletes);
+    assert.equal(page.snapshot, false);
+    cursor = page.cursor;
+    if (!page.hasMore) break;
+  }
+  assert.deepEqual(sizes, [2, 2, 2, 2], 'one native page per call: a page is never split, the budget is checked between pages');
+  assert.deepEqual(ids, ['hc-1', 'hc-2', 'hc-3', 'hc-4', 'hc-5', 'hc-6', 'hc-7']);
+  assert.deepEqual(deletes, ['hc-3']);
+  const last = fake.calls.filter((c) => c.fn === 'getChanges').at(-1)!.args[2];
+  assert.deepEqual(last, { limit: 1 });
+
+  const none = await p.changes('weight', { cursor });
+  assert.deepEqual([none.upserts.length, none.deletes.length, none.hasMore], [0, 0, false]);
+});
+
+test('changes: a snapshot with limit reads one native page per call and continues the same snapshot', async (t) => {
+  t.mock.method(Date, 'now', () => T0 + 12 * 3_600_000);
+  const fake = new FakeHealthConnect();
+  for (let h = 0; h < 5; h++) fake.add('weight', { start: at(h), end: at(h), value: { kilograms: 60 + h } });
+  const p = new HealthConnectProvider(fake);
+  const pages: string[][] = [];
+  let res = await p.changes('weight', { limit: 2 });
+  pages.push(res.upserts.map((r) => r.id));
+  const token = decodeCursor(res.cursor, 'google').t;
+  fake.add('weight', { start: at(9), end: at(9), value: { kilograms: 80 } }); // written while the snapshot is paged
+  while (res.hasMore) {
+    assert.equal(res.snapshot, true);
+    res = await p.changes('weight', { cursor: res.cursor, limit: 2 });
+    pages.push(res.upserts.map((r) => r.id));
+    assert.equal(decodeCursor(res.cursor, 'google').t, token, 'the changes token taken before the first page is kept');
+  }
+  assert.equal(res.snapshot, true);
+  assert.equal(decodeCursor(res.cursor, 'google').s, undefined, 'the last page ends the snapshot');
+  assert.deepEqual(pages.flat().slice(0, 5), ['hc-1', 'hc-2', 'hc-3', 'hc-4', 'hc-5']);
+  assert.equal(fake.calls.filter((c) => c.fn === 'getChangesToken').length, 1);
+
+  const delta = await p.changes('weight', { cursor: res.cursor });
+  assert.deepEqual(delta.upserts.map((r) => r.id), ['hc-6'], 'the write made during the snapshot arrives as a delta');
+});
+
+test('changes: series samples keep distinct ids, and a parent deletion names the native record', async (t) => {
+  t.mock.method(Date, 'now', () => T0 + 12 * 3_600_000);
+  const fake = new FakeHealthConnect();
+  const p = new HealthConnectProvider(fake);
+  const { cursor } = await p.changes('heart_rate');
+  // HeartRateRecord hc-hr with two samples, flattened as Serialization.toJson does (SPEC §5.3).
+  fake.add('heart_rate', { id: 'hc-hr#0', start: at(1), end: at(1), value: { bpm: 61 } });
+  fake.add('heart_rate', { id: 'hc-hr#1', start: at(2), end: at(2), value: { bpm: 62 } });
+  fake.remove('heart_rate', 'hc-hr');
+  const delta = await p.changes('heart_rate', { cursor });
+  assert.deepEqual(delta.upserts.map((r) => r.id), ['hc-hr#0', 'hc-hr#1']);
+  assert.deepEqual(delta.deletes, ['hc-hr']);
+});
+
+test('changes: sleep sessions arrive whole, with their stages, in snapshots and deltas', async (t) => {
+  t.mock.method(Date, 'now', () => T0 + 12 * 3_600_000);
+  const fake = new FakeHealthConnect();
+  const stages = [
+    { stage: 'light', start: at(1), end: at(2) },
+    { stage: 'deep', start: at(2), end: at(3) },
+  ];
+  fake.add('sleep_session', { start: at(1), end: at(3), value: { stages } });
+  const p = new HealthConnectProvider(fake);
+  const snap = await p.changes('sleep_session', { limit: 1 });
+  assert.deepEqual(snap.upserts.map((r) => r.value.stages.length), [2]);
+  fake.add('sleep_session', { start: at(4), end: at(6), value: { stages } });
+  const delta = await p.changes('sleep_session', { cursor: snap.cursor });
+  assert.deepEqual(delta.upserts.map((r) => [r.id, r.value.stages.length]), [['hc-2', 2]]);
+});

@@ -215,15 +215,17 @@ export class FakeApple implements AppleHealthNative {
     this.rec('anchoredQuery', options);
     const log = this.log.get(options.identifier) ?? [];
     const current = this.samples.get(options.identifier) ?? [];
-    if (options.anchor === undefined) return { samples: current, deleted: this.anchoredResponse.deleted ?? [], anchor: String(log.length) };
-    const from = Number(options.anchor);
+    if (options.anchor === undefined && options.limit === undefined) return { samples: current, deleted: this.anchoredResponse.deleted ?? [], anchor: String(log.length) };
+    const from = options.anchor === undefined ? 0 : Number(options.anchor);
     if (!Number.isInteger(from)) throw codedError('E_CURSOR_EXPIRED', 'anchor could not be decoded');
-    const entries = log.slice(from);
+    // HKAnchoredObjectQuery's limit counts samples and deleted objects together.
+    const entries = log.slice(from, options.limit === undefined ? undefined : from + options.limit);
     const upserted = new Set(entries.flatMap((e) => (e.upsert ? [e.upsert] : [])));
     return {
       samples: current.filter((s) => upserted.has(s.uuid)),
-      deleted: [...entries.flatMap((e) => (e.delete ? [e.delete] : [])), ...(this.anchoredResponse.deleted ?? [])],
-      anchor: String(log.length),
+      // A query from no anchor reports no deletions.
+      deleted: options.anchor === undefined ? [] : [...entries.flatMap((e) => (e.delete ? [e.delete] : [])), ...(this.anchoredResponse.deleted ?? [])],
+      anchor: String(from + entries.length),
     };
   }
   async save(samples: HKSaveSample[]) {
@@ -449,17 +451,36 @@ export class FakeHealthConnect implements HealthConnectNative {
     this.rec('revokeAllPermissions');
     this.granted.clear();
   }
-  async getChanges(type: string, token: string): Promise<HCChanges> {
-    this.rec('getChanges', type, token);
-    if (this.expiredTokens.has(token)) return { upserts: [], deletes: [], token, expired: true };
-    const since = Number(token.split(':')[1] ?? 0);
+  /** Native page size of getChanges / readRecordsPage, as Health Connect returns them (it chooses; tests shrink it). */
+  pageSize = 1000;
+  async getChanges(type: string, token: string, options: { limit?: number }): Promise<HCChanges> {
+    this.rec('getChanges', type, token, options);
+    if (this.expiredTokens.has(token)) return { upserts: [], deletes: [], token, expired: true, hasMore: false };
+    let at = Number(token.split(':')[1] ?? 0);
     const log = this.changeLog.get(type) ?? [];
-    const entries = log.slice(since);
+    const entries: typeof log = [];
+    // Like HealthSpecModule.getChanges: whole pages, the budget checked between them.
+    while (at < log.length) {
+      const page = log.slice(at, at + this.pageSize);
+      entries.push(...page);
+      at += page.length;
+      if (options.limit !== undefined && entries.length >= options.limit) break;
+    }
     return {
       upserts: entries.flatMap((e) => (e.upsert ? [e.upsert] : [])),
       deletes: entries.flatMap((e) => (e.delete ? [e.delete] : [])),
-      token: `${type}:${log.length}`,
+      token: `${type}:${at}`,
       expired: false,
+      hasMore: at < log.length,
     };
+  }
+  async readRecordsPage(type: string, options: { start: string; end: string; pageSize: number; pageToken?: string }) {
+    this.rec('readRecordsPage', type, options);
+    const all = await this.readRecords(type, { start: options.start, end: options.end, ascending: true });
+    this.calls.pop(); // the nested readRecords is an implementation detail
+    const from = Number(options.pageToken ?? 0);
+    const size = Math.min(options.pageSize, this.pageSize);
+    const records = all.slice(from, from + size);
+    return { records, pageToken: from + size < all.length ? String(from + size) : null };
   }
 }

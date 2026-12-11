@@ -99,3 +99,63 @@ test('types the provider does not support are skipped, and cursors can be reset'
   const again = await syncTypes({ store, storage, types: ['weight'], onBatch: () => {} });
   assert.equal(again.batches[0]!.resynced, true, 'after a reset the next sync is a snapshot');
 });
+
+test('limit pages a snapshot and a delta; every change arrives once, in order, across interruptions', async () => {
+  const { store, storage, mock } = await setup();
+  await store.write([1, 2, 3, 4, 5].map((h) => weight(60 + h, h)));
+  const seen: string[] = [];
+  const batches: SyncBatch[] = [];
+  const run = (maxBatches?: number) =>
+    syncTypes({ store, storage, types: ['weight'], limit: 2, ...(maxBatches ? { maxBatches } : {}), onBatch: (b) => {
+      batches.push(b);
+      for (const r of b.upserts) seen.push(r.id);
+    } });
+
+  // A short background window: two batches, then stop with the cursor saved.
+  const first = await run(2);
+  assert.deepEqual(first.incomplete, ['weight']);
+  assert.deepEqual(batches.map((b) => [b.upserts.length, b.resynced, b.hasMore]), [[2, true, true], [2, false, true]], 'only the first page of a snapshot clears the mirror');
+
+  // A write while the snapshot is paged is never lost: it may show up in a remaining snapshot page and again as a
+  // delta (deliveries are at least once).
+  const [late] = await store.write([weight(80, 6)]);
+  batches.length = 0;
+  const second = await run();
+  assert.deepEqual(second.incomplete, []);
+  assert.deepEqual(batches.map((b) => [b.upserts.length, b.resynced, b.hasMore]), [[2, false, false]]);
+  batches.length = 0;
+  await run();
+  assert.deepEqual(batches.map((b) => b.upserts.map((r) => r.id)), [[late!.id]], 'the snapshot cursor still holds the write made while paging');
+  assert.equal(new Set(seen).size, 6, 'five snapshot records and the late write, none skipped');
+
+  // A delta with more changes than the budget is cut into bounded calls.
+  await store.write([1, 2, 3].map((h) => weight(90 + h, h)));
+  const ids = mock.all('weight').map((r) => r.id);
+  await mock.delete({ type: 'weight', ids: ids.slice(0, 2) });
+  batches.length = 0;
+  await run();
+  assert.deepEqual(batches.map((b) => b.upserts.length + b.deletes.length), [2, 2, 1]);
+  assert.deepEqual(batches.map((b) => b.hasMore), [true, true, false]);
+  assert.deepEqual([...new Set(batches.flatMap((b) => b.deletes))].sort(), ids.slice(0, 2).sort(), 'a record written then deleted may be reported deleted twice');
+});
+
+test('a failed page keeps its cursor, so the same page arrives again', async () => {
+  const { store, storage } = await setup();
+  await store.write([1, 2, 3].map((h) => weight(60 + h, h)));
+  let calls = 0;
+  const pages: number[][] = [];
+  const onBatch = (b: SyncBatch) => {
+    if (++calls === 2) throw new Error('disk full');
+    pages.push(b.upserts.map((r) => (r.value as { kilograms: number }).kilograms));
+  };
+  const failed = await syncTypes({ store, storage, types: ['weight'], limit: 2, onBatch });
+  assert.equal(failed.failures.length, 1);
+  await syncTypes({ store, storage, types: ['weight'], limit: 2, onBatch });
+  assert.deepEqual(pages, [[61, 62], [63]]);
+});
+
+test('limit must be a positive integer', async () => {
+  const { store } = await setup();
+  await assert.rejects(store.changes('weight', { limit: 0 }), (e: unknown) => (e as { code?: string }).code === 'INVALID_ARGUMENT');
+  await assert.rejects(store.changes('weight', { limit: 1.5 }), (e: unknown) => (e as { code?: string }).code === 'INVALID_ARGUMENT');
+});

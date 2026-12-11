@@ -21,8 +21,9 @@ specification that says what each call does where the platforms disagree.
   clinical records on both platforms. Browse them in the [type reference](../mapping/README.md).
 - **Writes are validated** against the schema before they reach the platform, and every failure is one of a
   few [error codes](errors.md).
-- **Incremental sync with one cursor format** on both platforms, including what to do when a cursor expires —
-  see [keeping a copy in sync](incremental-sync.md).
+- **Incremental sync with one cursor format** on both platforms, including what to do when a cursor expires,
+  a work budget per call (`limit`, `hasMore`) for short background windows, and specified rules for series
+  samples and sleep stages in change feeds — see [keeping a copy in sync](incremental-sync.md).
 - **Mock data in Expo Go and CI.** `HealthStore.default()` falls back to a mock that mirrors the platform it
   runs on, so screens and tests work without a device ([testing](testing.md)).
 - **A conformance suite** that runs the same checks against every provider, on devices and in CI.

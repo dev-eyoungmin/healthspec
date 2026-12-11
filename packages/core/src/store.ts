@@ -129,15 +129,20 @@ export class HealthStore {
   async changes<T extends HealthType>(type: T, options: ChangesOptions = {}): Promise<ChangeSet<T>> {
     this.assertType(type);
     if (!this.capabilities().changes) throw notSupported(`provider "${this.id}" cannot report changes`);
+    if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit < 1)) throw invalidArgument('limit must be a positive integer');
     return this.provider.changes(type, options);
   }
 
-  /** `changes` that transparently falls back to a full snapshot when the cursor has expired (SPEC §8.1). */
-  async sync<T extends HealthType>(type: T, cursor?: Cursor): Promise<{ changes: ChangeSet<T>; resynced: boolean }> {
+  /**
+   * `changes` that transparently falls back to a full snapshot when the cursor has expired (SPEC §8.1).
+   * `limit` bounds the work of one call; keep calling with the returned cursor while `changes.hasMore`.
+   */
+  async sync<T extends HealthType>(type: T, cursor?: Cursor, options: { limit?: number } = {}): Promise<{ changes: ChangeSet<T>; resynced: boolean }> {
+    const limit = options.limit !== undefined ? { limit: options.limit } : {};
     try {
-      return { changes: await this.changes(type, cursor !== undefined ? { cursor } : {}), resynced: false };
+      return { changes: await this.changes(type, cursor !== undefined ? { cursor, ...limit } : limit), resynced: false };
     } catch (e) {
-      if (isHealthError(e) && e.code === 'CURSOR_EXPIRED') return { changes: await this.changes(type, {}), resynced: true };
+      if (isHealthError(e) && e.code === 'CURSOR_EXPIRED') return { changes: await this.changes(type, limit), resynced: true };
       throw e;
     }
   }

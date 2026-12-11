@@ -288,6 +288,14 @@ export interface HCChanges {
   token: string;
   /** the token could not be resumed — callers must resync */
   expired: boolean;
+  /** the budget (`limit`) stopped the read with changes still waiting after `token` */
+  hasMore: boolean;
+}
+
+export interface HCRecordsPage {
+  records: HCRecord[];
+  /** resumes after this page; null on the last page */
+  pageToken: string | null;
 }
 
 export interface HealthConnectNative {
@@ -307,7 +315,10 @@ export interface HealthConnectNative {
   deleteRecordsByIds(type: string, ids: string[]): Promise<void>;
   deleteRecordsByRange(type: string, start: string, end: string): Promise<void>;
   getChangesToken(type: string): Promise<string>;
-  getChanges(type: string, token: string): Promise<HCChanges>;
+  /** Reads change pages until none are left or `limit` native changes have been read (checked between pages). */
+  getChanges(type: string, token: string, options: { limit?: number }): Promise<HCChanges>;
+  /** One native page of records in [start, end), oldest first; series flatten inside the window. */
+  readRecordsPage(type: string, options: { start: string; end: string; pageSize: number; pageToken?: string }): Promise<HCRecordsPage>;
   // ---- dedicated operations
   /** One record, or one series sample for a `<id>#<n>` id; null when the id is unknown. */
   readRecord(type: string, id: string): Promise<HCRecord | null>;

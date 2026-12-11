@@ -582,8 +582,11 @@ export class AppleHealthProvider implements Provider {
     const targets = this.anchorTargets(type);
     if (targets.length === 0) return (await this.timeBasedChanges(type, options)) as ChangeSet<T>;
     let anchors: Record<string, string> = {};
+    // A paged first import resumes from an anchor like a delta, but its pages are still a snapshot (SPEC §8.1).
+    let resumingSnapshot = false;
     if (options.cursor !== undefined) {
       const payload = decodeCursor(options.cursor, this.id);
+      resumingSnapshot = payload.s !== undefined;
       try {
         anchors = JSON.parse(payload.t) as Record<string, string>;
       } catch {
@@ -605,7 +608,11 @@ export class AppleHealthProvider implements Provider {
       ),
     );
     const newAnchors = Object.fromEntries(targets.map((t, i) => [t.identifier, results[i]?.anchor ?? '']));
-    const cursor = encodeCursor({ p: this.id, t: JSON.stringify(newAnchors), at: Date.now() });
+    // HKAnchoredObjectQuery's limit counts samples and deleted objects; a full page may have more behind it.
+    const limit = options.limit;
+    const hasMore = limit !== undefined && results.some((r) => r.samples.length + r.deleted.length >= limit);
+    const snapshot = options.cursor === undefined || resumingSnapshot;
+    const cursor = encodeCursor({ p: this.id, t: JSON.stringify(newAnchors), at: Date.now(), ...(snapshot && hasMore ? { s: '1' } : {}) });
     const samples = results.flatMap((r) => r.samples);
     const deletes = results.flatMap((r) => r.deleted);
     let upserts: HealthRecord[];
@@ -635,7 +642,7 @@ export class AppleHealthProvider implements Provider {
       upserts = this.convert(type, m, samples).sort(byStart);
       if (m.kind === 'heartbeatSeries') await this.attachHeartbeats(upserts);
     }
-    return { upserts: upserts as HealthRecordOf<T>[], deletes, cursor, snapshot: options.cursor === undefined };
+    return { upserts: upserts as HealthRecordOf<T>[], deletes, cursor, snapshot, hasMore };
   }
 
   subscribe(types: HealthType[], handler: ChangeHandler): Unsubscribe {
@@ -1228,7 +1235,7 @@ export class AppleHealthProvider implements Provider {
       since = parsed - 2 * DAY;
     }
     const upserts = await this.read(type, { start: new Date(since), end: new Date(now) });
-    return { upserts, deletes: [], cursor: encodeCursor({ p: this.id, t: String(now), at: now }), snapshot: options.cursor === undefined };
+    return { upserts, deletes: [], cursor: encodeCursor({ p: this.id, t: String(now), at: now }), snapshot: options.cursor === undefined, hasMore: false };
   }
 
   private toSaveSamples(r: NewRecord): HKSaveSample[] {

@@ -275,23 +275,55 @@ export class MockProvider implements Provider {
     this.assertAvailable();
     this.assertType(type);
     const readable = this.gateRead(type);
-    let since = 0;
+    const limit = options.limit;
+    if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) throw invalidArgument('limit must be a positive integer');
+    let since = this.seq;
+    let gen = this.generation;
     let snapshot = true;
+    // Keyset (start ms, id) of the last snapshot record delivered, when a paged snapshot is in progress.
+    let after: [number, string] | undefined;
     if (options.cursor !== undefined) {
       const payload = decodeCursor(options.cursor, this.id);
-      const [gen, seq] = payload.t.split(':').map(Number);
-      if (gen === undefined || seq === undefined || !Number.isFinite(gen) || !Number.isFinite(seq)) throw invalidArgument('cursor is malformed');
+      const [g, seq] = payload.t.split(':').map(Number);
+      if (g === undefined || seq === undefined || !Number.isFinite(g) || !Number.isFinite(seq)) throw invalidArgument('cursor is malformed');
       const ttl = this.options.cursorTtlMs;
-      if (gen !== this.generation || (ttl !== undefined && this.now() - payload.at > ttl)) throw cursorExpired();
+      if (g !== this.generation || (ttl !== undefined && this.now() - payload.at > ttl)) throw cursorExpired();
+      gen = g;
       since = seq;
-      snapshot = false;
+      snapshot = payload.s !== undefined;
+      if (payload.s !== undefined) {
+        try {
+          after = JSON.parse(payload.s) as [number, string];
+        } catch {
+          throw invalidArgument('cursor is malformed');
+        }
+      }
     }
-    const cursor = encodeCursor({ p: this.id, t: `${this.generation}:${this.seq}`, at: this.now() });
-    if (!readable) return { upserts: [], deletes: [], cursor, snapshot };
-    if (snapshot) return { upserts: this.records(type).sort(byStart) as HealthRecordOf<T>[], deletes: [], cursor, snapshot: true };
+    const cursorAt = (seq: number, s?: string) => encodeCursor({ p: this.id, t: `${gen}:${seq}`, at: this.now(), ...(s !== undefined ? { s } : {}) });
+    if (!readable) return { upserts: [], deletes: [], cursor: cursorAt(this.seq), snapshot, hasMore: false };
 
+    if (snapshot) {
+      // A snapshot pins the log position it started at; changes made while it is paged arrive as deltas afterwards.
+      const key = (r: HealthRecord): [number, string] => [Date.parse(r.start), r.id];
+      const rest = this.records(type)
+        .sort(byStart)
+        .filter((r) => {
+          if (!after) return true;
+          const [ms, id] = key(r);
+          return ms > after[0] || (ms === after[0] && id.localeCompare(after[1]) > 0);
+        });
+      const page = limit !== undefined ? rest.slice(0, limit) : rest;
+      const hasMore = page.length < rest.length;
+      const last = page[page.length - 1];
+      const cursor = cursorAt(since, hasMore && last ? JSON.stringify(key(last)) : undefined);
+      return { upserts: page as HealthRecordOf<T>[], deletes: [], cursor, snapshot: true, hasMore };
+    }
+
+    const pending = this.log.filter((e) => e.seq > since && e.type === type);
+    const consumed = limit !== undefined ? pending.slice(0, limit) : pending;
+    const hasMore = consumed.length < pending.length;
     const latest = new Map<string, 'upsert' | 'delete'>();
-    for (const e of this.log) if (e.seq > since && e.type === type) latest.set(e.id, e.op);
+    for (const e of consumed) latest.set(e.id, e.op);
     const map = this.map(type);
     const upserts: HealthRecord[] = [];
     const deletes: string[] = [];
@@ -300,7 +332,8 @@ export class MockProvider implements Provider {
       if (op === 'upsert' && r) upserts.push(r);
       else deletes.push(id);
     }
-    return { upserts: upserts.sort(byStart) as HealthRecordOf<T>[], deletes, cursor, snapshot: false };
+    const cursor = cursorAt(hasMore ? (consumed[consumed.length - 1]?.seq ?? since) : this.seq);
+    return { upserts: upserts.sort(byStart) as HealthRecordOf<T>[], deletes, cursor, snapshot: false, hasMore };
   }
 
   subscribe(types: HealthType[], handler: ChangeHandler): Unsubscribe {

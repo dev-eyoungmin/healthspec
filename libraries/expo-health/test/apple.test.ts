@@ -280,6 +280,28 @@ test('changes round-trips anchors through the cursor and reports deletions', asy
   await assert.rejects(p.changes('heart_rate', { cursor: encodeCursor({ p: 'google', t: '{}', at: 0 }) }), code('INVALID_ARGUMENT'));
 });
 
+test('changes with limit pages a first import as a snapshot and reports hasMore while a page is full', async () => {
+  const fake = new FakeApple();
+  for (let h = 0; h < 5; h++) fake.add(HR, { start: at(h), end: at(h), value: 60 + h });
+  const p = new AppleHealthProvider(fake);
+  const pages: Array<[number[], boolean, boolean]> = [];
+  let res = await p.changes('heart_rate', { limit: 2 });
+  pages.push([res.upserts.map((r) => r.value.bpm), res.snapshot, res.hasMore]);
+  while (res.hasMore) {
+    res = await p.changes('heart_rate', { cursor: res.cursor, limit: 2 });
+    pages.push([res.upserts.map((r) => r.value.bpm), res.snapshot, res.hasMore]);
+  }
+  assert.deepEqual(pages, [
+    [[60, 61], true, true],
+    [[62, 63], true, true],
+    [[64], true, false],
+  ], 'every page of a first import is a snapshot; a short page ends it');
+  assert.deepEqual(fake.calls.filter((c) => c.fn === 'anchoredQuery').map((c) => (c.args[0] as { limit?: number }).limit), [2, 2, 2]);
+  fake.add(HR, { start: at(6), end: at(6), value: 70 });
+  const delta = await p.changes('heart_rate', { cursor: res.cursor, limit: 2 });
+  assert.deepEqual([delta.upserts.map((r) => r.value.bpm), delta.snapshot, delta.hasMore], [[70], false, false]);
+});
+
 test('subscribe starts observers, dispatches by type, enables background delivery, and stops on unsubscribe', async () => {
   const fake = new FakeApple();
   const p = new AppleHealthProvider(fake);
