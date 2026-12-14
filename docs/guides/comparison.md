@@ -3,17 +3,18 @@
 Some React Native health libraries wrap one platform; others, like HealthSpec, cover both. HealthSpec's approach is
 platform-neutral types with a specification that says what each call does where the platforms disagree.
 
-| | HealthSpec | `@kingstinct/react-native-healthkit` | `react-native-health` | `@appeeky/expo-healthkit` | `react-native-health-connect` |
-|---|---|---|---|---|---|
-| iOS (HealthKit) | ✔ | ✔ | ✔ | ✔ | — |
-| Android (Health Connect) | ✔ | — | — | ✔ | ✔ |
-| One API for both | ✔ | — | — | ✔ | — |
-| How types are named | neutral ids (`steps`) | HealthKit identifiers | a method per type | HealthKit identifiers, on Android too | Health Connect records |
-| Built-in mock for Expo Go and tests | ✔ | — | — | — | — |
-| Specification and conformance suite | ✔ | — | — | — | — |
+| | HealthSpec | `@kingstinct/react-native-healthkit` | `react-native-health` | `react-native-health-connect` |
+|---|---|---|---|---|
+| iOS (HealthKit) | ✔ | ✔ | ✔ | — |
+| Android (Health Connect) | ✔ | — | — | ✔ |
+| One API for both | ✔ | — | — | — |
+| How types are named | neutral ids (`steps`) | HealthKit identifiers | a method per type | Health Connect records |
+| Built-in mock for Expo Go and tests | ✔ | — | — | — |
+| Specification and conformance suite | ✔ | — | — | — |
 
 Checked against each project's public documentation in December 2026; they change, so check again before you choose.
-SDKs that belong to a health-data service are not compared here, though some of them cover both platforms too.
+The table covers the libraries we have [migration guides](index.html#migration) for; it is not a complete list, and
+others cover both platforms too.
 
 ## What HealthSpec gives you
 
@@ -46,8 +47,6 @@ per-session consent, planned exercise, Personal Health Records, history and back
 ## Choosing
 
 - **iOS only, with HealthKit's own identifiers and units throughout:** a HealthKit wrapper fits.
-- **Both platforms, in HealthKit's vocabulary:** `@appeeky/expo-healthkit` takes Apple's identifiers on Android too,
-  which suits an app already written around them.
 - **Both platforms, with neutral types, Android's own records included, and a mock for Expo Go and tests:** HealthSpec.
 
-The [migration guides](index.html#migration) list the counterpart of each call for three of these libraries.
+The [migration guides](index.html#migration) list the counterpart of each call.
