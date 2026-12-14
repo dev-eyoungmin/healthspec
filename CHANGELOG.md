@@ -7,21 +7,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## npm 0.4.1 — 2026-12-14
+
+Documentation only; the code is the same as 0.4.0.
+
 ### Documentation
 
-- Corrected the comparison with other libraries: `@appeeky/expo-healthkit` supports Android, and HealthSpec is not the
-  only library with one API for both platforms.
+- New order for the READMEs: example, reasons and install first; verification and spec detail after.
+- Corrected the comparison with other libraries: HealthSpec is not the only one with one API for both platforms.
 - Corrected the 0.3.0 notes: source filters apply to reads and aggregates, not to `changes`.
 - The first example in each README compiles as written, and a test keeps it so.
 
 ## npm 0.4.0 — 2026-12-11
 
 Bounded sync: a `changes` call, and a `syncTypes` run, can now be held to a budget that fits a short background
-window. Prompted by a review of Android sync gaps in another Expo library
-([appeeky/expo-healthkit#11](https://github.com/appeeky/expo-healthkit/issues/11)). Of the three reported there,
-two do not arise here by design (sleep sessions serialize whole in change feeds; series samples have distinct
-`<id>#<n>` ids with replace and delete rules, SPEC §5.3), and now have tests. The third — one call draining the
-whole Health Connect change journal — did, and is fixed.
+window. Before, one call drained the whole Health Connect change journal. Tests now also cover sleep sessions and
+series samples in change feeds (SPEC §5.3).
 
 ### Specification 0.3
 
