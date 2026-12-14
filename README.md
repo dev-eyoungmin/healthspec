@@ -15,30 +15,55 @@
 
 </div>
 
-> **Preview.** The npm packages are at 0.4.0; nothing is on Maven, CocoaPods or pub.dev yet. The Expo module has
-> passed the conformance suite on an iPhone and on the Android 15 emulator (0.2.0); 0.3.0 and 0.4.0 additions are tested in
-> CI but not yet on devices, and Android 13 and below and a phone with other apps' data are still open — see [NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
+> **Preview (0.4.x).** Tested on an iPhone and an Android 15 emulator at 0.2.0; what 0.3 and 0.4 added has run only in
+> CI. See [verification status](#verification-status) before you ship.
 
-## Verification status
+## Quick start
 
-What has been checked on real devices, and what has not — details in
-[NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
+The same code reads Apple Health on iOS and Health Connect on Android:
 
-| | iOS (HealthKit) | Android (Health Connect) |
-|---|---|---|
-| Compiles in an Expo app (CI, every change) | ✅ | ✅ |
-| Conformance suite over fakes of the native module (CI) | ✅ | ✅ |
-| Conformance suite on a device, read-only and with writes | ✅ 7 types · iPhone 12 Pro, iOS 27 | ✅ 7 types · Android 15 emulator |
-| Permission dialog on a device | ✅ | ✅ Android 15 · ⏳ Android 13 and below |
-| Real data matches the schemas | ✅ steps, distance, energy | ⏳ needs a phone with data |
-| Background delivery, ECG, clinical records, medications | ⏳ | ⏳ (Personal Health Record, exercise routes) |
+```ts
+import { HealthStore } from '@healthspec/expo';
 
-## Features
+const store = HealthStore.default();          // Apple Health · Health Connect · Mock in Expo Go and tests
 
-- Read and aggregate health data through the same API on iOS and Android.
-- Sync changed records with [incremental cursors](docs/guides/incremental-sync.md).
-- Generate native permission configuration from the types declared in the Expo config plugin.
-- Test screens and permission failures with [MockProvider](docs/guides/testing.md).
+await store.requestSupportedPermissions({ read: ['steps', 'heart_rate', 'sleep_session'], write: ['weight'] });
+
+const end = new Date();
+const start = new Date(end.getTime() - 7 * 86_400_000);
+
+const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'day' });
+const [latest] = await store.read('heart_rate', { start, end, order: 'desc', limit: 1 });
+const now = end.toISOString(); // records carry ISO strings
+await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 72.4 } }]);
+```
+
+Declare the types in `app.json` and the config plugin derives every native permission, entitlement and usage
+string from the specification:
+
+```json
+["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
+```
+
+To see it on a screen first, run the [example app](example): mock data in Expo Go, real data in a development build.
+
+## Why HealthSpec
+
+- **One API for both platforms.** The same call returns the same record shape and units from HealthKit and Health
+  Connect. 184 health types, 38 of them on both platforms.
+- **Develop without a device.** In Expo Go and in tests the store runs on [mock data](docs/guides/testing.md) that
+  mirrors the platform, permission failures included.
+- **No permission lists to maintain.** Name the types you use in `app.json`; the config plugin writes the Health Connect
+  permissions, HealthKit entitlements and usage strings.
+- **Platform differences are visible in code.** `store.support(type)` says what a platform lacks and what comes
+  closest, [before your users find out](#health-types).
+- **Incremental sync.** [Cursors](docs/guides/incremental-sync.md) deliver only what changed, deletions included, in
+  batches small enough for background work.
+
+Already using another library? See the [comparison](docs/guides/comparison.md) and the migration guides for
+[react-native-healthkit](docs/migration/from-react-native-healthkit.md),
+[react-native-health-connect](docs/migration/from-react-native-health-connect.md) and
+[react-native-health](docs/migration/from-react-native-health.md).
 
 ## Install
 
@@ -53,44 +78,58 @@ That is the only package an app needs; it brings `@healthspec/core` and `@health
 Expo SDK 54+ (New Architecture), iOS 15.1+ and Android 8.0 (API 26)+. Real health data needs a
 [development build](https://docs.expo.dev/develop/development-builds/introduction/); Expo Go runs on mock data.
 
-1. Add the config plugin to `app.json` with the types you use (below).
+1. Add the config plugin to `app.json` with the types you use ([above](#quick-start)).
 2. `npx expo prebuild`, then `npx expo run:ios` or `npx expo run:android`.
-3. `npx @healthspec/cli doctor` (or `pnpm dlx`, `yarn dlx`, `bunx`) to check the native configuration.
+3. `npx @healthspec/cli doctor` (or `pnpm dlx`, `yarn dlx`, `bunx`) to check the native projects for what
+   App Review and Play Console would reject.
 
 The [installation guide](docs/guides/installation.md) covers each step, which package to install when, and
 Android devices without Health Connect.
 
-## Quick start
+## Health types
 
-Or run the [example app](example) from this repository. Use Expo Go for mock data or a development build for native health data.
+184 types — **38** on both platforms, **130** Apple only, **16** Android only.
+See the generated [mapping table](docs/mapping/README.md).
+
+Differences are declared rather than discovered:
 
 ```ts
-import { HealthStore } from '@healthspec/expo';
-
-const store = HealthStore.default();          // Apple Health · Health Connect · Mock in Expo Go and tests
-
-await store.requestSupportedPermissions({ read: ['steps', 'heart_rate', 'sleep_session'], write: ['weight'] });
-
-const now = new Date();
-const end = now;
-const start = new Date(end.getTime() - 7 * 86_400_000);
-
-const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'day' });
-const [latest] = await store.read('heart_rate', { start, end, order: 'desc', limit: 1 });
-await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 72.4 } }]);
+store.support('hrv_sdnn').read;            // false on Android
+store.support('hrv_sdnn').counterparts;    // [{ type: 'hrv_rmssd', interchangeable: false, reason: … }]
+store.support('cervical_mucus').missingFields;  // ['sensation'] on iOS
 ```
 
-Declare the types in `app.json` and the config plugin derives every native permission, entitlement and usage
-string from the specification:
+`interchangeable: false` means the two measure different things and must never be converted into each other.
 
-```json
-["@healthspec/expo", { "read": ["steps", "heart_rate", "sleep_session"], "write": ["weight"], "background": true }]
-```
+## Documentation
 
-After `npx expo prebuild`, `npx @healthspec/cli doctor` checks the native projects for what App Review and Play Console
-would reject.
+| | |
+|---|---|
+| [Documentation site](https://dev-eyoungmin.github.io/healthspec/) | all of the below, browsable, with a page per health type |
+| [Specification](spec/SPEC.md) | normative behaviour |
+| [Platform mapping](docs/mapping/README.md) | generated, per type and per field |
+| [Verification](docs/VERIFICATION.md) | what is established, and at which level of evidence |
+| [Native verification](docs/NATIVE-VERIFICATION.md) | what still needs a device |
+| [Parity](docs/PARITY.md) | comparison with existing libraries |
+| Guides | [installation](docs/guides/installation.md) · [incremental sync](docs/guides/incremental-sync.md) · [testing without a device](docs/guides/testing.md) · [errors](docs/guides/errors.md) · [AI coding agents](docs/guides/ai-agents.md) |
 
-## Overview
+## Verification status
+
+The Expo module passed the conformance suite on an iPhone and on the Android 15 emulator at 0.2.0. The additions in
+0.3.0 and 0.4.0 are tested in CI but not yet on devices. Android 13 and below and a phone with other apps' data are
+still open. Nothing is on Maven, CocoaPods or pub.dev yet. Details are in
+[NATIVE-VERIFICATION.md](docs/NATIVE-VERIFICATION.md).
+
+| | iOS (HealthKit) | Android (Health Connect) |
+|---|---|---|
+| Compiles in an Expo app (CI, every change) | ✅ | ✅ |
+| Conformance suite over fakes of the native module (CI) | ✅ | ✅ |
+| Conformance suite on a device, read-only and with writes | ✅ 7 types · iPhone 12 Pro, iOS 27 | ✅ 7 types · Android 15 emulator |
+| Permission dialog on a device | ✅ | ✅ Android 15 · ⏳ Android 13 and below |
+| Real data matches the schemas | ✅ steps, distance, energy | ⏳ needs a phone with data |
+| Background delivery, ECG, clinical records, medications | ⏳ | ⏳ (Personal Health Record, exercise routes) |
+
+## The specification
 
 HealthSpec describes Apple HealthKit and Android Health Connect in one place: 184 health types, the identifier
 and unit each platform uses for every one of them, and the behaviour a client must implement — permissions,
@@ -128,21 +167,6 @@ specification directly.
 | Kotlin Multiplatform | iOS, Android | — | planned |
 | .NET MAUI | iOS, Android | — | planned |
 
-## Health types
-
-184 types — **38** on both platforms, **130** Apple only, **16** Android only.
-See the generated [mapping table](docs/mapping/README.md).
-
-Differences are declared rather than discovered:
-
-```ts
-store.support('hrv_sdnn').read;            // false on Android
-store.support('hrv_sdnn').counterparts;    // [{ type: 'hrv_rmssd', interchangeable: false, reason: … }]
-store.support('cervical_mucus').missingFields;  // ['sensation'] on iOS
-```
-
-`interchangeable: false` means the two measure different things and must never be converted into each other.
-
 ## Conformance
 
 ```ts
@@ -154,19 +178,6 @@ report.conformant;   // every scenario cites the SPEC clause it enforces
 
 The Expo providers pass the suite in CI over fakes of their native modules, and the example app runs it on a
 device.
-
-## Documentation
-
-| | |
-|---|---|
-| [Documentation site](https://dev-eyoungmin.github.io/healthspec/) | all of the below, browsable, with a page per health type |
-| [Specification](spec/SPEC.md) | normative behaviour |
-| [Platform mapping](docs/mapping/README.md) | generated, per type and per field |
-| [Verification](docs/VERIFICATION.md) | what is established, and at which level of evidence |
-| [Native verification](docs/NATIVE-VERIFICATION.md) | what still needs a device |
-| [Parity](docs/PARITY.md) | comparison with existing libraries |
-| Guides | [installation](docs/guides/installation.md) · [incremental sync](docs/guides/incremental-sync.md) · [testing without a device](docs/guides/testing.md) · [errors](docs/guides/errors.md) |
-| Migration | from [react-native-healthkit](docs/migration/from-react-native-healthkit.md) · [react-native-health-connect](docs/migration/from-react-native-health-connect.md) · [react-native-health](docs/migration/from-react-native-health.md) |
 
 ## Develop
 

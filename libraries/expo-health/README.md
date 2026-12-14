@@ -11,9 +11,22 @@ import { HealthStore } from '@healthspec/expo';
 const store = HealthStore.default(); // Apple Health on iOS, Health Connect on Android, Mock in Expo Go / tests
 
 await store.requestSupportedPermissions({ read: ['steps', 'heart_rate', 'sleep_session'], write: ['weight'] });
-const steps = await store.read('steps', { start: new Date('2026-08-01'), end: new Date() });
+
+const end = new Date();
+const start = new Date(end.getTime() - 7 * 86_400_000);
+
 const daily = await store.aggregate('steps', { start, end, fn: 'sum', bucket: 'day' });
+const [latest] = await store.read('heart_rate', { start, end, order: 'desc', limit: 1 });
+const now = end.toISOString(); // records carry ISO strings
+await store.write([{ type: 'weight', start: now, end: now, value: { kilograms: 72.4 } }]);
 ```
+
+- The same record shape and units on both platforms: 184 health types, 38 of them on both.
+- Mock data in Expo Go and in tests, so screens work without a device.
+- The config plugin writes native permissions, entitlements and usage strings from the types you list.
+- `store.support(type)` tells you what a platform lacks, and incremental sync delivers only what changed.
+
+**Preview.** Features added since 0.2 are tested in CI but not yet on devices — see [status](#status).
 
 ## Install
 
@@ -185,7 +198,7 @@ so `readRaw` rejects with `NOT_SUPPORTED` there.
 
 ## Size and module formats
 
-`import { HealthStore } from '@healthspec/expo'` adds about 185 kB (minified) to an app: the specification's
+`import { HealthStore } from '@healthspec/expo'` adds about 196 kB (minified) to an app: the specification's
 type, mapping and validation tables, which Metro cannot tree-shake. A CI check keeps that from creeping up. The
 raw JSON Schemas are not part of it — tooling imports them from `@healthspec/schema/bundle`.
 
