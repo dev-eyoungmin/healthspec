@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Documentation
+
+- Corrected the comparison with other libraries: `@appeeky/expo-healthkit` supports Android, and HealthSpec is not the
+  only library with one API for both platforms.
+- Corrected the 0.3.0 notes: source filters apply to reads and aggregates, not to `changes`.
+- The first example in each README compiles as written, and a test keeps it so.
+
 ## npm 0.4.0 — 2026-12-11
 
 Bounded sync: a `changes` call, and a `syncTypes` run, can now be held to a budget that fits a short background
@@ -46,7 +53,7 @@ Minor (§10): one result field and clarified clauses, nothing removed.
 
 ## npm 0.3.0 — 2026-12-10
 
-Parity with iOS-only Expo HealthKit modules, and the Health Connect changes of 2025–2026. 184 types. The new
+Parity with other Expo HealthKit modules, and the Health Connect changes of 2025–2026. 184 types. The new
 native code (audiograms, planned exercise, held background deliveries) is built and tested in CI but has not yet
 run on a device.
 
@@ -63,7 +70,7 @@ incompatibly — §10).
 
 ### Added
 
-- **`sources.excludeApps`** and the app id **`'self'`** on reads, aggregates and changes, on both platforms: drop
+- **`sources.excludeApps`** and the app id **`'self'`** on reads and aggregates, on both platforms: drop
   your own writes, or read only them (SPEC §5.1).
 - **`permissionRequestStatus(request)`** — `'should_request'`, `'unnecessary'` or `'unknown'`, without prompting
   (SPEC §3.4).
