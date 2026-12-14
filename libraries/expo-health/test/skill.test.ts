@@ -7,7 +7,8 @@ import { HEALTH_TYPES } from '@healthspec/schema';
 
 /**
  * The agent skill (skills/healthspec/SKILL.md) teaches coding agents this API, so its examples must compile against
- * it: every ```ts / ```tsx block is typechecked here, and every type id it names must exist.
+ * it: every ```ts / ```tsx block is typechecked here, and every type id it names must exist. The first example of each
+ * README is checked the same way, because it is the one people paste.
  */
 const PKG = path.resolve(import.meta.dirname, '..');
 const SKILL = path.join(PKG, 'skills/healthspec/SKILL.md');
@@ -15,12 +16,19 @@ const source = readFileSync(SKILL, 'utf8');
 
 const blocks = [...source.matchAll(/```(tsx?)\n([\s\S]*?)```/g)].map((m) => ({ ext: m[1]!, code: m[2]! }));
 
+/** First ```ts block of each README, which must stand on its own. */
+const readmes = ['README.md', 'README.ko.md', 'libraries/expo-health/README.md'].map((file) => {
+  const code = /```ts\n([\s\S]*?)```/.exec(readFileSync(path.join(PKG, '../..', file), 'utf8'))?.[1];
+  assert.ok(code, `${file} has no example`);
+  return { file, code };
+});
+
 test('the skill has examples and frontmatter an agent can load', () => {
   assert.match(source, /^---\nname: healthspec\ndescription: .+\n---\n/);
   assert.ok(blocks.length >= 8, `expected the skill's examples, found ${blocks.length}`);
 });
 
-test('every code example in the skill typechecks against @healthspec/expo', () => {
+test('every code example in the skill, and the first in each README, typechecks against @healthspec/expo', () => {
   const dir = path.join(PKG, 'test/.skill');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -36,6 +44,7 @@ declare module '@react-native-async-storage/async-storage' {
 `,
     );
     blocks.forEach((b, i) => writeFileSync(path.join(dir, `example${i}.${b.ext}`), `export {};\n${b.code}`));
+    readmes.forEach((r) => writeFileSync(path.join(dir, `${r.file.replace(/\W/g, '_')}.ts`), `export {};\n${r.code}`));
     writeFileSync(
       path.join(dir, 'tsconfig.json'),
       JSON.stringify({
@@ -57,7 +66,7 @@ declare module '@react-native-async-storage/async-storage' {
       execFileSync(tsc, ['-p', dir], { encoding: 'utf8', stdio: 'pipe' });
     } catch (e) {
       const out = (e as { stdout?: string }).stdout ?? String(e);
-      assert.fail(`skill examples do not typecheck:\n${out}`);
+      assert.fail(`examples do not typecheck:\n${out}`);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

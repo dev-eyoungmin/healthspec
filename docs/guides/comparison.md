@@ -1,22 +1,27 @@
 # Compared with other libraries
 
-Every other React Native health library wraps one platform. HealthSpec is one API over both, defined by a
-specification that says what each call does where the platforms disagree.
+Some React Native health libraries wrap one platform; others, like HealthSpec, cover both. HealthSpec's approach is
+platform-neutral types with a specification that says what each call does where the platforms disagree.
 
-| | HealthSpec | `@kingstinct/react-native-healthkit` | `react-native-health` | `expo-healthkit` (appeeky) | `react-native-health-connect` |
+| | HealthSpec | `@kingstinct/react-native-healthkit` | `react-native-health` | `@appeeky/expo-healthkit` | `react-native-health-connect` |
 |---|---|---|---|---|---|
 | iOS (HealthKit) | ✔ | ✔ | ✔ | ✔ | — |
-| Android (Health Connect) | ✔ | — | — | — | ✔ |
-| One API for both | ✔ | — | — | — | — |
+| Android (Health Connect) | ✔ | — | — | ✔ | ✔ |
+| One API for both | ✔ | — | — | ✔ | — |
+| How types are named | neutral ids (`steps`) | HealthKit identifiers | a method per type | HealthKit identifiers, on Android too | Health Connect records |
 | Built-in mock for Expo Go and tests | ✔ | — | — | — | — |
 | Specification and conformance suite | ✔ | — | — | — | — |
 
-## What only HealthSpec does
+Checked against each project's public documentation in December 2026; they change, so check again before you choose.
+SDKs that belong to a health-data service are not compared here, though some of them cover both platforms too.
 
-- **One call, both platforms.** `store.read('heart_rate', …)` returns the same record shape from HealthKit and
-  Health Connect. Where they disagree — a type one platform lacks, read permission HealthKit never reveals,
+## What HealthSpec gives you
+
+- **Neither platform is the model.** `store.read('heart_rate', …)` returns the same record shape and units from HealthKit
+  and Health Connect. Where they disagree — a type one platform lacks, read permission HealthKit never reveals,
   aggregates HealthKit computes only in the device's zone — the difference is declared
-  (`store.support(type)`, `capabilities()`), not discovered in production.
+  (`store.support(type)`, `capabilities()`), not discovered in production. Measurements that only look alike stay
+  apart: heart rate variability is `hrv_sdnn` on iOS and `hrv_rmssd` on Android, never one type.
 - **184 health types** with their mappings in JSON Schema: every Health Connect record, 168 HealthKit types,
   clinical records on both platforms. Browse them in the [type reference](../mapping/README.md).
 - **Writes are validated** against the schema before they reach the platform, and every failure is one of a
@@ -40,6 +45,9 @@ per-session consent, planned exercise, Personal Health Records, history and back
 
 ## Choosing
 
-If your app is iOS-only and wants HealthKit's own identifiers and units throughout, a HealthKit wrapper fits.
-If it ships on both platforms, or may later, HealthSpec spares you writing and testing the mapping twice. The
-[migration guides](index.html#migration) list each call's counterpart.
+- **iOS only, with HealthKit's own identifiers and units throughout:** a HealthKit wrapper fits.
+- **Both platforms, in HealthKit's vocabulary:** `@appeeky/expo-healthkit` takes Apple's identifiers on Android too,
+  which suits an app already written around them.
+- **Both platforms, with neutral types, Android's own records included, and a mock for Expo Go and tests:** HealthSpec.
+
+The [migration guides](index.html#migration) list the counterpart of each call for three of these libraries.

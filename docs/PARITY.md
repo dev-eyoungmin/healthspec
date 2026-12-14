@@ -103,11 +103,11 @@ D12(공통 + 특수 기능 전부 제공) 결정에 따라 §2·§3의 격차를
 
 ## 8. appeeky/expo-healthkit 대비 (2026-12-10)
 
-[appeeky/expo-healthkit](https://github.com/appeeky/expo-healthkit) 0.4.2는 iOS 전용 Expo 모듈이다 (iOS 16.4+, Expo Go 미지원, PolyForm Shield 라이선스 — 코드는 참고·복사하지 않았고 공개 README의 기능 목록만 대조했다). HealthKit 식별자와 단위를 그대로 노출하는 방식이라, 우리가 스펙으로 모델링하지 않은 식별자까지 읽을 수 있다는 점이 차이였다.
+[appeeky/expo-healthkit](https://github.com/appeeky/expo-healthkit) 0.4.2는 iOS와 Android를 모두 지원하는 Expo 모듈이다 (iOS 16.4+, Android 8+, Expo Go 미지원, PolyForm Shield 라이선스 — 코드는 참고·복사하지 않았고 공개 README의 기능 목록만 대조했다). 두 플랫폼 모두에서 HealthKit 식별자와 단위를 쓰고 Android에서는 이를 Health Connect로 매핑하는 방식이라, 우리가 스펙으로 모델링하지 않은 식별자까지 읽을 수 있다는 점이 차이였다.
 
 | 항목 | 0.3 이전 | 0.3 |
 |---|---|---|
-| 특정 앱 제외 (`excludeApps`), 내 앱만 (`'self'`) | `apps`만 | **완료** — 양 플랫폼, 읽기·집계·증분 동기화 |
+| 특정 앱 제외 (`excludeApps`), 내 앱만 (`'self'`) | `apps`만 | **완료** — 양 플랫폼, 읽기·집계. 증분 동기화(`changes`)에는 출처 필터가 없다 |
 | 권한 요청이 필요한지 미리 확인 | 없음 | **완료** — `permissionRequestStatus()` (iOS `getRequestStatusForAuthorization`, Android 미부여 권한 확인) |
 | 백그라운드 전달 관리 | 켜기만 | **완료** — `backgroundDeliveryTypes()`, `disableBackgroundDelivery()`, `disableAllBackgroundDelivery()`, `weekly` 빈도 |
 | 백그라운드 전달 완료 처리 | 즉시 완료 | **완료** — 핸들러가 끝날 때까지 HealthKit completion handler를 붙잡음 (최대 25초) |
@@ -116,7 +116,9 @@ D12(공통 + 특수 기능 전부 제공) 결정에 따라 §2·§3의 격차를
 | 스펙에 없는 식별자 | 불가 | **완료** — `readRaw({ identifier, unit? })` / `requestRawPermissions` (iOS, 스펙 보장 밖) |
 | 요청 단위로 값 받기 | 정준 단위 고정 | **설계상 유지** — 정준 단위 + `preferredUnits()`, 필요하면 `readRaw`의 `unit` |
 
-**우리만 있는 것:** 하나의 API로 iOS·Android 동시 지원, Expo Go·CI에서 도는 MockProvider, 스펙 기반 쓰기 검증과 정규화된 에러 코드, 만료 의미론이 있는 통합 커서, 기기에서 돌아가는 conformance suite, 184종 타입 (Health Connect 전 레코드 포함).
+**우리 쪽 차이점:** 플랫폼 중립 타입과 정준 단위, Expo Go·CI에서 도는 MockProvider, 스펙 기반 쓰기 검증과 정규화된 에러 코드, 기기에서 돌아가는 conformance suite, 184종 타입 (Health Connect 전 레코드 포함). iOS·Android 동시 지원과 만료를 알리는 증분 동기화는 appeeky에도 있다.
+
+> 2026-12-14 정정: 이 절은 appeeky를 iOS 전용으로, 동시 지원을 우리만의 기능으로 잘못 적고 있었다.
 
 ### Health Connect 최신 변경 점검 (2026-12)
 
