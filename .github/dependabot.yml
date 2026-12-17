@@ -11,6 +11,16 @@ updates:
         patterns: ['@types/*', 'typescript', 'tsx', 'ajv*']
       expo:
         patterns: ['expo', 'expo-*', '@expo/*', 'react-native', 'react', '@types/react']
+    ignore:
+      # Expo SDK 59 is still a pre-release (npm `latest` is 58.x). Remove these once it ships, and move the example
+      # app's expo-* modules to 59 in the same change.
+      - dependency-name: 'expo'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-major']
+      # React Native is 0.x, so its SDK-sized jumps are minor versions.
+      - dependency-name: 'react-native'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   - package-ecosystem: github-actions
     directory: /
