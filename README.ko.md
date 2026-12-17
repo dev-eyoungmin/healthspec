@@ -1,6 +1,6 @@
 <div align="center">
 
-# HealthSpec
+<h1><img src=".github/assets/logo.png" alt="HealthSpec" width="380"></h1>
 
 **Expo에서 Apple HealthKit과 Android Health Connect를 하나의 타입 안전한 API로**
 

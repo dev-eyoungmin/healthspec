@@ -1,6 +1,6 @@
 <div align="center">
 
-# HealthSpec
+<h1><img src=".github/assets/logo.png" alt="HealthSpec" width="380"></h1>
 
 **One typed API for Apple HealthKit and Android Health Connect in Expo**
 

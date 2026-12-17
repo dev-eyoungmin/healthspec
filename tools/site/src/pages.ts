@@ -453,6 +453,8 @@ ${options.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canon
 <meta name="twitter:title" content="${escapeHtml(options.title)}">
 <meta name="twitter:description" content="${escapeHtml(options.description)}">
 <meta name="twitter:image" content="${SITE_URL}og.png">
+<link rel="icon" href="${p}favicon.ico" sizes="32x32">
+<link rel="icon" href="${p}favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="${p}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 ${options.jsonLd ? `<script type="application/ld+json">${JSON.stringify(options.jsonLd).replace(/</g, '\\u003c')}</script>\n` : ''}<link rel="stylesheet" href="${p}assets/site.css">

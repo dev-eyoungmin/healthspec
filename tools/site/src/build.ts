@@ -291,7 +291,7 @@ await write('assets/search.json', JSON.stringify(searchIndex));
 await write('assets/site.css', STYLESHEET);
 // GitHub Pages runs Jekyll otherwise, which drops files beginning with an underscore.
 await write('.nojekyll', '');
-for (const file of ['og.png', 'favicon.svg', 'apple-touch-icon.png'])
+for (const file of ['og.png', 'favicon.svg', 'favicon.ico', 'favicon-48.png', 'apple-touch-icon.png'])
   await cp(path.join(ROOT, 'tools/site/static', file), path.join(OUT, file));
 // Every page but the 404, for search engines. On a project site robots.txt is not read (crawlers look only at the
 // domain root), so the sitemap is submitted in Google Search Console and Bing Webmaster Tools instead.
