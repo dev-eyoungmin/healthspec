@@ -34,11 +34,11 @@
   },
   "devDependencies": {
     "@healthspec/conformance": "workspace:*",
-    "@types/react": "~19.3.3",
-    "expo": "~58.1.1",
-    "expo-modules-core": "~58.2.1",
-    "react": "19.3.0",
-    "react-native": "0.88.1",
+    "@types/react": "~19.3.4",
+    "expo": "~59.0.1",
+    "expo-modules-core": "~59.0.1",
+    "react": "19.3.1",
+    "react-native": "0.89.0",
     "react-test-renderer": "19.3.1"
   },
   "author": "HealthSpec contributors",
