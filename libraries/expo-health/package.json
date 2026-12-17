@@ -39,7 +39,7 @@
     "expo-modules-core": "~58.2.1",
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "react-test-renderer": "19.3.0"
+    "react-test-renderer": "19.3.1"
   },
   "author": "HealthSpec contributors",
   "homepage": "https://dev-eyoungmin.github.io/healthspec/",
