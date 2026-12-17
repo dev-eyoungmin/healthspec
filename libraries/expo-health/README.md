@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/dev-eyoungmin/healthspec/main/.github/assets/logo.png" alt="HealthSpec" width="320"></p>
+
 # @healthspec/expo
 
 [![npm](https://img.shields.io/npm/v/@healthspec/expo?color=17634f)](https://www.npmjs.com/package/@healthspec/expo) [![CI](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-eyoungmin/healthspec/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/@healthspec/expo?color=17634f)](https://github.com/dev-eyoungmin/healthspec/blob/main/LICENSE)
