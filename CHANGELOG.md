@@ -7,6 +7,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## npm 0.4.2 — 2026-12-18
+
+### Fixed
+
+- `healthspec doctor` reported "no activity handles ACTION_SHOW_PERMISSIONS_RATIONALE" as an error, and exited with
+  1, for a project with `privacyPolicyUrl` set — the setup the docs recommend — although the rationale activity was
+  there.
+
+### Added
+
+- `healthspec doctor` without `ios/` and `android/` (EAS Build with Continuous Native Generation) checks the
+  plugin options: usage descriptions that are missing, empty or the placeholder text, including ones set through
+  `ios.infoPlist`, and `privacyPolicyUrl`. Before, it only said to prebuild.
+- `healthspec doctor` reports a `privacyPolicyUrl` that is not https as an error, as prebuild rejects it.
+
 ## npm 0.4.1 — 2026-12-14
 
 Documentation only; the code is the same as 0.4.0.

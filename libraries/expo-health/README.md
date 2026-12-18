@@ -88,7 +88,8 @@ npx @healthspec/cli doctor
 ```
 
 `doctor` reads the generated `ios/` and `android/` projects and reports anything App Review or Play Console would
-reject, plus the checklist of what only the store consoles can check.
+reject, plus the checklist of what only the store consoles can check. Without them (EAS builds that do not commit
+native folders) it checks the plugin options instead: usage descriptions and `privacyPolicyUrl`.
 
 In Expo Go the native module is absent and `HealthStore.default()` falls back to `MockProvider` with seed data.
 The mock mirrors the platform it runs on — its types and optional operations — so a screen that works in Expo Go

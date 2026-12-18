@@ -61,7 +61,8 @@ npx expo install @healthspec/expo
   Health Connect data older than 30 days before the first grant.
 
 Then `npx expo prebuild` and `npx @healthspec/cli doctor`, which reports what App Review or Play Console would
-reject.
+reject. Without `ios/` and `android/` (EAS builds) it checks only the plugin options: usage descriptions and
+`privacyPolicyUrl`.
 
 ## Permissions and availability
 
