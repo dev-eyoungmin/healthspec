@@ -75,8 +75,11 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v4
-      - uses: gradle/actions/setup-gradle@v5
-        # v6 moves caching into a component under separate, non-MIT terms; v5 already runs on Node 24.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # The default provider ('enhanced') is a commercial component under separate terms of use. 'basic' is the
+          # open-source one: it saves and restores Gradle User Home through the GitHub Actions cache.
+          cache-provider: basic
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
 
