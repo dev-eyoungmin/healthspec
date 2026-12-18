@@ -128,6 +128,13 @@ To run it in CI, add it as a dev dependency instead (`npm install -D @healthspec
 `doctor` reads the generated `ios/` and `android/` projects and reports what App Review or Play Console would
 reject, then lists what only the store consoles can check.
 
+If you build with EAS and do not commit `ios/` and `android/`, `doctor` checks the plugin options instead:
+missing or placeholder usage descriptions and a missing `privacyPolicyUrl`. For the entitlements and the manifest,
+run `npx expo prebuild` locally first; there is no need to commit the result.
+
+`doctor` can tell whether a usage description is missing or still the placeholder, not whether yours is specific
+enough. App Review expects it to name the data the app reads or writes and what the app does with it.
+
 ## 5. Expo Go and tests
 
 In Expo Go the native module is absent, and `HealthStore.default()` returns a `MockProvider` with seed data

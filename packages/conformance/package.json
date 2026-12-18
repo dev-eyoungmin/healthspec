@@ -1,6 +1,6 @@
 {
   "name": "@healthspec/conformance",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Conformance suite every HealthSpec provider must pass. Run it against your Provider to claim compatibility.",
   "keywords": [
     "health",

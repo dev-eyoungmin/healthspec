@@ -24,6 +24,8 @@ export interface PluginProps {
   clinicalRecords?: boolean;
   healthShareUsageDescription?: string;
   healthUpdateUsageDescription?: string;
+  healthClinicalRecordsUsageDescription?: string;
+  privacyPolicyUrl?: string;
 }
 
 export interface DoctorReport {
@@ -40,6 +42,10 @@ const HC_BACKGROUND = 'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND'
 const HC_HISTORY = 'android.permission.health.READ_HEALTH_DATA_HISTORY';
 const HC_PACKAGE = 'com.google.android.apps.healthdata';
 const RATIONALE_ACTION = 'androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE';
+/** The meta-data the config plugin writes when privacyPolicyUrl is set (libraries/expo-health/plugin/src/apply.ts). */
+const PRIVACY_POLICY_META = 'dev.healthspec.PRIVACY_POLICY_URL';
+/** The config plugin rejects any other privacyPolicyUrl at prebuild. */
+const HTTPS_URL = /^https:\/\/[^\s]+$/;
 const MIN_SDK = 26;
 /** The config plugin's placeholder descriptions (libraries/expo-health/plugin/src/apply.ts). */
 const PLACEHOLDER_DESCRIPTIONS = [
@@ -47,22 +53,39 @@ const PLACEHOLDER_DESCRIPTIONS = [
   'This app saves the health data you record back to your health store.',
 ];
 
-/** The plugin's props from app.json, or from `expo config` for a dynamic app.config.js / .ts. */
-export function loadPluginProps(project: string): PluginProps | null {
-  let config: { plugins?: unknown[] } | undefined;
+interface ExpoConfig {
+  plugins?: unknown[];
+  ios?: { infoPlist?: Record<string, unknown> };
+}
+
+/** The Expo config from app.json, or from `expo config` for a dynamic app.config.js / .ts. */
+function loadExpoConfig(project: string): ExpoConfig | undefined {
+  let config: ExpoConfig | undefined;
   const appJson = path.join(project, 'app.json');
   if (existsSync(appJson)) {
-    const json = JSON.parse(readFileSync(appJson, 'utf8')) as { expo?: { plugins?: unknown[] }; plugins?: unknown[] };
+    const json = JSON.parse(readFileSync(appJson, 'utf8')) as { expo?: ExpoConfig } & ExpoConfig;
     config = json.expo ?? json;
   }
   const dynamic = ['app.config.ts', 'app.config.js', 'app.config.mjs', 'app.config.cjs'].some((f) => existsSync(path.join(project, f)));
   if (dynamic) {
     const result = spawnSync('npx', ['expo', 'config', '--type', 'prebuild', '--json'], { cwd: project, encoding: 'utf8' });
-    if (result.status === 0) config = JSON.parse(result.stdout) as { plugins?: unknown[] };
+    if (result.status === 0) config = JSON.parse(result.stdout) as ExpoConfig;
   }
+  return config;
+}
+
+function pluginPropsOf(config: ExpoConfig | undefined): PluginProps | null {
   const entry = (config?.plugins ?? []).find((p) => p === PLUGIN || (Array.isArray(p) && p[0] === PLUGIN));
   if (entry === undefined) return null;
   return Array.isArray(entry) ? ((entry[1] as PluginProps | undefined) ?? {}) : {};
+}
+
+const NO_PRIVACY_POLICY = 'Health Connect sends the "privacy policy" link to your main activity, which has to show the policy itself — Android 16 revokes health permissions from apps that cannot';
+const PRIVACY_POLICY_FIX = `set "privacyPolicyUrl" in the ${PLUGIN} plugin options to have the module open it`;
+
+/** The plugin's props from app.json, or from `expo config` for a dynamic app.config.js / .ts. */
+export function loadPluginProps(project: string): PluginProps | null {
+  return pluginPropsOf(loadExpoConfig(project));
 }
 
 const typesOf = (value: HealthType[] | 'all' | undefined, writable: boolean): HealthType[] =>
@@ -71,7 +94,8 @@ const typesOf = (value: HealthType[] | 'all' | undefined, writable: boolean): He
 export function diagnose(project: string, propsOverride?: PluginProps | null): DoctorReport {
   const findings: Finding[] = [];
   const add = (level: Level, area: Area, message: string, fix?: string) => findings.push({ level, area, message, ...(fix ? { fix } : {}) });
-  const props = propsOverride !== undefined ? propsOverride : loadPluginProps(project);
+  const config = propsOverride !== undefined ? undefined : loadExpoConfig(project);
+  const props = propsOverride !== undefined ? propsOverride : pluginPropsOf(config);
 
   // ---------------------------------------------------------------- config
   if (!props) {
@@ -88,6 +112,9 @@ export function diagnose(project: string, propsOverride?: PluginProps | null): D
     else if (m.healthkit && !m.healthkit.write) add('warning', 'config', `"${t}" cannot be written on iOS — HealthKit only lets apps read it`);
   }
   if (props && read.length === 0 && write.length === 0) add('warning', 'config', 'the plugin declares no types, so no permissions are declared', 'list the types the app reads and writes');
+  if (props?.privacyPolicyUrl !== undefined && !HTTPS_URL.test(props.privacyPolicyUrl)) {
+    add('error', 'config', `privacyPolicyUrl must be an https URL, got "${props.privacyPolicyUrl}" — prebuild fails`, 'use the https address of your privacy policy');
+  }
 
   // ---------------------------------------------------------------- iOS
   const ios = path.join(project, 'ios');
@@ -162,11 +189,13 @@ export function diagnose(project: string, propsOverride?: PluginProps | null): D
       if (extra.length) add('warning', 'android', `health permissions declared but not in the plugin options: ${extra.join(', ')}`, 'Play Console asks you to justify every declared health permission; remove what the app does not use');
 
       const rationale = elements(manifest, 'activity').some((a) => a.inner.includes(RATIONALE_ACTION)) || elements(manifest, 'activity-alias').some((a) => a.inner.includes(RATIONALE_ACTION));
-      if (rationale) add('ok', 'android', 'permissions rationale intent filter (Android 13 and lower)');
-      if (rationale && !manifest.includes('dev.healthspec.PRIVACY_POLICY_URL')) {
-        add('warning', 'android', 'Health Connect sends the "privacy policy" link to your main activity, which has to show the policy itself — Android 16 revokes health permissions from apps that cannot', `set "privacyPolicyUrl" in the ${PLUGIN} plugin options to have the module open it`);
+      if (!rationale) {
+        add('error', 'android', `no activity handles ${RATIONALE_ACTION} — Health Connect will not show the permission dialog on Android 13 and lower`, 'run `npx expo prebuild`; the activity must show your privacy policy');
+      } else {
+        add('ok', 'android', 'permissions rationale intent filter (Android 13 and lower)');
+        if (manifest.includes(PRIVACY_POLICY_META)) add('ok', 'android', 'the privacy policy link opens privacyPolicyUrl');
+        else add('warning', 'android', NO_PRIVACY_POLICY, PRIVACY_POLICY_FIX);
       }
-      else add('error', 'android', `no activity handles ${RATIONALE_ACTION} — Health Connect will not show the permission dialog on Android 13 and lower`, 'run `npx expo prebuild`; the activity must show your privacy policy');
 
       const usage = elements(manifest, 'activity-alias').find((a) => a.inner.includes('android.intent.action.VIEW_PERMISSION_USAGE') && a.inner.includes('android.intent.category.HEALTH_PERMISSIONS'));
       if (!usage) add('error', 'android', 'no activity-alias handles VIEW_PERMISSION_USAGE with the HEALTH_PERMISSIONS category — required on Android 14 and later', 'run `npx expo prebuild`');
@@ -185,8 +214,28 @@ export function diagnose(project: string, propsOverride?: PluginProps | null): D
     else add('ok', 'android', `minSdkVersion ${minSdk}`);
   }
 
+  // ---------------------------------------------------------------- no native project (EAS builds with CNG)
+  // What the config plugin will generate follows from its options, so check those instead.
+  if (props && !existsSync(ios)) {
+    const infoPlist = config?.ios?.infoPlist ?? {};
+    for (const [key, option] of [
+      ['NSHealthShareUsageDescription', 'healthShareUsageDescription'],
+      ['NSHealthUpdateUsageDescription', 'healthUpdateUsageDescription'],
+    ] as const) {
+      // The plugin keeps a description already in ios.infoPlist and falls back to its placeholder.
+      const text = props[option] ?? infoPlist[key];
+      if (text === undefined) add('warning', 'ios', `${key} will be the plugin's placeholder text — ${option} is not set`, `set ${option} in the plugin options; App Review (guideline 5.1.3) expects a description of what this app does with the data`);
+      else if (typeof text !== 'string' || text.trim() === '') add('error', 'ios', `${option} is empty — HealthKit terminates the app when it asks for access`, `describe what the app does with the data`);
+      else if (PLACEHOLDER_DESCRIPTIONS.includes(text)) add('warning', 'ios', `${option} is the plugin's placeholder text`, 'App Review (guideline 5.1.3) expects a description of what this app does with the data');
+      else add('ok', 'ios', `${key} (from the plugin options)`);
+    }
+  }
+  if (props && !existsSync(android)) {
+    if (props.privacyPolicyUrl === undefined) add('warning', 'android', NO_PRIVACY_POLICY, PRIVACY_POLICY_FIX);
+    else if (HTTPS_URL.test(props.privacyPolicyUrl)) add('ok', 'android', 'the privacy policy link will open privacyPolicyUrl (from the plugin options)');
+  }
   if (!existsSync(ios) && !existsSync(android)) {
-    add('warning', 'config', 'no ios/ or android/ directory — native projects were not checked', 'run `npx expo prebuild`, then `healthspec doctor` again');
+    add('warning', 'config', 'no ios/ or android/ directory — only the plugin options were checked, not entitlements or the manifest', 'run `npx expo prebuild` locally (no need to commit it), then `healthspec doctor` again');
   }
 
   const permissions = [...new Set([...known(read).map((t) => HEALTH_CONNECT_PERMISSIONS[t].read), ...known(write).map((t) => HEALTH_CONNECT_PERMISSIONS[t].write)].filter((p): p is string => Boolean(p)))].sort();
