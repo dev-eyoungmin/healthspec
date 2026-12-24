@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "shiki": "^4.6.1"
   }
 }
